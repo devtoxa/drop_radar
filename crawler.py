@@ -802,8 +802,6 @@ def new_item(source, source_name, source_id, title, url, start=None, end=None,
         "search_tags": [],  # 의미분석이 채우는 검색용 태그 (최대 8개)
         "is_event": None,  # 실제 응모 이벤트 판정 (의미분석 전에는 None)
         "event_signals": [],
-        "unverified": False,  # 의미분석 후 근거 약함 (? 미확인)
-        "unverified_reasons": [],
         "robots_blocked": False,
         "updated_at": None,
     }
@@ -1942,9 +1940,10 @@ def ensure_item_fields(item: dict) -> dict:
     if item.get("is_event") not in (True, False):
         item["is_event"] = None
     item["event_signals"] = [str(s) for s in item.get("event_signals") or []]
-    item["unverified_reasons"] = unverified_reasons(item)
-    item["unverified"] = bool(item["unverified_reasons"])
-    item["status"] = item_status(item)
+    # status/unverified는 item_status()/is_unverified_item()로 그때그때
+    # 계산한다. 아카이브에 파생값을 따로 저장하지 않는다(변수 중복 제거).
+    for derived in ("status", "unverified", "unverified_reasons"):
+        item.pop(derived, None)
     item["updated_at"] = (item.get("updated_at") or item.get("last_seen")
                           or item.get("first_seen"))
     return item
@@ -2156,18 +2155,8 @@ def build_rss(items: list[dict], title: str, link: str, description: str, now: d
             item.get("prize_name") or item.get("prize") or empty_display(item))
         ET.SubElement(node, f"{{{DROPRADAR_NS}}}searchTags").text = (
             ", ".join(item.get("search_tags") or []))
-        ET.SubElement(node, f"{{{DROPRADAR_NS}}}robotsBlocked").text = (
-            "true" if item.get("robots_blocked") else "false")
+        # 상태는 status 하나로만 싣는다(robotsBlocked/unverified 등 중복 변수 제거).
         ET.SubElement(node, f"{{{DROPRADAR_NS}}}status").text = item_status(item)
-        ET.SubElement(node, f"{{{DROPRADAR_NS}}}isEvent").text = (
-            "true" if item.get("is_event") is True else
-            "false" if item.get("is_event") is False else "")
-        ET.SubElement(node, f"{{{DROPRADAR_NS}}}eventSignals").text = (
-            ", ".join(item.get("event_signals") or []))
-        ET.SubElement(node, f"{{{DROPRADAR_NS}}}unverified").text = (
-            "true" if is_unverified_item(item) else "false")
-        ET.SubElement(node, f"{{{DROPRADAR_NS}}}unverifiedReasons").text = (
-            ", ".join(unverified_reasons(item)))
         # 병합으로 흡수된 guid 목록. 앱이 동일 이벤트 즐겨찾기를
         # 그룹으로 함께 적용할 수 있게 쉼표로 나눠 싣는다(자기 guid 제외).
         ET.SubElement(node, f"{{{DROPRADAR_NS}}}mergedGuids").text = ", ".join(

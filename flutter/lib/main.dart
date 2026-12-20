@@ -73,10 +73,7 @@ class PrizeEvent {
     this.pubDate,
     this.description,
     this.searchTags = const [],
-    this.robotsBlocked = false,
     this.status,
-    this.unverified = false,
-    this.isEvent,
     this.mergedIds = const [],
   });
 
@@ -92,21 +89,17 @@ class PrizeEvent {
   final DateTime? pubDate;
   final String? description;
   final List<String> searchTags; // 사전 분석 태그 (없으면 빈 목록)
-  final bool robotsBlocked; // robots.txt로 수집이 막혀 직접 확인 필요
   // 레이블 확정: ! = 직접 확인 필요, ? = 미확인
+  // 상태는 status 하나로만 받는다(robotsBlocked/unverified 중복 변수 제거).
   // tracking(? 추적중)/robots_blocked(! 직접 확인 필요)/
   // unverified(? 미확인)/complete
   final String? status;
-  final bool unverified; // 의미분석 후에도 응모 근거가 약함 (? 미확인)
-  bool get isUnverified => unverified || status == 'unverified';
+  bool get robotsBlocked => status == 'robots_blocked';
+  bool get isUnverified => status == 'unverified';
   bool get isTrackingOrBlocked =>
-      status == 'tracking' ||
-      status == 'robots_blocked' ||
-      robotsBlocked ||
-      isUnverified;
-  String? get statusMarker => robotsBlocked || status == 'robots_blocked'
-      ? '!'
-      : (status == 'tracking' || isUnverified ? '?' : null);
+      status == 'tracking' || robotsBlocked || isUnverified;
+  String? get statusMarker =>
+      robotsBlocked ? '!' : (status == 'tracking' || isUnverified ? '?' : null);
 
   /// 알려진 날짜가 하나라도 있는지. 캘린더에는 날짜 있는 항목만 넣는다.
   bool get hasAnyDate =>
@@ -122,9 +115,7 @@ class PrizeEvent {
   bool get hasMissingDate => missingDateLabels.isNotEmpty;
 
   /// 누락 날짜 구분 기호: robots 차단이면 !(직접 확인 필요), 아니면 ?(추적중/미확인).
-  String get missingDateMarker =>
-      robotsBlocked || status == 'robots_blocked' ? '!' : '?';
-  final bool? isEvent; // 실제 응모 이벤트 판정 (null이면 판정 전)
+  String get missingDateMarker => robotsBlocked ? '!' : '?';
   final List<String> mergedIds; // 병합으로 흡수된 동일 이벤트의 다른 guid
 
   String get displayName =>
@@ -321,17 +312,6 @@ List<PrizeEvent> dedupeSameEvents(
 // ─────────────────────────────────────────────────────────────
 // RSS 가져오기: XML → JSON 구조(List<Map>) → PrizeEvent
 // ─────────────────────────────────────────────────────────────
-bool _isRobotsBlocked(String? v) {
-  if (v == null) return false;
-  final t = v.trim().toLowerCase();
-  return t == 'true' ||
-      t == '1' ||
-      t.contains('robots') ||
-      t.contains('blocked') ||
-      t.contains('direct') ||
-      t.contains('직접');
-}
-
 /// 상품명 필터 전 전체 피드 guid. 즐겨찾기 관리에서 "피드에서 사라짐"을
 /// 상품명 없는 항목과 구분하기 위해 보관한다.
 Set<String> allFeedIds = {};
@@ -372,15 +352,9 @@ Future<List<PrizeEvent>> fetchEvents() async {
         'prizeName': textOf(item, 'prizeName'),
         'pubDate': textOf(item, 'pubDate'),
         'description': textOf(item, 'description'),
-        'searchTags': textOf(item, 'searchTags') ?? textOf(item, 'search_tags'),
-        'isEvent': textOf(item, 'isEvent') ?? textOf(item, 'is_event'),
-        'mergedGuids':
-            textOf(item, 'mergedGuids') ?? textOf(item, 'merged_guids'),
-        'robotsBlocked': textOf(item, 'robotsBlocked') ??
-            textOf(item, 'robots_blocked') ??
-            textOf(item, 'status'),
+        'searchTags': textOf(item, 'searchTags'),
+        'mergedGuids': textOf(item, 'mergedGuids'),
         'status': textOf(item, 'status'),
-        'unverified': textOf(item, 'unverified'),
       },
   ];
 
@@ -411,14 +385,7 @@ Future<List<PrizeEvent>> fetchEvents() async {
           announceDate: DateTime.tryParse(j['announceDate'] ?? ''),
           pubDate: _parseRfc822(j['pubDate']),
           description: j['description'],
-          robotsBlocked: _isRobotsBlocked(j['robotsBlocked']),
           status: j['status']?.trim().toLowerCase(),
-          unverified: j['unverified']?.trim().toLowerCase() == 'true',
-          isEvent: switch (j['isEvent']?.trim().toLowerCase()) {
-            'true' => true,
-            'false' => false,
-            _ => null,
-          },
           mergedIds: (j['mergedGuids'] ?? '')
               .split(RegExp(r'[,\s]+'))
               .map((t) => t.trim())
@@ -434,11 +401,8 @@ Future<List<PrizeEvent>> fetchEvents() async {
       // 실제 경품이 확인된 이벤트를 표시하되, 추적중(?)/직접 확인 필요(!)
       // 항목은 상품명이 아직 없어도 레이더 마커와 Search 검색 결과에
       // 별도 상태 표시로 함께 보여준다.
-      // 실제 응모 이벤트가 아니라고 판정된(is_event=false) 항목은 숨긴다.
-      .where(
-        (e) =>
-            (e.hasActualPrize || e.isTrackingOrBlocked) && e.isEvent != false,
-      )
+      // 실제 응모 이벤트가 아니라고 판정된 항목은 피드에서 이미 숨겨져 온다.
+      .where((e) => e.hasActualPrize || e.isTrackingOrBlocked)
       .toList();
 
   // 표시 단계 중복 제거: 같은 링크이거나, 이벤트명+상품명+마감일이
@@ -2694,8 +2658,8 @@ class HelpPage extends StatelessWidget {
             '앱을 열면 레이더가 메인으로 먼저 나옵니다. 하단 탭은 레이더·Search·캘린더·즐겨찾기이고, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. Search는 상단 검색 영역 아래에 이벤트 목록이 바로 이어지는 한 화면입니다. 상단 DropRadar 로고를 누르면 레이더 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
           ]),
           _section('Search 사용법', Icons.search, const [
-            '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색창 아래 인기 키워드 칩은 화면 너비에 맞춰 줄바꿈되어 모두 온전히 보입니다.',
-            '검색창에 입력하면 구글처럼 아래 작은 박스에 추천 검색어가 뜹니다. 추천을 누르거나 엔터를 눌러야 검색이 실행되고, 입력 중에는 결과가 전부 다시 나열되지 않습니다. 검색은 상품명·이벤트명·카테고리·설명을 의미분석해 관련도 순으로 보여줍니다. 추천 박스에는 비슷한 검색어와 실제 관련 이벤트가 함께 뜨고, 초성(ㅇㅇㅍㄷ)으로 입력해도 아이패드 같은 단어를 추천합니다. 예를 들어 "아이패드"를 입력하면 태블릿·에어팟이, "치킨"을 입력하면 음식·상품권이 추천되고, "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 검색 태그가 없는 이벤트도 상품명·이벤트명·설명에서 뽑은 단어로 추천됩니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
+            '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 인기 키워드 칩을 고르지 않아도 검색창에 입력하는 즉시 바로 검색됩니다.',
+            '검색창에 입력하면 구글처럼 아래 작은 박스에 추천 검색어가 뜹니다. 입력하는 즉시 목록이 검색 결과로 바뀌고, 추천을 누르거나 엔터를 눌러 확정할 수도 있습니다. 검색은 상품명·이벤트명·카테고리·설명을 의미분석해 관련도 순으로 보여줍니다. 추천 박스에는 비슷한 검색어와 실제 관련 이벤트가 함께 뜨고, 초성(ㅇㅇㅍㄷ)으로 입력해도 아이패드 같은 단어를 추천합니다. 예를 들어 "아이패드"를 입력하면 태블릿·에어팟이, "치킨"을 입력하면 음식·상품권이 추천되고, "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 검색 태그가 없는 이벤트도 상품명·이벤트명·설명에서 뽑은 단어로 추천됩니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
             '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 행을 누르면 이동 확인 후 원본 이벤트 페이지가 열립니다. 모바일에서는 기간이 범례 색(■ 시작 ■ 마감 ■ 발표)과 짧은 날짜(예: 12.18)로 표시됩니다.',
           ]),
@@ -2837,7 +2801,7 @@ class _SearchViewState extends State<SearchView> {
 
   final _searchCtrl = TextEditingController();
   final _scrollCtrl = ScrollController();
-  String _query = ''; // 확정된 검색어만 목록에 반영 (입력 중엔 추천 박스만)
+  String _query = ''; // 입력 즉시 목록에 반영 (칩·엔터 선택 없이 바로 검색)
   String _typed = ''; // 입력 중인 글자 (추천 박스용)
   String? _category;
   bool _favoritesOnly = false;
@@ -2860,69 +2824,11 @@ class _SearchViewState extends State<SearchView> {
     });
   }
 
-  /// 인기 키워드 칩: 화면 너비 안에서 줄바꿈해 모든 칩이 온전히 보인다.
-  /// (가로 스크롤로 두면 오른쪽 끝 칩이 반쯤 잘려 보이고 스크롤바가 뜬다.)
-  Widget _keywordChips(List<({String label, IconData icon})> items) {
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 720),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
-          child: Wrap(
-            alignment: WrapAlignment.center,
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final item in items)
-                // ActionChip은 좁은 화면에서 라벨이 잘려 보여
-                // 내용 너비대로 늘어나는 커스텀 칩을 쓴다.
-                Material(
-                  color: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(20),
-                    side: BorderSide(color: Colors.grey.shade300),
-                  ),
-                  child: InkWell(
-                    borderRadius: BorderRadius.circular(20),
-                    onTap: () => _setQuery(item.label),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 8,
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            item.icon,
-                            size: 16,
-                            color: const Color(0xFF0B7A3E),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            item.label,
-                            maxLines: 1,
-                            softWrap: false,
-                            style: const TextStyle(fontSize: 14),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-
   /// 상단 검색 영역. 검색 전에는 로고+큰 검색창+칩(구글 느낌),
   /// 검색 후에는 로고를 접고 검색창+결과 안내만 남겨 목록을 넓게 본다.
   Widget _searchHeader(String q, int total, {bool hasRecommendations = false}) {
     final categories =
         categoriesOf(widget.events.where((e) => e.hasActualPrize).toList());
-    final typing = _typed.trim().isNotEmpty && _typed.trim() != q;
     return Padding(
       padding: EdgeInsets.fromLTRB(16, q.isEmpty ? 20 : 14, 16, 4),
       child: Column(
@@ -2958,7 +2864,11 @@ class _SearchViewState extends State<SearchView> {
                 : '상품명·이벤트·카테고리 검색 (예: 폰, 상품권)',
             extraSuggestions: categories,
             pill: true,
-            onTextChanged: (v) => setState(() => _typed = v),
+            onTextChanged: (v) => setState(() {
+              _typed = v;
+              _query = v; // 입력하는 즉시 검색 (인기 키워드 칩 선택 불필요)
+              _page = 0;
+            }),
             onSubmitted: (v) => setState(() {
               _query = v;
               _typed = v;
@@ -2966,12 +2876,7 @@ class _SearchViewState extends State<SearchView> {
             }),
           ),
           const SizedBox(height: 14),
-          if (q.isEmpty && !typing)
-            _keywordChips([
-              for (final k in popularSearchKeywords)
-                (label: k, icon: Icons.trending_up),
-            ])
-          else if (q.isNotEmpty)
+          if (q.isNotEmpty)
             Row(
               children: [
                 Expanded(

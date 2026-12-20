@@ -57,8 +57,8 @@ Python 표준 라이브러리만 사용하므로 외부 패키지 설치가 필�
 인정하고, 경품 키워드만 있는 행사 보도·제품 소개·기부/캠페인 소식은
 이벤트가 아닌 것으로 분류해 피드와 앱에서 숨깁니다(아카이브에는 남겨
 guid 유지, 내용이 바뀌면 재판정). 다나와처럼 구조화된 이벤트 게시판
-소스는 그대로 인정합니다. 앱도 RSS의 `dropradar:isEvent=false` 항목을
-숨기며, 판정 전 항목은 상품명 기준으로 표시합니다. 워크플로 rebase
+소스는 그대로 인정합니다. 비이벤트 판정 항목은 피드에서 숨겨져
+앱에도 내려가지 않으며, 판정 전 항목은 상품명 기준으로 표시합니다. 워크플로 rebase
 충돌 시에는 데이터 파일을 한쪽으로 덮지 않고 양쪽 `data.json`을
 guid 단위로 병합(`crawler.py --merge-archives`)해 출력물을 재생성하므로,
 중복 병합·의미분석 결과가 서로 사라지거나 흡수된 중복이 되살아나지
@@ -85,8 +85,8 @@ robots.txt로 크롤링이 막혀 날짜 확인이 필요한 항목은
 
 기계가 읽을 수 있도록 `dropradar:eventName`, `dropradar:startDate`,
 `dropradar:endDate`, `dropradar:announceDate`, `dropradar:prizeName`,
-`dropradar:searchTags`, `dropradar:robotsBlocked`,
-`dropradar:status`(`tracking`/`robots_blocked`/`complete`),
+`dropradar:searchTags`,
+`dropradar:status`(`tracking`/`robots_blocked`/`unverified`/`complete`),
 `dropradar:mergedGuids`(병합으로 흡수된 guid 목록, 쉼표 구분)
 네임스페이스 요소도 함께 들어갑니다. `data.json`에는 `event_name`,
 `start_date`, `end_date`, `announce_date`, `prize_name`, `search_tags`,
@@ -209,8 +209,8 @@ flowchart LR
   원문에 실제로 있는 문자열일 때만 채택합니다. 기존 값은 덮지 않습니다.
 - **검색 태그 사전 분석**: 같은 프롬프트 출력에 `search_tags`(검색 태그,
   한국어 키워드 최대 8개: 상품 종류·브랜드·카테고리·동의어)를 함께 뽑아
-  아카이브와 RSS `dropradar:searchTags`, `dropradar:robotsBlocked`,
-`dropradar:status`(`tracking`/`robots_blocked`/`complete`)에 실어 앱 의미 검색에 씁니다.
+  아카이브와 RSS `dropradar:searchTags`에 실어 앱 의미 검색에 씁니다.
+  상태는 RSS `dropradar:status` 하나로만 실립니다.
   일반어(경품/이벤트 등)와 중복은 거르고, 날짜/상품명이 다 차 있어도
   태그가 없으면 분석 대상이 됩니다. 임베딩 벡터는 아직 없고, 나중에
   `search_embedding` 필드를 같은 항목에 붙일 수 있게 분리해 뒀습니다.
@@ -218,7 +218,7 @@ flowchart LR
   `event_signals`(`entry_method`/`entry_period`/`announce`/`event_page`)를
   함께 뽑아 규칙 기반 신호와 결합해 검증합니다. 원문 근거 없는 모델
   신호는 버리고, 응모 신호가 전혀 없으면 보수적으로 제외합니다.
-  판정 결과는 RSS `dropradar:isEvent`/`dropradar:eventSignals`에도 실립니다.
+  판정 결과(`is_event`/`event_signals`)는 내부 아카이브에만 두고 RSS에는 싣지 않습니다.
 - 프롬프트는 RSS 컬럼(시작일/종료일/발표일/경품명/검색 태그/판정)에 맞는 JSON 객체
   하나만 출력하도록 지정돼 있고, 빈 값은 `null`입니다. "미정"/"추적중"
   같은 표시 문구는 모델 출력이 아니라 피드를 만들 때 붙입니다.
@@ -276,7 +276,8 @@ RSS를 가져와 Flutter 안에서 JSON 구조로 변환해 표시합니다. 하
   지난 이벤트는 레이더에 표시하지 않음. 범례 전체/즐겨찾기 토글로
   즐겨찾기한 이벤트만 볼 수 있음(로그인 필요)
 - **Search**: 검색과 목록을 하나로 합친 화면. 입력 중 비슷한 검색어·
-  관련 이벤트 추천 박스(동의어·연관어·초성), 인기 키워드 칩(줄바꿈 배치),
+  관련 이벤트 추천 박스(동의어·연관어·초성). 인기 키워드 칩 없이
+  입력하는 즉시 바로 검색되며,
   카테고리 필터, 페이지당 8개. 검색어와 카테고리는 함께 적용되며,
   카테고리를 고른 상태에서 검색 0건이면 추천 상품 목록 없이 0건으로만
   표시되고, "전체"에서 0건일 때만 다른 경품을 추천합니다

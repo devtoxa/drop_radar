@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/etc.xml</link>
     <description>기타 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Mon, 21 Dec 2026 08:28:59 +0900</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 08:38:44 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -13,6 +13,29 @@
       <width>144</width>
       <height>144</height>
     </image>
+    <item>
+      <title>대전 유성구, 성심당 품고 연말 기부 승부수</title>
+      <link>https://www.todaychungnam.net/news/articleView.html</link>
+      <guid isPermaLink="false">bing_news:8bc7e78de67a93d6</guid>
+      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <description>이벤트명: 대전 유성구, 성심당 품고 연말 기부 승부수
+시작일: 추적중
+종료일: 2026-12-31
+발표일: 추적중
+경품명: 추적중
+출처: 빙 뉴스(todaychungnam.net)
+https://www.todaychungnam.net/news/articleView.html</description>
+      <category>기타</category>
+      <dropradar:eventName>대전 유성구, 성심당 품고 연말 기부 승부수</dropradar:eventName>
+      <dropradar:startDate>추적중</dropradar:startDate>
+      <dropradar:endDate>2026-12-31</dropradar:endDate>
+      <dropradar:announceDate>추적중</dropradar:announceDate>
+      <dropradar:prizeName>추적중</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>tracking</dropradar:status>
+      <dropradar:mergedGuids />
+    </item>
     <item>
       <title>신라면세점 내년 1월10일까지 연말 할인행사, 고객 2026명에 추첨해 경품 제공</title>
       <link>https://news.google.com/rss/articles/CBMic0FVX3lxTE1NTkpLRTFQSDdpdUF1bFh1RDFFNTNoTDExZF92VV9JV3lUUGFhZUl4UjRZZzl6R3VWVUUzMlVJTDRyWlBBVzhxZlUzQXdqbXJkYWY2NlZzdTFmZ2QwLUVZa0VuV0FrMUNQTXh2YmlFTTdSR3M</link>
@@ -33,12 +56,30 @@ https://news.google.com/rss/articles/CBMic0FVX3lxTE1NTkpLRTFQSDdpdUF1bFh1RDFFNTN
       <dropradar:announceDate>직접 확인 필요</dropradar:announceDate>
       <dropradar:prizeName>직접 확인 필요</dropradar:prizeName>
       <dropradar:searchTags />
-      <dropradar:robotsBlocked>true</dropradar:robotsBlocked>
       <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:isEvent />
-      <dropradar:eventSignals />
-      <dropradar:unverified>false</dropradar:unverified>
-      <dropradar:unverifiedReasons />
+      <dropradar:mergedGuids />
+    </item>
+    <item>
+      <title>신한은행, '쏠편한 환전' 고객 대상 푸짐한 경품 이벤트</title>
+      <link>https://www.public25.com/news/articleView.html</link>
+      <guid isPermaLink="false">bing_news:bda1461743e49fec</guid>
+      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <description>이벤트명: 신한은행, '쏠편한 환전' 고객 대상 푸짐한 경품 이벤트
+시작일: 추적중
+종료일: 2027-01-31
+발표일: 추적중
+경품명: 추적중
+출처: 빙 뉴스(공생공사닷컴)
+https://www.public25.com/news/articleView.html</description>
+      <category>기타</category>
+      <dropradar:eventName>신한은행, '쏠편한 환전' 고객 대상 푸짐한 경품 이벤트</dropradar:eventName>
+      <dropradar:startDate>추적중</dropradar:startDate>
+      <dropradar:endDate>2027-01-31</dropradar:endDate>
+      <dropradar:announceDate>추적중</dropradar:announceDate>
+      <dropradar:prizeName>추적중</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
     <item>
@@ -62,12 +103,7 @@ https://news.google.com/rss/articles/CBMifkFVX3lxTE53SXk4NFk0d1F5UlNxS3VEVHQzWHd
       <dropradar:announceDate>직접 확인 필요</dropradar:announceDate>
       <dropradar:prizeName>직접 확인 필요</dropradar:prizeName>
       <dropradar:searchTags />
-      <dropradar:robotsBlocked>true</dropradar:robotsBlocked>
       <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:isEvent />
-      <dropradar:eventSignals />
-      <dropradar:unverified>false</dropradar:unverified>
-      <dropradar:unverifiedReasons />
       <dropradar:mergedGuids />
     </item>
     <item>
@@ -90,12 +126,7 @@ https://news.google.com/rss/articles/CBMicEFVX3lxTFBncy04aGt3b0RUQWZuNFNmS2YzU3h
       <dropradar:announceDate>직접 확인 필요</dropradar:announceDate>
       <dropradar:prizeName>직접 확인 필요</dropradar:prizeName>
       <dropradar:searchTags />
-      <dropradar:robotsBlocked>true</dropradar:robotsBlocked>
       <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:isEvent />
-      <dropradar:eventSignals />
-      <dropradar:unverified>false</dropradar:unverified>
-      <dropradar:unverifiedReasons />
       <dropradar:mergedGuids>google_news:89debdb350a52270, google_news:93147b9a6971cb53, google_news:f98038c272d19280</dropradar:mergedGuids>
     </item>
     <item>
@@ -118,12 +149,7 @@ https://news.google.com/rss/articles/CBMie0FVX3lxTFBNNnVtblN0UGltRl8zNWx3VUFjRjN
       <dropradar:announceDate>직접 확인 필요</dropradar:announceDate>
       <dropradar:prizeName>직접 확인 필요</dropradar:prizeName>
       <dropradar:searchTags />
-      <dropradar:robotsBlocked>true</dropradar:robotsBlocked>
       <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:isEvent />
-      <dropradar:eventSignals />
-      <dropradar:unverified>false</dropradar:unverified>
-      <dropradar:unverifiedReasons />
       <dropradar:mergedGuids />
     </item>
     <item>
@@ -146,12 +172,7 @@ https://news.google.com/rss/articles/CBMicEFVX3lxTE9hM1ZOUVRYaTJSaC1OekRGRjlGRDd
       <dropradar:announceDate>직접 확인 필요</dropradar:announceDate>
       <dropradar:prizeName>직접 확인 필요</dropradar:prizeName>
       <dropradar:searchTags />
-      <dropradar:robotsBlocked>true</dropradar:robotsBlocked>
       <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:isEvent />
-      <dropradar:eventSignals />
-      <dropradar:unverified>false</dropradar:unverified>
-      <dropradar:unverifiedReasons />
       <dropradar:mergedGuids />
     </item>
   </channel>

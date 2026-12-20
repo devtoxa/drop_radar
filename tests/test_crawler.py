@@ -513,7 +513,7 @@ class MergeArchivesTest(unittest.TestCase):
         merged = crawler.merge_archive_items([plain], [judged])
         self.assertEqual(len(merged), 1)
         self.assertIs(merged[0]["is_event"], False)
-        # 비이벤트 판정은 피드에서 숨겨진다(앱도 isEvent=false를 숨긴다).
+        # 비이벤트 판정은 피드에서 숨겨진다(RSS에 isEvent를 싣지 않는다).
         self.assertFalse(crawler.in_feed(merged[0], TODAY))
 
     def test_union_keeps_items_from_both_sides(self):
@@ -772,7 +772,7 @@ class RobotsTest(unittest.TestCase):
         self.assertIn("경품명: 직접 확인 필요", crawler.item_description(blocked))
         complete = make()
         self.assertEqual(crawler.item_status(complete), "complete")
-        # RSS에 robotsBlocked/status가 실린다
+        # RSS에는 상태가 status 하나로만 실린다(중복 변수 없음)
         blocked.update({"first_seen": "2026-12-18", "last_seen": "2026-12-18"})
         data = crawler.build_rss(
             [crawler.ensure_item_fields(blocked)], "테스트",
@@ -781,7 +781,11 @@ class RobotsTest(unittest.TestCase):
         root = ET.fromstring(data)
         ns = {"dropradar": crawler.DROPRADAR_NS}
         node = root.find("./channel/item")
-        self.assertEqual(node.findtext("dropradar:robotsBlocked", namespaces=ns), "true")
+        self.assertIsNone(node.find("dropradar:robotsBlocked", namespaces=ns))
+        self.assertIsNone(node.find("dropradar:isEvent", namespaces=ns))
+        self.assertIsNone(node.find("dropradar:eventSignals", namespaces=ns))
+        self.assertIsNone(node.find("dropradar:unverified", namespaces=ns))
+        self.assertIsNone(node.find("dropradar:unverifiedReasons", namespaces=ns))
         self.assertEqual(node.findtext("dropradar:status", namespaces=ns), "robots_blocked")
         self.assertEqual(node.findtext("dropradar:prizeName", namespaces=ns), "직접 확인 필요")
 
@@ -806,7 +810,7 @@ class RobotsTest(unittest.TestCase):
         strong = dict(weak, end_date="2026-12-31", prize_name="치킨 쿠폰",
                       description="홈페이지에서 응모하세요. 응모 기간은 12월 31일까지.")
         self.assertFalse(crawler.is_unverified_item(strong))
-        # RSS에 unverified/status가 실린다.
+        # RSS에는 status=unverified 하나로만 실린다.
         data = crawler.build_rss(
             [crawler.ensure_item_fields(weak)], "테스트",
             "https://example.com/", "설명",
@@ -814,7 +818,7 @@ class RobotsTest(unittest.TestCase):
         node = ET.fromstring(data).find("./channel/item")
         ns = {"dropradar": crawler.DROPRADAR_NS}
         self.assertEqual(node.findtext("dropradar:status", namespaces=ns), "unverified")
-        self.assertEqual(node.findtext("dropradar:unverified", namespaces=ns), "true")
+        self.assertIsNone(node.find("dropradar:unverified", namespaces=ns))
 
 
 class PrizeCategoryTest(unittest.TestCase):
