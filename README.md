@@ -2,14 +2,17 @@
 
 경품 이벤트 RSS 피드와 Flutter 앱을 담은 단일 저장소입니다.
 
-> 2026-12-19 기준 정리. 이후 규칙이 바뀌면 이 문서를 함께 업데이트합니다.
+> 2026-12-21 기준 정리. 앱과 랜딩에는 BETA 표시가 붙어 있습니다. 이후 규칙이 바뀌면 이 문서를 함께 업데이트합니다.
 > 수집·의미분석·RSS 생성은 저장소 루트에서, 앱 소스는 `flutter/` 폴더에서 관리합니다.
 > RSS 주소 https://devtoxa.github.io/drop_radar/rss.xml ·
 > 앱 주소 https://devtoxa.github.io/drop_radar/app/
 > Pages는 `main` 브랜치 `/docs`에서 배포되며, 앱 빌드 결과는 `docs/app/`에 커밋됩니다.
 
 사람들이 좋아할 만한 경품 응모 이벤트를 여러 웹에서 모아 RSS 피드로 만드는 프로젝트입니다.
-GitHub Actions가 3시간마다 수집하고 6시간마다 의미분석해 GitHub Pages(`docs/`)에 정적 파일로 배포합니다(아래 자동 업데이트 참고).
+GitHub Actions 워크플로는 수집 3시간·의미분석 6시간 주기로 설정돼
+GitHub Pages(`docs/`)에 정적 파일로 배포합니다(아래 자동 업데이트 참고).
+다만 현재 관리자 설정의 봇 전체(`bot_enabled`)가 꺼져 있어 자동 수집은
+멈춰 있고, 2026-12-21에 수동으로 한 번 수집해 RSS 66건 상태입니다.
 Python 표준 라이브러리만 사용하므로 외부 패키지 설치가 필요 없습니다.
 
 ## 피드 주소
@@ -29,7 +32,7 @@ Python 표준 라이브러리만 사용하므로 외부 패키지 설치가 필�
 | 빙 뉴스 검색 RSS | 국내(한글 제목·cc=KR) 최근 1주 검색어 피드 + 원본 기사 추출 | robots.txt 검사 후 허용된 경로만 수집 |
 | 구글 뉴스 검색 RSS (주력) | 카테고리별 검색어 피드(`when:7d`) + 원본 기사 본문에서 날짜/경품 추출 | 429가 나면 검색 간격을 늘리고 로그를 남김 |
 | 다나와 이벤트 | 진행 중 목록(페이지네이션) + 상세 페이지 경품 추출 | 시작일·종료일·발표일·경품명이 구조화돼 있음 |
-| 컴퓨존 이벤트 | 이벤트 목록 수집 | 관리자 페이지(bot_settings)에서 켜진 상태로 수집 중(2026-12-19 확인). `config.json` 기본값과 다르면 관리자 설정이 우선 |
+| 컴퓨존 이벤트 | 이벤트 목록 수집 | 관리자 페이지(bot_settings)에서 켜진 상태(`config.json` 기본값은 꺼짐, 관리자 설정이 우선) |
 | 퀘이사존 | 파서는 남아 있지만 `enabled: false`로 비활성 | 자동 접근이 차단된 이력이 있어 끈 상태 유지 |
 
 범위는 PC/IT만이 아니라 가전·생활·여행·자동차·문화·뷰티 등 사람들이 좋아할 만한
@@ -38,7 +41,10 @@ Python 표준 라이브러리만 사용하므로 외부 패키지 설치가 필�
 `구매필요` 태그로 구분해 포함하지만, 체험단·리뷰 체험 같은 체험형
 이벤트는 체험 후 리뷰 의무가 있거나 나중에 구매해야 하는 경우가 있어
 수집·출력 단계에서 제외합니다. 다만 체험 행사에 경품 추첨이 함께
-적혀 있으면(팝업 체험 + 경품 추첨 등) 남깁니다.
+적혀 있으면(팝업 체험 + 경품 추첨 등) 남깁니다. 실제 기사가 블로그
+페이지(네이버 블로그·티스토리·velog·브런치 등)인 경우와 해외 매체·
+해외 현지 이벤트(국내만 수집)도 수집·출력 단계에서 제외합니다.
+기업 공식 블로그 표기는 예외로 남깁니다.
 
 상품명(또는 상품명 리스트)이 나올 수 있는 항목 위주로 조금 더 거릅니다.
 구글 뉴스 수집 단계에서는 강한 경품 신호(경품/추첨/응모/증정/당첨/선물/룰렛/래플)
@@ -83,14 +89,19 @@ robots.txt로 크롤링이 막혀 날짜 확인이 필요한 항목은
 출처: 다나와
 ```
 
-기계가 읽을 수 있도록 `dropradar:eventName`, `dropradar:startDate`,
-`dropradar:endDate`, `dropradar:announceDate`, `dropradar:prizeName`,
-`dropradar:searchTags`,
-`dropradar:status`(`tracking`/`robots_blocked`/`unverified`/`complete`),
-`dropradar:mergedGuids`(병합으로 흡수된 guid 목록, 쉼표 구분)
-네임스페이스 요소도 함께 들어갑니다. `data.json`에는 `event_name`,
-`start_date`, `end_date`, `announce_date`, `prize_name`, `search_tags`,
-`merged_guids` 필드가 있습니다.
+항목당 필드는 아래 **15개**뿐입니다.
+
+- 기본 7개: `title`, `link`, `guid`, `pubDate`, `atom:updated`(수정 시각),
+  `description`, `category`
+- `dropradar:` 네임스페이스 8개: `eventName`, `startDate`, `endDate`,
+  `announceDate`, `prizeName`, `searchTags`(검색 태그),
+  `status`(`tracking`/`robots_blocked`/`unverified`/`complete`),
+  `mergedGuids`(병합으로 흡수된 guid 목록, 쉼표 구분)
+
+실제 이벤트 판정(`is_event`/`event_signals`), robots 차단 여부
+(`robots_blocked`), 병합된 제목(`merged_titles`) 같은 내부 판정값은
+아카이브(`data.json`) 내부용으로만 두고 RSS에는 내보내지 않습니다.
+상태는 RSS `dropradar:status` 하나로만 실립니다.
 날짜와 경품명은 문맥 패턴으로만 추출하고 추정해서 만들지 않습니다.
 
 ## 업데이트 규칙
@@ -143,7 +154,7 @@ flowchart LR
   A[수집 봇<br/>구글 뉴스·빙 뉴스·다나와·컴퓨존] --> B[의미분석<br/>Qwen2.5-1.5B]
   B --> C[RSS 피드<br/>rss.xml · data.json]
   C --> D[Flutter 앱<br/>레이더·Search·캘린더·즐겨찾기]
-  E[관리자 페이지<br/>본인 계정만] -->|봇 on/off| F[(Supabase<br/>bot_settings)]
+  E[관리자 페이지<br/>관리자 계정만] -->|봇 on/off| F[(Supabase<br/>bot_settings)]
   F -->|실행 시작 때 읽음| A
   D -->|즐겨찾기·로그인| G[(Supabase<br/>Auth·즐겨찾기)]
 ```
@@ -152,13 +163,19 @@ flowchart LR
 
 - 봇 전체: `config.json`의 `bot.enabled`를 `false`로 바꾸면 수집 실행이
   건너뛰어집니다. 소스별로는 각 소스의 `enabled`로 켜고 끕니다.
-- 관리자 페이지: 앱 오른쪽 위 회원정보 메뉴의 "관리자"는 본인 계정
-  (`louis.develog@gmail.com`)으로 로그인했을 때만 보입니다. 여기서 봇
+- 관리자 페이지: 앱 오른쪽 위 회원정보 메뉴의 "관리자"는 관리자 계정
+  2개(`louis.develog@gmail.com`, `toxa-dev@naver.com`) 중 하나로
+  로그인했을 때만 보입니다. 페이지 자체도 관리자 이메일이 아니면
+  차단되고, 쓰기는 RLS로 관리자 이메일만 허용됩니다. 여기서 봇
   전체/소스별 on/off를 바꾸면 Supabase `bot_settings` 테이블에 저장되고,
   수집 봇이 실행 시작 때 읽어 다음 실행부터 반영합니다.
 - 처음 한 번은 `flutter/supabase.sql`을 Supabase SQL Editor에서 실행해
   `bot_settings` 테이블과 관리자 전용 쓰기 정책(RLS)을 만들어야 합니다.
   비밀키는 코드에 넣지 않으며, 봇은 publishable key로 설정만 읽습니다.
+- 현재 상태(2026-12-21): 관리자 설정 `bot_enabled=false`로 봇 전체가
+  꺼져 있어 자동 수집은 멈춰 있습니다. 소스 토글은 컴퓨존·다나와·
+  구글 뉴스·빙 뉴스가 켜짐, 퀘이사존이 꺼짐이며, 이 토글은 봇을 다시
+  켰을 때(또는 수동 1회 수집 때) 반영됩니다.
 - 수집 범위는 국내만입니다(한글 제목, 빙 뉴스 cc=KR). robots.txt 정책은
   새 소스에도 그대로 적용됩니다(차단 시 수집 안 함, 구글 뉴스 RSS 피드
   경로만 예외).
@@ -184,8 +201,9 @@ flowchart LR
 한국 시간 00:17·03:17·06:17·09:17…)과 수동 실행(`workflow_dispatch`)으로
 크롤러를 돌리고, `docs/` 변경분을 커밋/푸시합니다. 의미분석
 (`enrich.yml`)은 6시간 간격(UTC `47 */6 * * *`)으로 돕니다.
-2026-12-19 새벽 예약 실행(수집·의미분석)이 실제로 돌아 커밋된 것을
-확인했습니다. GitHub Pages 소스를
+예약 실행이 실제로 돌아 커밋된 것을 확인한 이력이 있습니다. 지금은
+관리자 설정 `bot_enabled=false`라 수집 워크플로가 주기대로 실행돼도
+수집은 건너뜁니다. 다시 켜려면 관리자 페이지에서 봇 전체를 켜면 됩니다. GitHub Pages 소스를
 `main` 브랜치의 `/docs` 폴더로 설정하면 `rss.xml`에 바로 접근할 수 있습니다.
 전부 무료 범위 안에서 동작합니다.
 
@@ -251,14 +269,15 @@ docs/                   GitHub Pages 배포물 (rss.xml, feeds/*.xml, data.json,
 .github/workflows/      update.yml(수집 3시간), enrich.yml(의미분석 6시간), deploy-app.yml(앱 배포)
 ```
 
-테스트는 2026-12-19 기준 119개가 통과합니다
+테스트는 2026-12-21 기준 119개가 통과합니다
 (`python3 -m unittest discover -s tests`).
 
 ## 비용
 
 전부 무료 범위에서 동작합니다. 공개 저장소 GitHub Actions/Pages,
-허깅페이스 공개 모델 다운로드(토큰 불필요, API 호출 없음)만 사용하며
-유료 플랜 전환이나 결제수단 등록은 없습니다.
+허깅페이스 공개 모델 다운로드(토큰 불필요, API 호출 없음), Supabase
+무료 플랜, Google OAuth만 사용하며 유료 플랜 전환이나 결제수단
+등록은 없습니다.
 
 ## Flutter 앱 (flutter/)
 
@@ -293,7 +312,10 @@ RSS를 가져와 Flutter 안에서 JSON 구조로 변환해 표시합니다. 하
   글자 잘림 없이 최적화(기간은 범례+짧은 날짜). 내용이 화면을 초과하면
   잘라내지 않고 가로·세로 스크롤(스크롤바 표시)로 볼 수 있음
 - 로그인: 이메일/비밀번호 직접 입력 + Google 로그인. Supabase 서울
-  리전(ap-northeast-2) 프로젝트 사용, 테이블은 `event_categories`·
-  `prize_events`(RSS guid PK)·`prize_favorites`(`auth.users` 연결만)
-  정규화 구조에 RLS 적용
+  리전(ap-northeast-2, ref `vsnxiflwjdhrkofzvejc`) 프로젝트 사용,
+  테이블은 `event_categories`·`prize_events`(RSS guid PK)·
+  `prize_favorites`(`auth.users` 연결만)·`bot_settings`(관리자 봇
+  on/off) 정규화 구조에 RLS 적용
+- 소개 영상(유튜브 일부공개): https://youtu.be/2h_cSDLRL5Y
+- 네이버 블로그 소개 글: https://blog.naver.com/dev_toxa/224523871785
 - 로컬 실행: `flutter run -d chrome --web-port=8080` (포트 8080 고정)
