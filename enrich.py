@@ -61,7 +61,8 @@ GENERIC_SEARCH_TAGS = {"경품", "이벤트", "행사", "추첨", "응모", "증
                        "선물", "혜택", "프로모션", "캠페인", "참여", "고객"}
 GENERIC_PRIZES = {"경품", "선물", "이벤트", "상품", "혜택", "쿠폰", "포인트", "퀴즈", "댓글", "응원", "설문",
                   "미정", "추적중", "직접 확인 필요"}  # 빈 값 표시 문구는 경품명이 아니다
-# 모델 컨텍스트(n_ctx=2048)를 넘지 않게 입력 길이를 제한한다.
+# 모델 컨텍스트(n_ctx=4096)를 넘지 않게 입력 길이를 제한한다.
+# 한글은 글자당 토큰이 많아 2048에서는 프롬프트가 자주 넘쳤다.
 MAX_TITLES_CHARS = 600
 MAX_CONTENT_CHARS = 1500  # description+content 부분 상한
 # 원본 링크 직접 분석: 항목당 짧은 timeout, 재시도 간격.
@@ -544,7 +545,7 @@ class LocalModel:
         from llama_cpp import Llama
         self.llm = Llama(
             model_path=str(model_path),
-            n_ctx=2048,
+            n_ctx=4096,
             n_threads=os.cpu_count() or 4,
             verbose=False,
         )

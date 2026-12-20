@@ -2299,6 +2299,11 @@ def main(argv=None) -> int:
 
     merged = merge_items(existing, collected, today)
     all_items = sort_items([ensure_item_fields(i) for i in merged.values()])
+    if existing and not all_items:
+        # 아카이브가 통째로 비는 결과는 수집/설정 이상으로 보고
+        # 기존 RSS를 덮어쓰지 않는다.
+        log("[error] 기존 아카이브가 있는데 결과가 0건이라 출력을 중단합니다")
+        return 1
     feed_items = write_outputs(all_items, config, now, docs)
 
     log(f"소스별: {stats}")
