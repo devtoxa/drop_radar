@@ -2224,7 +2224,7 @@ class HelpPage extends StatelessWidget {
             '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 행을 누르면 이동 확인 후 원본 이벤트 페이지가 열립니다. 기간은 모바일에서도 시작·마감·발표 세 줄로 년도까지 표시됩니다(예: 시작: 2026.12.21). 날짜가 없는 줄은 색상 칸 안의 흰색 ?/!와 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
           ]),
           _section('캘린더 사용법', Icons.calendar_month, const [
-            '상단 탭에서 오늘/주간/월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 오늘 탭은 시작/마감/발표 내부 탭을 눌러 아래 목록을 종류별로 바꿔 보고 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 오늘 탭 목록 행을 누르면 모달 없이 이동 확인 후 이벤트 페이지로 이동하고, 주간/월간/연간 칸을 누르면 그날 이벤트 모달이 해당 종류 필터로 열립니다.',
+            '상단 탭에서 오늘/주간/월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 오늘 탭은 시작/마감/발표 내부 탭을 눌러 아래 목록을 종류별로 바꿔 보고 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 연간 표에서 이벤트가 없는 칸은 회색으로 채우지 않고 옅은 테두리만 표시하며, 지난 날짜 칸도 종류 색 농도를 유지합니다. 오늘 탭 목록 행을 누르면 모달 없이 이동 확인 후 이벤트 페이지로 이동하고, 주간/월간/연간 칸을 누르면 그날 이벤트 모달이 해당 종류 필터로 열립니다.',
             '날짜 칸 안에는 이벤트명 글자 없이 색 아이콘만 표시됩니다. 초록은 시작, 빨강은 마감, 파랑은 발표이고, 아이콘이 많으면 "+N건"으로 축약됩니다. 어떤 이벤트인지는 날짜를 눌러 모달에서 확인하세요.',
             '선택한 오늘/주간/월간/연간 탭, 오늘 탭의 전체/시작/마감/발표 칸, 날짜 모달의 종류 칩, 주간/월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 오늘 탭에서는 선택한 종류와 날짜(예: 마감 2026.12.21)가 칸과 목록 제목에 함께 표시됩니다. 목록 표 안에서도 선택한 종류의 날짜 줄만 종류 색 배경·왼쪽 색 막대·굵은 글자로 강조되고 사각형 3칸의 해당 칸에도 테두리가 붙습니다. 전체를 선택하면 어느 날짜 줄도 특별히 강조하지 않습니다.',
             '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다. 즐겨찾기한 이벤트가 있는 날짜는 주간·월간 잔디 줄과 연간 표 칸에 별(★)로 표시됩니다. 아직 안 지난 날짜는 종류 색상 별(시작 초록·마감 빨강·발표 파랑), 지난 날짜는 회색 별입니다. 모달에서 즐겨찾기를 바꾸면 연간 표에도 바로 반영됩니다.',
@@ -3761,8 +3761,10 @@ class _CalendarViewState extends State<CalendarView> {
     final firstSunday = jan1.subtract(Duration(days: jan1.weekday % 7));
     final dec31 = DateTime(_year, 12, 31);
     final weeks = (dec31.difference(firstSunday).inDays ~/ 7) + 1;
-    Color cellColor(int n, {bool past = false}) =>
-        _grassColor(context, color, n, past: past);
+    // 연간 표는 지난 날짜도 회색 음영으로 덮지 않고 종류 색 농도를 유지한다.
+    // 이벤트가 없는 칸은 채우지 않고 옅은 테두리만 표시한다.
+    Color cellColor(int n) =>
+        n == 0 ? Colors.transparent : _grassColor(context, color, n);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -3814,7 +3816,16 @@ class _CalendarViewState extends State<CalendarView> {
                 ),
                 const SizedBox(width: 4),
                 for (final n in [0, 1, 2, 3, 5]) ...[
-                  Container(width: 10, height: 10, color: cellColor(n)),
+                  Container(
+                    width: 10,
+                    height: 10,
+                    decoration: BoxDecoration(
+                      color: cellColor(n),
+                      border: n == 0
+                          ? Border.all(color: Colors.grey.shade300)
+                          : null,
+                    ),
+                  ),
                   const SizedBox(width: 2),
                 ],
                 Text(
@@ -3952,10 +3963,7 @@ class _CalendarViewState extends State<CalendarView> {
                                         width: cell,
                                         height: cell,
                                         decoration: BoxDecoration(
-                                          color: cellColor(
-                                            n,
-                                            past: pastDay,
-                                          ),
+                                          color: cellColor(n),
                                           borderRadius:
                                               BorderRadius.circular(2),
                                           border: isSelectedDay
@@ -3970,7 +3978,12 @@ class _CalendarViewState extends State<CalendarView> {
                                                           .onSurface,
                                                       width: 1.2,
                                                     )
-                                                  : null,
+                                                  : n == 0
+                                                      ? Border.all(
+                                                          color: Colors
+                                                              .grey.shade300,
+                                                        )
+                                                      : null,
                                         ),
                                         alignment: Alignment.center,
                                         child: favoriteN > 0
