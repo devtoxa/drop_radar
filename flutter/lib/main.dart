@@ -569,13 +569,21 @@ class SquareDot extends StatelessWidget {
 
 /// ■ 시작일 ■ 마감일 ■ 발표일 ■ 지난 범례 (전부 사각형)
 class DateLegend extends StatelessWidget {
-  const DateLegend({super.key, this.dark = false, this.compact = false});
+  const DateLegend({
+    super.key,
+    this.dark = false,
+    this.compact = false,
+    this.showFavoriteLegend = false,
+  });
 
   /// 모바일: 시작일/마감일/발표일 대신 시작/마감/발표로 짧게
   final bool compact;
 
   /// 레이더 오버레이처럼 어두운 배경 위에 올릴 때 밝은 글자로 표시
   final bool dark;
+
+  /// 캘린더에서 즐겨찾기 별 표기 설명을 함께 보여준다.
+  final bool showFavoriteLegend;
 
   @override
   Widget build(BuildContext context) {
@@ -598,6 +606,28 @@ class DateLegend extends StatelessWidget {
         item(endColor, compact ? '마감' : '마감일'),
         item(announceColor, compact ? '발표' : '발표일'),
         item(expiredColor, '지난'),
+        if (showFavoriteLegend) ...[
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.star, size: 13, color: startColor),
+              const Icon(Icons.star, size: 13, color: endColor),
+              const Icon(Icons.star, size: 13, color: announceColor),
+              const SizedBox(width: 4),
+              Text('즐겨찾기',
+                  style: TextStyle(fontSize: compact ? 12 : 13)),
+            ],
+          ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.star, size: 13, color: Colors.grey.shade500),
+              const SizedBox(width: 4),
+              Text('지난 즐겨찾기',
+                  style: TextStyle(fontSize: compact ? 12 : 13)),
+            ],
+          ),
+        ],
       ],
     );
   }
@@ -2197,7 +2227,7 @@ class HelpPage extends StatelessWidget {
             '상단 탭에서 오늘/주간/월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 오늘 탭은 시작/마감/발표 내부 탭을 눌러 아래 목록을 종류별로 바꿔 보고 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 오늘 탭 목록 행을 누르면 모달 없이 이동 확인 후 이벤트 페이지로 이동하고, 주간/월간/연간 칸을 누르면 그날 이벤트 모달이 해당 종류 필터로 열립니다.',
             '날짜 칸 안에는 이벤트명 글자 없이 색 아이콘만 표시됩니다. 초록은 시작, 빨강은 마감, 파랑은 발표이고, 아이콘이 많으면 "+N건"으로 축약됩니다. 어떤 이벤트인지는 날짜를 눌러 모달에서 확인하세요.',
             '선택한 오늘/주간/월간/연간 탭, 오늘 탭의 전체/시작/마감/발표 칸, 날짜 모달의 종류 칩, 주간/월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 오늘 탭에서는 선택한 종류와 날짜(예: 마감 2026.12.21)가 칸과 목록 제목에 함께 표시됩니다. 목록 표 안에서도 선택한 종류의 날짜 줄만 종류 색 배경·왼쪽 색 막대·굵은 글자로 강조되고 사각형 3칸의 해당 칸에도 테두리가 붙습니다. 전체를 선택하면 어느 날짜 줄도 특별히 강조하지 않습니다.',
-            '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다.',
+            '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다. 즐겨찾기한 이벤트가 있는 날짜는 주간·월간 잔디 줄과 연간 표 칸에 별(★)로 표시됩니다. 아직 안 지난 날짜는 종류 색상 별(시작 초록·마감 빨강·발표 파랑), 지난 날짜는 회색 별입니다. 모달에서 즐겨찾기를 바꾸면 연간 표에도 바로 반영됩니다.',
             '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 색상 칸 안 흰색 ?/!와 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
@@ -3518,7 +3548,10 @@ class _CalendarViewState extends State<CalendarView> {
               ],
             ),
             const SizedBox(height: 8),
-            DateLegend(compact: isCompactWidth(context)),
+            DateLegend(
+              compact: isCompactWidth(context),
+              showFavoriteLegend: true,
+            ),
             const SizedBox(height: 10),
             if (_todayMode)
               _todayList(visibleEvents)
@@ -3662,36 +3695,52 @@ class _CalendarViewState extends State<CalendarView> {
 
   /// 연간 보기: GitHub 잔디 형태를 시작/마감/발표 세 표로 나눠 보여준다.
   Widget _yearlyView(List<PrizeEvent> visibleEvents) {
-    // 종류별 날짜 → 건수
+    // 종류별 날짜 → 건수. 즐겨찾기만 토글이 켜지면 visibleEvents가
+    // 이미 즐겨찾기만으로 걸러져 건수·색 농도도 즐겨찾기 기준이다.
     final counts = <String, Map<String, int>>{
       'start': {},
       'end': {},
       'announce': {},
     };
-    void bump(String type, DateTime? d) {
+    final favoriteCounts = <String, Map<String, int>>{
+      'start': {},
+      'end': {},
+      'announce': {},
+    };
+    void bump(String type, DateTime? d, {required bool favorite}) {
       if (d == null || d.year != _year) return;
       final key = '${d.month}-${d.day}';
       counts[type]![key] = (counts[type]![key] ?? 0) + 1;
+      if (favorite) {
+        favoriteCounts[type]![key] =
+            (favoriteCounts[type]![key] ?? 0) + 1;
+      }
     }
 
     for (final e in visibleEvents) {
-      bump('start', e.startDate);
-      bump('end', e.endDate);
-      bump('announce', e.announceDate);
+      // favoriteIds는 동일 이벤트 그룹까지 확장된 집합이라
+      // 병합된 중복 항목의 날짜에도 별이 함께 표시된다.
+      final favorite = widget.favoriteIds.contains(e.id);
+      bump('start', e.startDate, favorite: favorite);
+      bump('end', e.endDate, favorite: favorite);
+      bump('announce', e.announceDate, favorite: favorite);
     }
     return Column(
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        _grassTable('start', '시작', startColor, counts['start']!, visibleEvents),
+        _grassTable('start', '시작', startColor, counts['start']!,
+            favoriteCounts['start']!, visibleEvents),
         const SizedBox(height: 18),
-        _grassTable('end', '마감', endColor, counts['end']!, visibleEvents),
+        _grassTable('end', '마감', endColor, counts['end']!,
+            favoriteCounts['end']!, visibleEvents),
         const SizedBox(height: 18),
         _grassTable(
           'announce',
           '발표',
           announceColor,
           counts['announce']!,
+          favoriteCounts['announce']!,
           visibleEvents,
         ),
       ],
@@ -3703,6 +3752,7 @@ class _CalendarViewState extends State<CalendarView> {
     String label,
     Color color,
     Map<String, int> counts,
+    Map<String, int> favoriteCounts,
     List<PrizeEvent> visibleEvents,
   ) {
     final theme = Theme.of(context);
@@ -3735,6 +3785,26 @@ class _CalendarViewState extends State<CalendarView> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
+                Icon(Icons.star, size: 13, color: color),
+                const SizedBox(width: 3),
+                Text(
+                  '즐겨찾기',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Icon(Icons.star, size: 13, color: Colors.grey.shade500),
+                const SizedBox(width: 3),
+                Text(
+                  '지난 즐겨찾기',
+                  style: TextStyle(
+                    fontSize: 11,
+                    color: theme.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                const SizedBox(width: 10),
                 Text(
                   '적음',
                   style: TextStyle(
@@ -3860,13 +3930,18 @@ class _CalendarViewState extends State<CalendarView> {
                                 }
                                 final n =
                                     counts['${day.month}-${day.day}'] ?? 0;
+                                final favoriteN = favoriteCounts[
+                                        '${day.month}-${day.day}'] ??
+                                    0;
+                                final pastDay = _isPastDay(day);
                                 final isToday = _sameDay(day, DateTime.now());
                                 final isSelectedDay = _sameDay(day, _selected);
                                 return Padding(
                                   padding: const EdgeInsets.only(right: gap),
                                   child: Tooltip(
                                     message:
-                                        '${day.month}월 ${day.day}일 $label $n건',
+                                        '${day.month}월 ${day.day}일 $label $n건'
+                                        '${favoriteN > 0 ? ' · 즐겨찾기 $favoriteN건' : ''}',
                                     child: InkWell(
                                       onTap: () => _openDayModal(
                                         day,
@@ -3879,7 +3954,7 @@ class _CalendarViewState extends State<CalendarView> {
                                         decoration: BoxDecoration(
                                           color: cellColor(
                                             n,
-                                            past: _isPastDay(day),
+                                            past: pastDay,
                                           ),
                                           borderRadius:
                                               BorderRadius.circular(2),
@@ -3897,6 +3972,22 @@ class _CalendarViewState extends State<CalendarView> {
                                                     )
                                                   : null,
                                         ),
+                                        alignment: Alignment.center,
+                                        child: favoriteN > 0
+                                            ? Icon(
+                                                Icons.star,
+                                                size: cell,
+                                                color: pastDay
+                                                    ? Colors.grey.shade600
+                                                    : color,
+                                                shadows: const [
+                                                  Shadow(
+                                                    color: Colors.white,
+                                                    blurRadius: 2,
+                                                  ),
+                                                ],
+                                              )
+                                            : null,
                                       ),
                                     ),
                                   ),
@@ -4365,10 +4456,18 @@ class _CalendarViewState extends State<CalendarView> {
             : null;
     // 잔디 형태: 시작/마감/발표 세 줄의 색 농도로 건수를 보여준다.
     int countOf(Color c) => entries.where((e) => e.$2 == c).length;
-    final counts = <(String, Color, int)>[
-      ('시작', startColor, countOf(startColor)),
-      ('마감', endColor, countOf(endColor)),
-      ('발표', announceColor, countOf(announceColor)),
+    bool hasFavoriteOf(Color c) => entries.any(
+          (e) => e.$2 == c && widget.favoriteIds.contains(e.$1.id),
+        );
+    final counts = <(String, Color, int, bool)>[
+      ('시작', startColor, countOf(startColor), hasFavoriteOf(startColor)),
+      ('마감', endColor, countOf(endColor), hasFavoriteOf(endColor)),
+      (
+        '발표',
+        announceColor,
+        countOf(announceColor),
+        hasFavoriteOf(announceColor)
+      ),
     ];
     final stripH = _weekly ? 15.0 : 11.0;
     return Padding(
@@ -4434,9 +4533,10 @@ class _CalendarViewState extends State<CalendarView> {
                 ],
               ),
               const Spacer(),
-              for (final (label, color, n) in counts) ...[
+              for (final (label, color, n, hasFavorite) in counts) ...[
                 Tooltip(
-                  message: '${day.month}월 ${day.day}일 $label $n건',
+                  message:
+                      '${day.month}월 ${day.day}일 $label $n건${hasFavorite ? ' · 즐겨찾기 있음' : ''}',
                   child: Container(
                     height: stripH,
                     decoration: BoxDecoration(
@@ -4446,10 +4546,21 @@ class _CalendarViewState extends State<CalendarView> {
                           : _grassColor(context, color, n, past: pastDay),
                       borderRadius: BorderRadius.circular(2),
                     ),
-                    alignment: Alignment.centerRight,
-                    padding: const EdgeInsets.only(right: 3),
-                    child: n > 0
-                        ? Text(
+                    padding: const EdgeInsets.symmetric(horizontal: 3),
+                    child: Row(
+                      children: [
+                        if (hasFavorite)
+                          Icon(
+                            Icons.star,
+                            size: stripH - 2,
+                            color: pastDay ? Colors.grey.shade600 : color,
+                            shadows: const [
+                              Shadow(color: Colors.white, blurRadius: 2),
+                            ],
+                          ),
+                        const Spacer(),
+                        if (n > 0)
+                          Text(
                             '$n',
                             style: TextStyle(
                               fontSize: 9.5,
@@ -4459,8 +4570,9 @@ class _CalendarViewState extends State<CalendarView> {
                                   ? Colors.white
                                   : theme.colorScheme.onSurfaceVariant,
                             ),
-                          )
-                        : null,
+                          ),
+                      ],
+                    ),
                   ),
                 ),
                 const SizedBox(height: 2),
@@ -4815,7 +4927,14 @@ class _CalendarViewState extends State<CalendarView> {
                       color: pastDay
                           ? Colors.grey.shade400
                           : isFav
-                              ? Colors.amber
+                              ? (highlightTypes.length == 1
+                                  ? switch (highlightTypes.first) {
+                                      'start' => startColor,
+                                      'end' => endColor,
+                                      'announce' => announceColor,
+                                      _ => Colors.amber,
+                                    }
+                                  : Colors.amber)
                               : Colors.grey,
                     ),
                     tooltip: isFav ? '즐겨찾기 삭제' : '즐겨찾기 추가',
