@@ -999,6 +999,11 @@ class _HomePageState extends State<HomePage> {
   Set<String> _favoriteIds = {};
   List<PrizeEvent> _favoriteEvents = []; // 피드에서 사라진 만료 즐겨찾기 포함
   User? _user;
+  // 목록·캘린더가 공유하는 검색 상태. 목록 탭에서 검색·필터를 바꾸면
+  // 아래 탭의 캘린더도 같은 검색 결과 기준으로 표시된다.
+  String _query = '';
+  String? _category;
+  bool _favoritesOnly = false;
 
   @override
   void initState() {
@@ -1016,6 +1021,7 @@ class _HomePageState extends State<HomePage> {
           // 즐겨찾기 탭은 로그인 상태에서만 보이므로,
           // 로그아웃하면 목록 메인으로 돌아간다.
           if (_user == null && _tab == 2) _tab = 0;
+          if (_user == null) _favoritesOnly = false;
         });
         _loadFavoriteIds();
       });
@@ -1057,6 +1063,9 @@ class _HomePageState extends State<HomePage> {
   void _goHome() {
     setState(() {
       _tab = 0; // 목록 메인으로 복귀
+      _query = '';
+      _category = null;
+      _favoritesOnly = false;
       _resetCounter++; // 검색·필터·페이지 상태 초기화 (뷰 재생성)
     });
   }
@@ -1538,12 +1547,30 @@ class _HomePageState extends State<HomePage> {
             ...events,
             ..._favoriteEvents,
           ]);
+          final shared = filterSharedEvents(
+            events: searchEvents,
+            feedIds: feedIds,
+            favoriteIds: expandedFavoriteIds,
+            query: _query,
+            category: _category,
+            favoritesOnly: _favoritesOnly,
+          );
           return IndexedStack(
             index: _tab,
             children: [
               SearchView(
                 key: ValueKey('search-$_resetCounter'),
                 events: searchEvents,
+                filteredEvents: shared.filtered,
+                isSimilar: shared.isSimilar,
+                recommendations: shared.recommendations,
+                query: _query,
+                category: _category,
+                favoritesOnly: _favoritesOnly,
+                onQueryChanged: (q) => setState(() => _query = q),
+                onCategoryChanged: (c) => setState(() => _category = c),
+                onFavoritesOnlyChanged: (v) =>
+                    setState(() => _favoritesOnly = v),
                 feedIds: feedIds,
                 favoriteIds: expandedFavoriteIds,
                 isLoggedIn: _user != null,
@@ -1553,10 +1580,9 @@ class _HomePageState extends State<HomePage> {
               ),
               CalendarView(
                 key: ValueKey('calendar-$_resetCounter'),
-                events: searchEvents,
+                // 목록 탭과 같은 검색·필터 결과를 쓴다.
+                events: shared.filtered,
                 favoriteIds: expandedFavoriteIds,
-                isLoggedIn: _user != null,
-                onLogin: _showAuthDialog,
               ),
               FavoritesView(
                 key: ValueKey('fav-$_resetCounter'),
@@ -1608,6 +1634,74 @@ class _HomePageState extends State<HomePage> {
       ),
     );
   }
+}
+
+/// 목록·캘린더 공통 검색·필터 결과.
+/// 목록 탭에서 정한 검색어·카테고리·즐겨찾기만 상태를 캘린더 탭도
+/// 그대로 써서, 두 탭이 같은 검색 결과 기준으로 표시된다.
+({List<PrizeEvent> filtered, bool isSimilar, List<PrizeEvent> recommendations})
+    filterSharedEvents({
+  required List<PrizeEvent> events,
+  required Set<String> feedIds,
+  required Set<String> favoriteIds,
+  required String query,
+  required String? category,
+  required bool favoritesOnly,
+}) {
+  final q = query.trim();
+  final base = events.where((e) {
+    // 실제 경품 없는 항목은 숨긴다. 단, 이미 즐겨찾기한 항목은
+    // 해제/만료 확인을 위해 "즐겨찾기만"에서만 예외로 보여준다.
+    if (!e.hasActualPrize && !favoritesOnly) return false;
+    if (category != null && e.category != category) return false;
+    if (favoritesOnly && !favoriteIds.contains(e.id)) return false;
+    return true;
+  }).toList();
+  final searchResults =
+      q.isEmpty ? const <SearchResult>[] : semanticSearch(base, q);
+  final exactResults = searchResults.where((r) => r.exact).toList();
+  final similarResults = searchResults.where((r) => !r.exact).toList();
+  final filterActive = category != null || favoritesOnly;
+  final isSimilar = q.isNotEmpty &&
+      exactResults.isEmpty &&
+      similarResults.isNotEmpty &&
+      !filterActive;
+  List<PrizeEvent> ordered(List<SearchResult> rs) {
+    final resultEvents = rs.map((r) => r.event).toList();
+    return [
+      ...resultEvents.where((e) => !isExpiredEvent(e, feedIds)),
+      ...resultEvents.where((e) => isExpiredEvent(e, feedIds)),
+    ];
+  }
+
+  final filtered = q.isEmpty
+      ? (base
+        ..sort((a, b) {
+          final ae = isExpiredEvent(a, feedIds);
+          final be = isExpiredEvent(b, feedIds);
+          if (ae != be) return ae ? 1 : -1;
+          return compareByEnd(a, b);
+        }))
+      : exactResults.isNotEmpty
+          ? ordered(exactResults)
+          : isSimilar
+              ? ordered(similarResults)
+              : const <PrizeEvent>[];
+  final recommendations =
+      (q.isNotEmpty && filtered.isEmpty && category == null && !favoritesOnly)
+          ? (events
+                  .where((e) =>
+                      e.hasActualPrize && !isExpiredEvent(e, feedIds))
+                  .toList()
+                ..sort(compareByEnd))
+              .take(8)
+              .toList()
+          : const <PrizeEvent>[];
+  return (
+    filtered: filtered,
+    isSimilar: isSimilar,
+    recommendations: recommendations,
+  );
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -2371,7 +2465,7 @@ class HelpPage extends StatelessWidget {
           _section('DropRadar 소개', Icons.radar, const [
             '경품 응모 이벤트 소식을 모아 보여주는 앱입니다.',
             '이벤트 정보는 RSS 피드로 수집됩니다. 이미 있는 이벤트가 다시 수집되면 새 항목을 쌓지 않고 기존 항목이 수정되는 업데이트 방식이며, 앱을 열 때마다 최신 피드를 가져와 표시합니다.',
-            '앱을 열면 목록이 메인으로 먼저 나옵니다. 하단 탭은 목록·캘린더·즐겨찾기이며, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 상단 검색 영역 아래에 이벤트 목록이 바로 이어집니다. 상단 DropRadar 로고를 누르면 목록 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
+            '앱을 열면 목록이 메인으로 먼저 나옵니다. 하단 탭은 목록·캘린더·즐겨찾기이며, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 목록 탭 상단 검색 영역 아래에 이벤트 목록이 바로 이어지고, 아래 탭에서 캘린더로 바꾸면 같은 검색 결과 기준으로 캘린더가 표시됩니다. 상단 DropRadar 로고를 누르면 목록 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
           ]),
           _section('목록 사용법', Icons.search, const [
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색창 아래에는 관리자 봇 설정에서 켜진 수집 출처가 작은 글씨로 표시됩니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
@@ -2380,12 +2474,12 @@ class HelpPage extends StatelessWidget {
             '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 각 행 아래에는 조회수와 즐겨찾기 수가 작은 숫자로 표시됩니다. 행을 누르면 조회 1회가 기록되고 이동 확인 후 원본 이벤트 페이지가 열립니다. 기간은 모바일에서도 시작·마감·발표 세 줄로 년도까지 표시됩니다(예: 시작: 2026.12.21). 날짜가 없는 줄은 색상 칸 안의 흰색 ?/!와 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
           ]),
           _section('캘린더 사용법', Icons.calendar_month, const [
-            '캘린더 탭에서는 월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 연간 표에서 이벤트가 없는 칸은 채우지 않고 옅은 테두리만 표시하며, 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다. 월간 날짜 칸에는 즐겨찾기한 이벤트의 상품명이 작은 글씨 리스트로 표시되며, 칸이 넘치면 말줄임과 +N건으로 줄여 보여줍니다. 날짜 칸을 눌러도 모달은 열리지 않고 선택 표시만 바뀝니다.',
+            '캘린더 탭에서는 월간/연간으로 나눠 볼 수 있으며, 목록 탭에서 정한 검색어·카테고리·즐겨찾기 필터가 그대로 적용됩니다. 캘린더 안에 따로 검색창은 없습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 연간 표에서 이벤트가 없는 칸은 채우지 않고 옅은 테두리만 표시하며, 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다. 월간 날짜 칸에는 즐겨찾기한 이벤트의 상품명이 작은 글씨 리스트로 표시되며, 칸이 넘치면 말줄임과 +N건으로 줄여 보여줍니다. 날짜 칸을 눌러도 모달은 열리지 않고 선택 표시만 바뀝니다.',
             '월간 날짜 칸에는 즐겨찾기 상품명 리스트와 시작(초록)·마감(빨강)·발표(파랑) 색 줄의 건수가 표시됩니다. 연간 표는 종류별 잔디 색 농도와 즐겨찾기 별로 표시됩니다.',
             '선택한 월간/연간 탭과 월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 연간 표에서도 선택한 날짜 칸은 진한 테두리로 표시됩니다.',
             '즐겨찾기한 이벤트가 있는 날짜는 월간 칸에 상품명 리스트와 잔디 줄 별(★), 연간 표 칸에 별(★)로 표시됩니다. 즐겨찾기 별은 지난 날짜여도 노란색 마크로 표시됩니다(지난 날짜 칸 자체는 회색). 목록이나 즐겨찾기 탭에서 즐겨찾기를 바꾸면 캘린더에도 바로 반영됩니다.',
             '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 색상 칸 안 흰색 ?/!와 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
-            '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
+            '목록 탭에서 로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 목록과 캘린더 칸에 표시됩니다.',
           ]),
           _dateColorSection(),
           _section('추적중·직접 확인 필요', Icons.help_outline, const [
@@ -2480,6 +2574,15 @@ class SearchView extends StatefulWidget {
   const SearchView({
     super.key,
     required this.events,
+    required this.filteredEvents,
+    required this.isSimilar,
+    required this.recommendations,
+    required this.query,
+    required this.category,
+    required this.favoritesOnly,
+    required this.onQueryChanged,
+    required this.onCategoryChanged,
+    required this.onFavoritesOnlyChanged,
     required this.feedIds,
     required this.favoriteIds,
     required this.isLoggedIn,
@@ -2489,6 +2592,15 @@ class SearchView extends StatefulWidget {
   });
 
   final List<PrizeEvent> events; // 피드 + 만료 즐겨찾기 병합본
+  final List<PrizeEvent> filteredEvents; // 캘린더와 공유하는 검색 결과
+  final bool isSimilar;
+  final List<PrizeEvent> recommendations;
+  final String query;
+  final String? category;
+  final bool favoritesOnly;
+  final ValueChanged<String> onQueryChanged;
+  final ValueChanged<String?> onCategoryChanged;
+  final ValueChanged<bool> onFavoritesOnlyChanged;
   final Set<String> feedIds;
   final Set<String> favoriteIds;
   final bool isLoggedIn;
@@ -2549,8 +2661,11 @@ class _SearchViewState extends State<SearchView> {
   @override
   void didUpdateWidget(SearchView oldWidget) {
     super.didUpdateWidget(oldWidget);
-    // 로그아웃하면 숨겨지는 "즐겨찾기만" 필터도 함께 끈다.
-    if (!widget.isLoggedIn && _favoritesOnly) _favoritesOnly = false;
+    if (oldWidget.query != widget.query ||
+        oldWidget.category != widget.category ||
+        oldWidget.favoritesOnly != widget.favoritesOnly) {
+      _page = 0;
+    }
     // 즐겨찾기를 바꾸면 즐겨찾기 수도 다시 집계한다.
     if (oldWidget.favoriteIds.length != widget.favoriteIds.length ||
         !oldWidget.favoriteIds.containsAll(widget.favoriteIds)) {
@@ -2609,9 +2724,6 @@ class _SearchViewState extends State<SearchView> {
   // GlobalKey로 State와 FocusNode를 그대로 유지한다.
   final _searchFieldKey = GlobalKey();
   final _scrollCtrl = ScrollController();
-  String _query = ''; // 엔터/검색 버튼을 눌렀을 때만 반영
-  String? _category;
-  bool _favoritesOnly = false;
   int _page = 0;
 
   @override
@@ -2624,10 +2736,8 @@ class _SearchViewState extends State<SearchView> {
   void _setQuery(String q) {
     _searchCtrl.text = q;
     _searchCtrl.selection = TextSelection.collapsed(offset: q.length);
-    setState(() {
-      _query = q;
-      _page = 0;
-    });
+    setState(() => _page = 0);
+    widget.onQueryChanged(q);
   }
 
   /// placeholder 예시 키워드: 실제 목록의 search_tags에 정확히 있는
@@ -2739,67 +2849,10 @@ class _SearchViewState extends State<SearchView> {
 
   @override
   Widget build(BuildContext context) {
-    final q = _query.trim();
-    final base = widget.events.where((e) {
-      // 실제 경품 없는 항목은 숨긴다. 단, 이미 즐겨찾기한 항목은
-      // 해제/만료 확인을 위해 "즐겨찾기만"에서만 예외로 보여준다.
-      if (!e.hasActualPrize && !_favoritesOnly) return false;
-      if (_category != null && e.category != _category) return false;
-      if (_favoritesOnly && !widget.favoriteIds.contains(e.id)) return false;
-      return true;
-    }).toList();
-    // 검색 실행 시 먼저 키워드 정확 일치를 찾고, 정확히 일치하는
-    // 결과가 없으면 search_tags·동의어·유사도로 찾은 비슷한
-    // 결과를 보여준다. 단, 카테고리·즐겨찾기 필터가 걸린 상태에서는
-    // 비슷한 결과를 띄우지 않고 0건으로만 표시한다.
-    // 지난 이벤트는 회색으로 표시하고 목록 아래쪽으로 보낸다.
-    final searchResults =
-        q.isEmpty ? const <SearchResult>[] : semanticSearch(base, q);
-    final exactResults = searchResults.where((r) => r.exact).toList();
-    final similarResults = searchResults.where((r) => !r.exact).toList();
-    final filterActive = _category != null || _favoritesOnly;
-    final isSimilar = q.isNotEmpty &&
-        exactResults.isEmpty &&
-        similarResults.isNotEmpty &&
-        !filterActive;
-    List<PrizeEvent> ordered(List<SearchResult> rs) {
-      final events = rs.map((r) => r.event).toList();
-      return [
-        ...events.where((e) => !isExpiredEvent(e, widget.feedIds)),
-        ...events.where((e) => isExpiredEvent(e, widget.feedIds)),
-      ];
-    }
-
-    final filtered = q.isEmpty
-        ? (base
-          ..sort((a, b) {
-            final ae = isExpiredEvent(a, widget.feedIds);
-            final be = isExpiredEvent(b, widget.feedIds);
-            if (ae != be) return ae ? 1 : -1;
-            return compareByEnd(a, b);
-          }))
-        : exactResults.isNotEmpty
-            ? ordered(exactResults)
-            : isSimilar
-                ? ordered(similarResults)
-                : const <PrizeEvent>[];
-
-    // 검색 0건이면 마감 임박순 다른 경품을 추천으로 보여준다.
-    // 단, 카테고리·즐겨찾기 필터가 걸린 상태에서는 추천 목록을 띄우지 않는다.
-    // (검색어+카테고리를 함께 적용한 결과가 0건인데 카테고리 상품 목록이
-    //  추천인 것처럼 뜨는 것을 막는다.)
-    final recommendations = (q.isNotEmpty &&
-            filtered.isEmpty &&
-            _category == null &&
-            !_favoritesOnly)
-        ? (widget.events
-                .where((e) =>
-                    e.hasActualPrize && !isExpiredEvent(e, widget.feedIds))
-                .toList()
-              ..sort(compareByEnd))
-            .take(8)
-            .toList()
-        : const <PrizeEvent>[];
+    final q = widget.query.trim();
+    final filtered = widget.filteredEvents;
+    final isSimilar = widget.isSimilar;
+    final recommendations = widget.recommendations;
     final total = filtered.length;
     final totalPages = total == 0 ? 1 : (total + _pageSize - 1) ~/ _pageSize;
     final page = _page.clamp(0, totalPages - 1);
@@ -2837,28 +2890,26 @@ class _SearchViewState extends State<SearchView> {
                                     .where(
                                       (e) =>
                                           e.hasActualPrize ||
-                                          (_favoritesOnly &&
+                                          (widget.favoritesOnly &&
                                               widget.favoriteIds
                                                   .contains(e.id)),
                                     )
                                     .toList(),
                               ),
-                              category: _category,
-                              favoritesOnly: _favoritesOnly,
+                              category: widget.category,
+                              favoritesOnly: widget.favoritesOnly,
                               showFavorites: widget.isLoggedIn,
-                              onCategory: (c) => setState(() {
-                                _category = c;
-                                _page = 0;
-                              }),
+                              onCategory: (c) {
+                                setState(() => _page = 0);
+                                widget.onCategoryChanged(c);
+                              },
                               onFavoritesOnly: (v) {
                                 if (v && !widget.isLoggedIn) {
                                   widget.onLogin();
                                   return;
                                 }
-                                setState(() {
-                                  _favoritesOnly = v;
-                                  _page = 0;
-                                });
+                                setState(() => _page = 0);
+                                widget.onFavoritesOnlyChanged(v);
                               },
                             ),
                             if (isCompactWidth(context))
@@ -2935,7 +2986,7 @@ class _SearchViewState extends State<SearchView> {
                             padding: const EdgeInsets.all(32),
                             child: Center(
                               child: Text(
-                                _favoritesOnly
+                                widget.favoritesOnly
                                     ? '즐겨찾기가 없습니다.\n별을 눌러 추가해보세요.'
                                     : '표시할 이벤트가 없습니다.',
                                 textAlign: TextAlign.center,
@@ -3560,14 +3611,10 @@ class CalendarView extends StatefulWidget {
     super.key,
     required this.events,
     required this.favoriteIds,
-    required this.isLoggedIn,
-    required this.onLogin,
   });
 
-  final List<PrizeEvent> events; // 피드 + 피드에서 사라진 즐겨찾기 병합본
+  final List<PrizeEvent> events; // 목록 탭과 공유하는 검색·필터 결과
   final Set<String> favoriteIds;
-  final bool isLoggedIn;
-  final VoidCallback onLogin;
 
   @override
   State<CalendarView> createState() => _CalendarViewState();
@@ -3579,7 +3626,6 @@ class _CalendarViewState extends State<CalendarView> {
 
   bool get _yearly => _mode == _CalendarMode.yearly;
   late int _year; // 연간 보기 연도 필터
-  bool _favoritesOnly = false;
   // 연간 잔디 표(시작/마감/발표) 가로 스크롤: 모바일에서 해당 월이
   // 보이도록 자동 이동시키기 위해 표마다 컨트롤러를 둔다.
   final _scrollCtrl = ScrollController();
@@ -3601,13 +3647,6 @@ class _CalendarViewState extends State<CalendarView> {
       c.dispose();
     }
     super.dispose();
-  }
-
-  @override
-  void didUpdateWidget(CalendarView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // 로그아웃하면 숨겨지는 "즐겨찾기만" 필터도 함께 끈다.
-    if (!widget.isLoggedIn && _favoritesOnly) _favoritesOnly = false;
   }
 
   bool _sameDay(DateTime? a, DateTime b) =>
@@ -3649,13 +3688,11 @@ class _CalendarViewState extends State<CalendarView> {
   @override
   Widget build(BuildContext context) {
     final days = _visibleDays();
-    // "즐겨찾기만" 켜면 날짜 점과 선택 날짜 목록 모두 즐겨찾기만 표시
+    // 목록 탭의 검색·카테고리·즐겨찾기 필터 결과를 그대로 받는다.
     // 캘린더에는 날짜 있는 항목만 표시한다. 날짜가 하나도 없는 항목은
     // 넣지 않고, 일부 날짜만 있는 항목은 있는 날짜로 표시한다.
-    final datedEvents = widget.events.where((e) => e.hasAnyDate).toList();
-    final visibleEvents = _favoritesOnly
-        ? datedEvents.where((e) => widget.favoriteIds.contains(e.id)).toList()
-        : datedEvents;
+    final visibleEvents =
+        widget.events.where((e) => e.hasAnyDate).toList();
     // 날짜별 (이벤트, 날짜 종류 색) 목록을 미리 모아 셀마다 전체를 다시 훑지 않는다.
     // 월간 셀에는 즐겨찾기 상품명도 작은 글씨로 보여준다.
     final entriesByDay = <String, List<(PrizeEvent, Color)>>{};
@@ -3709,7 +3746,7 @@ class _CalendarViewState extends State<CalendarView> {
     );
   }
 
-  /// 컨트롤(제목/이동/월간·연간 탭/즐겨찾기/범례)과 날짜 격자를 한 카드에 모은다.
+  /// 컨트롤(제목/이동/월간·연간 탭)과 날짜 격자를 한 카드에 모은다.
   Widget _calendarPanel(
     BuildContext context,
     List<DateTime?> days,
@@ -3785,7 +3822,6 @@ class _CalendarViewState extends State<CalendarView> {
                   }),
                 ),
                 if (_yearly) _yearFilter(visibleEvents),
-                _favoritesButton(),
               ],
             ),
             const SizedBox(height: 10),
@@ -4226,45 +4262,6 @@ class _CalendarViewState extends State<CalendarView> {
           },
         ),
       ],
-    );
-  }
-
-  Widget _favoritesButton() {
-    // "즐겨찾기만" 토글은 로그인 상태에서만 표시한다.
-    if (!widget.isLoggedIn) return const SizedBox.shrink();
-    // 목록과 같은 "즐겨찾기만" 토글
-    if (_favoritesOnly) {
-      return FilledButton.icon(
-        onPressed: () => setState(() {
-          _favoritesOnly = false;
-        }),
-        style: FilledButton.styleFrom(
-          backgroundColor: Colors.black,
-          minimumSize: const Size(0, 34),
-          padding: const EdgeInsets.symmetric(horizontal: 12),
-          visualDensity: VisualDensity.compact,
-        ),
-        icon: const Icon(Icons.star, size: 15),
-        label: const Text('즐겨찾기만'),
-      );
-    }
-    return OutlinedButton.icon(
-      onPressed: () {
-        if (!widget.isLoggedIn) {
-          widget.onLogin();
-          return;
-        }
-        setState(() {
-          _favoritesOnly = true;
-        });
-      },
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size(0, 34),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        visualDensity: VisualDensity.compact,
-      ),
-      icon: const Icon(Icons.star_border, size: 15),
-      label: const Text('즐겨찾기만'),
     );
   }
 
