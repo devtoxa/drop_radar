@@ -211,12 +211,19 @@ def robots_allows(url: str) -> bool:
     - robots.txt가 없으면(404/410) 제한 없음으로 본다.
     - 401/403이면 전체 금지로 본다.
     - 네트워크 오류/5xx 등 못 읽으면 보수적으로 금지로 본다.
-    - 예외 경로는 없다. 구글 뉴스는 수집 불가 소스라 수집하지 않는다.
+    - 예외는 구글 뉴스 RSS 검색 엔드포인트(news.google.com/rss/search)
+      하나뿐이다. 모든 소스에서 RSS 제목·설명만 수집하고
+      원본 페이지는 직접 열지 않는다.
     결과는 호스트별로 캐시한다. 차단은 우회하지 않는다.
     """
     parts = urllib.parse.urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.netloc:
         return False
+    # 구글 뉴스 RSS 검색 피드만 예외로 허용한다(제목·설명만 수집).
+    # 원본 기사 페이지는 이 예외에 포함되지 않는다.
+    if (parts.netloc.lower() == "news.google.com"
+            and parts.path == "/rss/search"):
+        return True
     origin = f"{parts.scheme}://{parts.netloc}"
     if origin not in _robots_cache:
         parser: urllib.robotparser.RobotFileParser | None = None
@@ -1175,7 +1182,9 @@ def collect_news_rss(cfg: dict, existing: dict, today: date, source_key: str,
                      label: str, feed_url) -> list[dict]:
     """뉴스 검색 RSS(구글/빙) 공통 수집기. robots·간격·필터 규칙 동일."""
     delay = cfg.get("delay", 1.5)
-    fetch_original = cfg.get("fetch_original", True)
+    # 모든 뉴스 소스는 원본 페이지를 직접 열지 않고
+    # 수집된 RSS 제목·설명만 쓴다. 의미분석도 같은 텍스트만 본다.
+    fetch_original = False
     original_budget = cfg.get("max_original_fetches", 80)
     original_delay = cfg.get("original_delay", 0.3)
     items = []
@@ -1239,6 +1248,8 @@ def collect_news_rss(cfg: dict, existing: dict, today: date, source_key: str,
             prize = extract_prize_name(f"{title} {description}")
             old = existing.get(guid)
             content = ""
+            # 원본 페이지를 직접 방문하지 않으므로 robots 차단 상태로
+            # 새로 표시하지 않는다(기존 값만 유지).
             robots_blocked = bool(old.get("robots_blocked")) if old else False
             if old:
                 start = start or parse_date(old.get("start_date") or "")

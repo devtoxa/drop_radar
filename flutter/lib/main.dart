@@ -3966,10 +3966,7 @@ class _AdminPageState extends State<AdminPage> {
   };
 
   /// 차단/수집 불가 소스: 토글 불가. 전체 토글을 켜도 켜지지 않는다.
-  static const _blockedSources = {
-    'google_news': '수집 불가',
-    'quasarzone': '403 차단 확인됨',
-  };
+  static const _blockedSources = {'quasarzone': '403 차단 확인됨'};
   final Map<String, bool> _values = {
     'bot_enabled': true,
     'source_google_news_enabled': true,
@@ -4228,8 +4225,7 @@ class _AdminPageState extends State<AdminPage> {
                         if (_blockedSources.containsKey(e.key)) ...[
                           const SizedBox(width: 8),
                           Chip(
-                            label:
-                                Text(e.key == 'google_news' ? '수집 불가' : '차단됨'),
+                            label: const Text('차단됨'),
                             visualDensity: VisualDensity.compact,
                           ),
                         ],
@@ -4583,6 +4579,7 @@ class _SearchViewState extends State<SearchView> {
   // 검색창 아래 수집 출처: 관리자 봇 설정에서 켜진 소스만 표시한다.
   // 설정을 못 읽으면 기본 켜진 소스로 표시한다.
   static const _sourceLabels = {
+    'google_news': '구글 뉴스',
     'bing_news': '빙 뉴스',
     'danawa': '다나와',
     'compuzone': '컴퓨존',

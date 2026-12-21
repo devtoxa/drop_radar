@@ -9,7 +9,9 @@ docs/data.json 아카이브에서 시작일/종료일/발표일/경품명이 비
 분석 입력은 제목만이 아니라 수집 때 저장한 RSS 설명(description)과
 원본 본문 발췌(content)까지 포함한다. 저장된 내용이 부족하고 빈 칸이
 남은 항목은 추론 전에 원본 링크를 직접 열어 본문 발췌를 병합한다.
-구글 뉴스 링크는 canonical/og:url/meta refresh가 가리키는 원본 주소로
+모든 소스 항목은 원본 페이지를 직접 열지 않고 data.json에 수집된
+제목·설명·본문 발췌만으로 분석한다. 링크 주소는 canonical/og:url/meta
+refresh가 가리키는 원본 주소로
 한 번 더 따라간다. 차단(403 등)은 우회하지 않고 실패로만 기록하며,
 link_checked_at으로 같은 링크를 매 실행마다 다시 열지 않는다.
 링크 fetch는 추론 전에 동시 8개(같은 도메인은 4개까지)로 병렬 실행해
@@ -150,7 +152,12 @@ def needs_event_judgment(item: dict) -> bool:
 
 
 def needs_link_fetch(item: dict, today: date) -> bool:
-    """원본 링크를 열어 본문을 보강할 차례인지 (재시도 간격 포함)."""
+    """원본 링크를 열어 본문을 보강할 차례인지 (재시도 간격 포함).
+
+    모든 소스 항목은 원본 페이지를 직접 열지 않는다. data.json에
+    수집된 제목·설명·본문 발췌만으로 의미분석한다.
+    """
+    return False
     if not missing_fields(item) and not needs_event_judgment(item):
         return False
     if not _content_insufficient(item) and not (
@@ -763,6 +770,13 @@ def enrich_items(items: list[dict], infer, today: date,
                     content_changed = True
                 item["description"], item["content"] = description, content
                 filled += apply_rule_extraction(item, body, today)
+        # 원본 페이지를 열지 않는다. 수집된 제목·설명·본문 발췌에서
+        # 규칙으로 찾을 수 있는 빈 칸은 모델 없이 먼저 채운다.
+        if missing_fields(item):
+            collected_text = " ".join(
+                str(item.get(k) or "")
+                for k in ("title", "description", "content"))
+            filled += apply_rule_extraction(item, collected_text, today)
         if (not missing_fields(item) and not needs_search_tags(item)
                 and not needs_event_judgment(item)):
             item["semantic_hash"] = semantic_hash(item)

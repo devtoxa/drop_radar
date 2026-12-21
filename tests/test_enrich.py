@@ -18,9 +18,9 @@ TODAY = date(2026, 12, 18)
 
 def make(title="롯데칠성 경품 행사…이달 28일까지", **kw):
     item = {
-        "guid": "google_news:x", "title": title,
-        "url": "https://example.com/e", "source": "구글 뉴스",
-        "source_key": "google_news", "start_date": None, "end_date": None,
+        "guid": "bing_news:x", "title": title,
+        "url": "https://example.com/e", "source": "빙 뉴스",
+        "source_key": "bing_news", "start_date": None, "end_date": None,
         "announce_date": None, "prize": "", "prize_name": "",
         "category": "etc", "tags": [], "merged_titles": [],
         "description": "", "content": "",
@@ -289,16 +289,16 @@ class StalePlaceholderTest(unittest.TestCase):
 
 
 class LinkFetchTest(unittest.TestCase):
-    """원본 링크를 열어 본문으로 상품명을 채우는 흐름."""
+    """원본 페이지를 열지 않고 수집된 텍스트만으로 분석하는 흐름."""
 
     BODY = ("연말 경품 이벤트 안내. 응모 기간은 12월 18일부터 12월 28일까지이며 "
             "추첨을 통해 네이버페이 1만원권을 증정합니다. "
             "당첨자 발표는 12월 30일입니다.")
 
-    def test_body_excerpt_reaches_model_and_prize_filled(self):
+    def test_collected_excerpt_reaches_model_and_prize_filled(self):
         item = make("연말 경품 이벤트 진행")
-        # 제목만으로 이미 분석했지만 상품명이 빈 상태
-        item["semantic_hash"] = enrich.semantic_hash(item)
+        # 수집 단계에서 저장된 본문 발췌만으로 분석한다(원본 방문 없음).
+        item["content"] = self.BODY
         self.assertTrue(enrich.needs_enrichment(item, TODAY))
         seen = {}
 
@@ -315,13 +315,13 @@ class LinkFetchTest(unittest.TestCase):
 
         checked, filled = enrich.enrich_items(
             [item], fake_infer, TODAY, fetch_link=fake_fetch)
-        self.assertEqual(seen["url"], "https://example.com/e")
+        self.assertNotIn("url", seen)  # 원본 페이지를 직접 열지 않는다
         self.assertIn("네이버페이 1만원권", seen["prompt"])  # 발췌가 입력에 포함
         self.assertIn("네이버페이", item["content"])
         self.assertEqual(item["prize_name"], "네이버페이 1만원권")
-        self.assertEqual(item["link_checked_at"], "2026-12-18")
+        self.assertNotIn("link_checked_at", item)
         self.assertGreaterEqual(filled, 1)
-        # 같은 날 다시 돌려도 링크를 다시 열지 않는다
+        # 같은 날 다시 돌려도 다시 분석하지 않는다
         checked2, _ = enrich.enrich_items(
             [item], fake_infer, TODAY, fetch_link=fake_fetch)
         self.assertEqual(checked2, 0)
@@ -330,6 +330,7 @@ class LinkFetchTest(unittest.TestCase):
         item = make("연말 경품 이벤트", start_date="2026-12-18",
                     end_date="2026-12-28", announce_date="2026-12-30")
         body = "경품: 스타벅스 아메리카노 기프티콘 응모 기간은 12월 28일까지"
+        item["content"] = body  # 수집된 발췌만 사용, 원본 방문 없음
 
         def fail_infer(it, today):
             raise AssertionError("규칙으로 다 채우면 모델을 돌리지 않는다")
@@ -370,7 +371,7 @@ class LinkFetchTest(unittest.TestCase):
                                  "https://news.example.com/article/1"])
         self.assertIn("네이버페이", body)
 
-    def test_fetch_failure_keeps_analysis_going(self):
+    def test_analysis_uses_collected_text_without_fetching(self):
         items = [make("12월 28일까지 경품 행사"),
                  make("12월 29일까지 경품 행사", guid="google_news:y")]
 
@@ -382,9 +383,9 @@ class LinkFetchTest(unittest.TestCase):
 
         checked, filled = enrich.enrich_items(
             items, fake_infer, TODAY, fetch_link=blocked)
-        self.assertEqual(checked, 2)  # 실패해도 다음 항목 분석 계속
+        self.assertEqual(checked, 2)  # 원본을 열지 않아도 분석 계속
         self.assertEqual(items[0]["end_date"], "2026-12-28")
-        self.assertEqual(items[0]["link_checked_at"], "2026-12-18")
+        self.assertNotIn("link_checked_at", items[0])
 
     def test_only_validated_prize_from_body_accepted(self):
         item = make("연말 경품 이벤트")
@@ -403,11 +404,26 @@ class LinkFetchTest(unittest.TestCase):
         item = make("연말 경품 이벤트", link_checked_at="2026-12-15")
         self.assertFalse(enrich.needs_link_fetch(item, TODAY))
         item["link_checked_at"] = "2026-12-01"
-        self.assertTrue(enrich.needs_link_fetch(item, TODAY))
+        # 모든 소스에서 원본 페이지를 직접 열지 않는다.
+        self.assertFalse(enrich.needs_link_fetch(item, TODAY))
         # 내용이 충분하면 링크를 열지 않는다
         item["content"] = "경품 안내 " * 100
         item["event_judged_hash"] = enrich.semantic_hash(item)
         self.assertFalse(enrich.needs_link_fetch(item, TODAY))
+
+    def test_no_source_fetches_original_page(self):
+        # 모든 소스는 data.json의 수집 텍스트만으로 분석한다.
+        item = make("연말 경품 이벤트", source_key="google_news",
+                    guid="google_news:x")
+        self.assertFalse(enrich.needs_link_fetch(item, TODAY))
+        fetched = []
+        enrich.enrich_items(
+            [item],
+            lambda it, today: '{"prize_name": null}',
+            TODAY,
+            fetch_link=lambda url: fetched.append(url) or self.BODY,
+        )
+        self.assertEqual(fetched, [])
 
 
 class LinkLimitAndTimeBudgetTest(unittest.TestCase):
@@ -416,8 +432,8 @@ class LinkLimitAndTimeBudgetTest(unittest.TestCase):
     def test_link_limit_matches_analysis_limit(self):
         self.assertEqual(enrich.LINK_FETCH_LIMIT, 80)
 
-    def test_more_than_40_items_all_links_fetched(self):
-        items = [make(f"경품 행사 {i}", guid=f"google_news:{i}",
+    def test_more_than_40_items_analyzed_without_link_fetch(self):
+        items = [make(f"경품 행사 {i}", guid=f"bing_news:{i}",
                       url=f"https://example.com/{i}") for i in range(55)]
         fetched = []
 
@@ -433,10 +449,10 @@ class LinkLimitAndTimeBudgetTest(unittest.TestCase):
             items, fake_infer, TODAY, fetch_link=fake_fetch,
             link_domain_interval=0)
         self.assertEqual(checked, 55)
-        self.assertEqual(len(fetched), 55)  # 40건 상한에 걸리지 않는다
+        self.assertEqual(len(fetched), 0)  # 원본 페이지를 열지 않는다
 
     def test_time_budget_stops_and_leaves_rest_for_next_run(self):
-        items = [make(f"경품 행사 {i}", guid=f"google_news:{i}",
+        items = [make(f"경품 행사 {i}", guid=f"bing_news:{i}",
                       url=f"https://example.com/{i}") for i in range(5)]
         now = [0.0]
 
@@ -475,10 +491,10 @@ class LinkLimitAndTimeBudgetTest(unittest.TestCase):
 class DynamicProcessingTest(unittest.TestCase):
     """병렬 링크 fetch + 평균 처리 시간 기반 동적 시간 관리."""
 
-    def test_parallel_fetch_keeps_order_and_isolates_failure(self):
+    def test_no_link_fetch_keeps_order(self):
         import threading
         import time as time_mod
-        items = [make(f"경품 행사 {i}", guid=f"google_news:{i}",
+        items = [make(f"경품 행사 {i}", guid=f"bing_news:{i}",
                       url=f"https://host{i}.example.com/{i}")
                  for i in range(6)]
         # 뒤 항목이 먼저 끝나도록 지연을 역순으로 준다
@@ -509,21 +525,18 @@ class DynamicProcessingTest(unittest.TestCase):
 
         checked, _ = enrich.enrich_items(
             items, fake_infer, TODAY, fetch_link=fake_fetch, link_workers=8)
-        self.assertEqual(checked, 6)  # 한 링크 실패가 전체를 막지 않는다
-        self.assertGreater(max_active[0], 1)  # 실제로 병렬 실행됐다
+        self.assertEqual(checked, 6)
+        self.assertEqual(max_active[0], 0)  # 원본 페이지를 열지 않는다
         # 완료 순서와 무관하게 추론은 원래 항목 순서를 유지한다
         self.assertEqual(inferred_titles,
                          [f"경품 행사 {i}" for i in range(6)])
-        for i, item in enumerate(items):
-            if i == 2:
-                self.assertNotIn("상품2번", item["content"])
-            else:
-                self.assertIn(f"상품{i}번", item["content"])
+        for item in items:
+            self.assertEqual(item["content"], "")
 
     def test_per_domain_concurrency_capped(self):
         import threading
         import time as time_mod
-        items = [make(f"경품 행사 {i}", guid=f"google_news:{i}",
+        items = [make(f"경품 행사 {i}", guid=f"bing_news:{i}",
                       url=f"https://same.example.com/{i}")
                  for i in range(6)]
         lock = threading.Lock()
@@ -555,7 +568,7 @@ class DynamicProcessingTest(unittest.TestCase):
     def test_dynamic_stop_uses_average_before_deadline(self):
         # 마감 시각에 닿지 않았어도, 평균 처리 시간상 다음 항목이
         # 예산을 넘길 것 같으면 시작하지 않는다.
-        items = [make(f"경품 행사 {i}", guid=f"google_news:{i}",
+        items = [make(f"경품 행사 {i}", guid=f"bing_news:{i}",
                       url=f"https://example.com/{i}") for i in range(4)]
         now = [0.0]
 
@@ -592,7 +605,7 @@ class PoliteFetchTest(unittest.TestCase):
 
     def test_domain_interval_enforced(self):
         # 같은 도메인 요청 시작 간격이 최소 간격 이상인지 가짜 시계로 확인
-        items = [make(f"경품 행사 {i}", guid=f"google_news:{i}",
+        items = [make(f"경품 행사 {i}", guid=f"bing_news:{i}",
                       url=f"https://same.example.com/{i}") for i in range(4)]
         now = [100.0]
         starts = []
@@ -615,7 +628,7 @@ class PoliteFetchTest(unittest.TestCase):
     def test_blocked_domain_not_requested_again(self):
         # 403/429를 받은 도메인은 이번 실행에서 다시 요청하지 않는다
         for status in (403, 429):
-            items = [make(f"경품 행사 {i}", guid=f"google_news:{i}",
+            items = [make(f"경품 행사 {i}", guid=f"bing_news:{i}",
                           url=f"https://blocked.example.com/{i}")
                      for i in range(5)]
             items.append(make("다른 도메인 행사", guid="google_news:z",

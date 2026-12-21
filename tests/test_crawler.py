@@ -668,7 +668,7 @@ class ContentTest(unittest.TestCase):
         self.assertIn("기존 발췌", item["content"])
         self.assertIn("새 발췌", item["content"])
 
-    def test_google_news_stores_description_and_article_excerpt(self):
+    def test_google_news_uses_rss_description_without_visiting_article(self):
         rss = """<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0"><channel>
 <item><title>테스트 경품 이벤트 응모 - 테스트뉴스</title>
@@ -691,7 +691,9 @@ class ContentTest(unittest.TestCase):
             crawler.fetch = original_fetch
         self.assertEqual(len(items), 1)
         self.assertIn("응모 안내", items[0]["description"])
-        self.assertIn("네이버페이 1만원권", items[0]["content"])
+        # 원본 페이지를 직접 열지 않으므로 본문 발췌는 비어 있다.
+        self.assertEqual(items[0]["content"], "")
+        self.assertFalse(items[0]["robots_blocked"])
         self.assertLessEqual(
             len(items[0]["description"]) + len(items[0]["content"]),
             crawler.CONTENT_MAX_CHARS)
@@ -797,14 +799,14 @@ class RobotsTest(unittest.TestCase):
         with self.assertRaises(crawler.RobotsDisallowedError):
             crawler.fetch("https://example.com/event/x", delay=0)
 
-    def test_google_news_rss_feed_not_exempt_from_robots(self):
-        # 구글 뉴스는 수집 불가 소스다. 검색 RSS 피드 경로도 robots
-        # 예외가 아니라 robots.txt를 그대로 따른다.
+    def test_google_news_rss_feed_only_exempt_from_robots(self):
+        # 구글 뉴스 RSS 검색 피드만 예외로 허용해 제목·설명만 수집한다.
+        # 원본 기사 경로는 예외가 아니다.
         crawler._fetch_robots_text = lambda url, timeout=10: (
             200, "User-agent: *\nDisallow: /\n")
         feed = ("https://news.google.com/rss/search?q=%EA%B2%BD%ED%92%88"
                 "&hl=ko&gl=KR&ceid=KR:ko")
-        self.assertFalse(crawler.robots_allows(feed))
+        self.assertTrue(crawler.robots_allows(feed))
         self.assertFalse(crawler.robots_allows(
             "https://news.google.com/rss/articles/ABC123"))
 
