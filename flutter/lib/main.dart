@@ -529,6 +529,54 @@ String fmtDateShort(DateTime? d, {bool robotsBlocked = false}) {
   return d.year == DateTime.now().year ? '$mm.$dd' : '${d.year % 100}.$mm.$dd';
 }
 
+/// 사각형 점 마커 (범례·기간·캘린더·레이더 공용)
+class SquareDot extends StatelessWidget {
+  const SquareDot({super.key, required this.color, this.size = 9});
+
+  final Color color;
+  final double size;
+
+  @override
+  Widget build(BuildContext context) =>
+      Container(width: size, height: size, color: color);
+}
+
+/// ■ 시작일 ■ 마감일 ■ 발표일 ■ 지난 범례 (전부 사각형)
+class DateLegend extends StatelessWidget {
+  const DateLegend({super.key, this.dark = false, this.compact = false});
+
+  /// 모바일: 시작일/마감일/발표일 대신 시작/마감/발표로 짧게
+  final bool compact;
+
+  /// 레이더 오버레이처럼 어두운 배경 위에 올릴 때 밝은 글자로 표시
+  final bool dark;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget item(Color c, String label) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SquareDot(color: c),
+            const SizedBox(width: 5),
+            Text(label,
+                style: TextStyle(
+                    fontSize: compact ? 12 : 13,
+                    color: dark ? const Color(0xFFD9F7E5) : null)),
+          ],
+        );
+    return Wrap(
+      spacing: compact ? 10 : 16,
+      runSpacing: 4,
+      children: [
+        item(startColor, compact ? '시작' : '시작일'),
+        item(endColor, compact ? '마감' : '마감일'),
+        item(announceColor, compact ? '발표' : '발표일'),
+        item(expiredColor, '지난'),
+      ],
+    );
+  }
+}
+
 /// 사각형 3칸 날짜 유무 표시: 시작·마감·발표 순서.
 /// 채워진 사각형(■)은 날짜 있음, 빈 사각형(□)은 날짜 없음.
 class DateSquares extends StatelessWidget {
@@ -2095,6 +2143,7 @@ class HelpPage extends StatelessWidget {
           _section('캘린더 사용법', Icons.calendar_month, const [
             '상단 탭에서 오늘/주간/월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 오늘 탭은 시작/마감/발표 내부 탭을 눌러 아래 목록을 종류별로 바꿔 보고 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 오늘 탭 목록 행을 누르면 모달 없이 이동 확인 후 이벤트 페이지로 이동하고, 주간/월간/연간 칸을 누르면 그날 이벤트 모달이 해당 종류 필터로 열립니다.',
             '날짜 칸 안에는 이벤트명 글자 없이 색 아이콘만 표시됩니다. 초록은 시작, 빨강은 마감, 파랑은 발표이고, 아이콘이 많으면 "+N건"으로 축약됩니다. 어떤 이벤트인지는 날짜를 눌러 모달에서 확인하세요.',
+            '선택한 오늘/주간/월간/연간 탭, 오늘 탭의 전체/시작/마감/발표 칸, 날짜 모달의 종류 칩, 주간/월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 오늘 탭에서는 선택한 종류와 날짜(예: 마감 2026.12.21)가 칸과 목록 제목에 함께 표시됩니다.',
             '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다.',
             '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 빈 사각형과 추적중/미확인/직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
@@ -3376,6 +3425,12 @@ class _CalendarViewState extends State<CalendarView> {
                     minimumSize: const Size(52, 34),
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     visualDensity: VisualDensity.compact,
+                    selectedBackgroundColor: theme.colorScheme.primary,
+                    selectedForegroundColor: Colors.white,
+                    side: BorderSide(
+                      color: theme.colorScheme.primary,
+                      width: 1.6,
+                    ),
                   ),
                   segments: const [
                     ButtonSegment(
@@ -3516,7 +3571,11 @@ class _CalendarViewState extends State<CalendarView> {
       height: 34,
       padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(
-        border: Border.all(color: Theme.of(context).colorScheme.outline),
+        color: Theme.of(context).colorScheme.primaryContainer,
+        border: Border.all(
+          color: Theme.of(context).colorScheme.primary,
+          width: 2,
+        ),
         borderRadius: BorderRadius.circular(17),
       ),
       child: DropdownButtonHideUnderline(
@@ -3525,7 +3584,15 @@ class _CalendarViewState extends State<CalendarView> {
           isDense: true,
           items: [
             for (final y in sorted)
-              DropdownMenuItem(value: y, child: Text('$y년')),
+              DropdownMenuItem(
+                value: y,
+                child: Text(
+                  '$y년',
+                  style: TextStyle(
+                    fontWeight: y == _year ? FontWeight.w900 : null,
+                  ),
+                ),
+              ),
           ],
           onChanged: (y) {
             if (y == null) return;
@@ -3667,11 +3734,41 @@ class _CalendarViewState extends State<CalendarView> {
                         for (final entry in monthCols.entries)
                           Positioned(
                             left: labelW + entry.key * step,
-                            child: Text(
-                              '${entry.value}월',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: theme.colorScheme.onSurfaceVariant,
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 3,
+                              ),
+                              decoration: entry.value ==
+                                      (_year == DateTime.now().year
+                                          ? DateTime.now().month
+                                          : _selected.month)
+                                  ? BoxDecoration(
+                                      color:
+                                          theme.colorScheme.primaryContainer,
+                                      border: Border.all(
+                                        color: theme.colorScheme.primary,
+                                        width: 1.4,
+                                      ),
+                                      borderRadius: BorderRadius.circular(4),
+                                    )
+                                  : null,
+                              child: Text(
+                                '${entry.value}월',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: entry.value ==
+                                          (_year == DateTime.now().year
+                                              ? DateTime.now().month
+                                              : _selected.month)
+                                      ? FontWeight.w900
+                                      : null,
+                                  color: entry.value ==
+                                          (_year == DateTime.now().year
+                                              ? DateTime.now().month
+                                              : _selected.month)
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.onSurfaceVariant,
+                                ),
                               ),
                             ),
                           ),
@@ -3711,6 +3808,7 @@ class _CalendarViewState extends State<CalendarView> {
                                 final n =
                                     counts['${day.month}-${day.day}'] ?? 0;
                                 final isToday = _sameDay(day, DateTime.now());
+                                final isSelectedDay = _sameDay(day, _selected);
                                 return Padding(
                                   padding: const EdgeInsets.only(right: gap),
                                   child: Tooltip(
@@ -3732,13 +3830,19 @@ class _CalendarViewState extends State<CalendarView> {
                                           ),
                                           borderRadius:
                                               BorderRadius.circular(2),
-                                          border: isToday
+                                          border: isSelectedDay
                                               ? Border.all(
                                                   color: theme
-                                                      .colorScheme.onSurface,
-                                                  width: 1.2,
+                                                      .colorScheme.primary,
+                                                  width: 2.2,
                                                 )
-                                              : null,
+                                              : isToday
+                                                  ? Border.all(
+                                                      color: theme.colorScheme
+                                                          .onSurface,
+                                                      width: 1.2,
+                                                    )
+                                                  : null,
                                         ),
                                       ),
                                     ),
@@ -3854,19 +3958,31 @@ class _CalendarViewState extends State<CalendarView> {
             borderRadius: BorderRadius.circular(10),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 160),
-              height: compact ? 58 : 64,
+              height: compact ? 68 : 74,
               padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 6),
               decoration: BoxDecoration(
-                color: type == 'all'
-                    ? (selected
-                        ? theme.colorScheme.primaryContainer
-                        : theme.colorScheme.surfaceContainerHighest)
-                    : _grassColor(context, color, n),
+                // 선택 칸은 종류 색으로 꽉 채우고 진한 테두리+체크로 강조한다.
+                color: selected
+                    ? color
+                    : type == 'all'
+                        ? theme.colorScheme.surfaceContainerHighest
+                        : _grassColor(context, color, n),
                 borderRadius: BorderRadius.circular(10),
                 border: Border.all(
-                  color: selected ? color : theme.colorScheme.outlineVariant,
-                  width: selected ? 2.2 : 1,
+                  color: selected
+                      ? theme.colorScheme.onSurface
+                      : theme.colorScheme.outlineVariant,
+                  width: selected ? 3 : 1,
                 ),
+                boxShadow: selected
+                    ? [
+                        BoxShadow(
+                          color: color.withValues(alpha: 0.45),
+                          blurRadius: 8,
+                          offset: const Offset(0, 3),
+                        ),
+                      ]
+                    : null,
               ),
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
@@ -3875,7 +3991,13 @@ class _CalendarViewState extends State<CalendarView> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      SquareDot(color: color, size: 9),
+                      if (selected) ...[
+                        const Icon(Icons.check_circle,
+                            size: 16, color: Colors.white),
+                        const SizedBox(width: 4),
+                      ] else ...[
+                        SquareDot(color: color, size: 9),
+                      ],
                       const SizedBox(width: 5),
                       Flexible(
                         child: Text(
@@ -3886,7 +4008,8 @@ class _CalendarViewState extends State<CalendarView> {
                             fontSize: compact ? 13 : 14,
                             fontWeight:
                                 selected ? FontWeight.w800 : FontWeight.w600,
-                            color: type != 'all' && n >= 3 && !selected
+                            color: selected ||
+                                    (type != 'all' && n >= 3 && !selected)
                                 ? Colors.white
                                 : theme.colorScheme.onSurface,
                           ),
@@ -3896,10 +4019,15 @@ class _CalendarViewState extends State<CalendarView> {
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '$n건',
+                    selected
+                        ? '${today.year}.${today.month.toString().padLeft(2, '0')}.${today.day.toString().padLeft(2, '0')} · $n건'
+                        : '$n건',
+                    softWrap: false,
                     style: TextStyle(
-                      fontSize: 12,
-                      color: type != 'all' && n >= 3 && !selected
+                      fontSize: compact ? 10.5 : 11.5,
+                      fontWeight: selected ? FontWeight.w800 : null,
+                      color: selected ||
+                              (type != 'all' && n >= 3 && !selected)
                           ? Colors.white
                           : theme.colorScheme.onSurfaceVariant,
                     ),
@@ -3931,10 +4059,35 @@ class _CalendarViewState extends State<CalendarView> {
           runSpacing: 4,
           crossAxisAlignment: WrapCrossAlignment.center,
           children: [
-            Text(
-              '오늘 $selectedLabel ${shown.length}건',
-              style: theme.textTheme.titleSmall?.copyWith(
-                fontWeight: FontWeight.w800,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              decoration: BoxDecoration(
+                color: tabs
+                    .firstWhere((t) => t.$1 == _todayType)
+                    .$3
+                    .withValues(alpha: 0.16),
+                border: Border.all(
+                  color: tabs.firstWhere((t) => t.$1 == _todayType).$3,
+                  width: 2,
+                ),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    Icons.check_circle,
+                    size: 16,
+                    color: tabs.firstWhere((t) => t.$1 == _todayType).$3,
+                  ),
+                  const SizedBox(width: 5),
+                  Text(
+                    '$selectedLabel ${today.year}.${today.month.toString().padLeft(2, '0')}.${today.day.toString().padLeft(2, '0')} · ${shown.length}건',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                ],
               ),
             ),
             if (_favoritesOnly) _typeChip(Colors.amber.shade700, '즐겨찾기만'),
@@ -4173,18 +4326,29 @@ class _CalendarViewState extends State<CalendarView> {
                     : null,
             borderRadius: BorderRadius.circular(10),
             border: isSelected
-                ? Border.all(color: theme.colorScheme.primary, width: 1.6)
+                ? Border.all(color: theme.colorScheme.primary, width: 3)
                 : isToday
                     ? Border.all(color: theme.colorScheme.primary)
                     : null,
+            boxShadow: isSelected
+                ? [
+                    BoxShadow(
+                      color: theme.colorScheme.primary.withValues(alpha: 0.35),
+                      blurRadius: 7,
+                      offset: const Offset(0, 2),
+                    ),
+                  ]
+                : null,
           ),
           padding:
               EdgeInsets.fromLTRB(cellW < 58 ? 3 : 5, 4, cellW < 58 ? 3 : 5, 4),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '${day.day}',
+              Row(
+                children: [
+                  Text(
+                    '${day.day}',
                 style: TextStyle(
                   fontSize: 14,
                   height: 1.15,
@@ -4195,10 +4359,20 @@ class _CalendarViewState extends State<CalendarView> {
                               alpha: 0.45,
                             )
                           : weekendColor,
-                  fontWeight: (isToday || isSelected)
-                      ? FontWeight.bold
-                      : FontWeight.normal,
-                ),
+                    fontWeight: (isToday || isSelected)
+                        ? FontWeight.bold
+                        : FontWeight.normal,
+                    ),
+                  ),
+                  if (isSelected) ...[
+                    const Spacer(),
+                    Icon(
+                      Icons.check_circle,
+                      size: 15,
+                      color: theme.colorScheme.primary,
+                    ),
+                  ],
+                ],
               ),
               const Spacer(),
               for (final (label, color, n) in counts) ...[
@@ -4318,9 +4492,20 @@ class _CalendarViewState extends State<CalendarView> {
       final selected = typeFilter.contains(key);
       return FilterChip(
         selected: selected,
-        showCheckmark: false,
-        avatar: SquareDot(color: color, size: 9),
-        label: Text('$label $count건', softWrap: false),
+        showCheckmark: true,
+        checkmarkColor: Colors.white,
+        selectedColor: color,
+        backgroundColor: color.withValues(alpha: 0.12),
+        side: BorderSide(color: color, width: selected ? 2.4 : 1),
+        avatar: SquareDot(color: selected ? Colors.white : color, size: 9),
+        label: Text(
+          '$label $count건',
+          softWrap: false,
+          style: TextStyle(
+            color: selected ? Colors.white : null,
+            fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+          ),
+        ),
         visualDensity: VisualDensity.compact,
         onSelected: count == 0
             ? null
@@ -4379,9 +4564,24 @@ class _CalendarViewState extends State<CalendarView> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 ChoiceChip(
-                  label: Text('전체 ${dayEvents.length}건', softWrap: false),
+                  label: Text(
+                    '전체 ${dayEvents.length}건',
+                    softWrap: false,
+                    style: TextStyle(
+                      color: typeFilter.isEmpty ? Colors.white : null,
+                      fontWeight: typeFilter.isEmpty
+                          ? FontWeight.w900
+                          : FontWeight.w600,
+                    ),
+                  ),
                   selected: typeFilter.isEmpty,
-                  showCheckmark: false,
+                  showCheckmark: true,
+                  checkmarkColor: Colors.white,
+                  selectedColor: theme.colorScheme.primary,
+                  side: BorderSide(
+                    color: theme.colorScheme.primary,
+                    width: typeFilter.isEmpty ? 2.4 : 1,
+                  ),
                   visualDensity: VisualDensity.compact,
                   onSelected: (_) => setModalState(() {
                     modalPage[0] = 0;
