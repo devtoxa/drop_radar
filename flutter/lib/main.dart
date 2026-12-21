@@ -2333,7 +2333,7 @@ class HelpPage extends StatelessWidget {
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
           _section('레이더 사용법', Icons.radar, const [
-            '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 전체 필터에서는 이벤트마다 시작·마감·발표 마커가 찍혀 점선으로 이어지고, 종류 필터에서는 그 종류 마커만 찍힙니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 중심 쪽 사각형 테두리 구역은 오늘 영역으로, 가장 가까운 날짜가 오늘인 이벤트는 이 안에 찍힙니다. 왼쪽 위 범례는 전체·오늘 영역 뒤에 시작·마감·발표 종류별로 묶여 있고, 각 종류마다 날짜 있음(채움)·추적(?)·확인 필요(!)를 고를 수 있습니다. 날짜가 하나도 없는 이벤트는 바깥쪽 구간에 [?] 또는 [!] 사각 마커로 표시됩니다. 전체 필터에서는 같은 이벤트의 시작·마감·발표 마커를 가까운 위치에 찍어 점선으로 이어 그래프처럼 연결하고, 종류를 하나만 고르면 그 마커만 표시하며 연결선은 없습니다.',
+            '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 전체 필터에서는 이벤트마다 시작·마감·발표 마커가 찍혀 점선으로 이어지고, 종류 필터에서는 그 종류 마커만 찍힙니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 중심 쪽 사각형 테두리 구역은 오늘 영역으로, 가장 가까운 날짜가 오늘인 이벤트는 이 안에 찍힙니다. 왼쪽 위 범례는 전체·오늘 영역 뒤에 시작·마감·발표 종류별로 묶여 있고, 각 종류마다 날짜 있음(채움)·추적(?)·확인 필요(!)를 고를 수 있습니다. 날짜가 하나도 없는 이벤트는 바깥쪽 구간에 [?] 또는 [!] 사각 마커로 표시됩니다. 전체 필터에서는 같은 이벤트의 시작·마감·발표 마커를 가까운 위치에 찍어 수평·수직으로 직각으로 꺾이는 점선으로 연결합니다. 종류 필터는 복수 선택할 수 있고, 2개 이상 고르면 선택된 종류 마커끼리 같은 방식으로 연결하며, 1개만 고르면 연결선 없이 그 마커만 표시합니다.',
             '레이더 배경은 검은색이고, 마커는 전부 사각형입니다. 날짜가 있는 이벤트는 가장 가까운 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)으로 꽉 채우고, 날짜가 하나도 없는 이벤트는 초록 칸에 흰색 ?(추적중) 또는 빨강 칸에 흰색 !(직접 확인 필요)를 넣습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 상품명·이벤트명은 마커를 눌렀을 때 모달에서 확인하세요.',
             '레이더는 검은 배경에 녹색 스캔이 돕니다. 왼쪽 범례는 전체·오늘 영역 뒤에 시작·마감·발표 종류별로 묶여 있고, 각 종류의 날짜 있음·추적(?)·확인 필요(!)를 누르면 해당 항목만 걸러 보고 다시 누르면 해제됩니다. 지난 이벤트는 레이더에 표시하지 않습니다. 범례 맨 앞 전체를 누르면 날짜 종류·추적중/직접 확인 필요·즐겨찾기 필터가 모두 해제되어 전체 상태로 돌아갑니다(기간 필터는 유지). 즐겨찾기를 누르면 즐겨찾기한 이벤트만 볼 수 있습니다(로그인 필요). 왼쪽 위 토글 버튼으로 필터 그룹 패널 전체를 접어 레이더를 넓게 볼 수 있고, 접힌 상태에서는 적용 중 필터 개수가 배지로 표시됩니다.',
             '오른쪽 아래 기간 선택은 오늘(오늘만)·내일(내일까지)·이번주(7일 이내, 기본값)·한달(한달 이내)·한달↑(한달 이상 날짜와 날짜 없는 항목)입니다.',
@@ -5419,7 +5419,7 @@ class _RadarPlacement {
 List<_RadarMarker> buildRadarMarkers(
   List<PrizeEvent> events,
   _RadarRange range, {
-  _RadarKind? kindFilter, // null = 전체(가장 가까운 날짜 기준)
+  Set<_RadarKind> kindFilters = const {}, // 비어 있으면 전체, 복수 선택 가능
   String? missingSymbolFilter, // '?' 추적중 / '!' 직접 확인 필요만 보기
   _RadarKind? missingKindFilter, // 누락 날짜 종류(시작/마감/발표)
   double aspect = 1, // 마커 영역 가로/세로 비율 (직사각형 패널 간격 보정용)
@@ -5448,13 +5448,10 @@ List<_RadarMarker> buildRadarMarkers(
   for (var index = 0; index < events.length; index++) {
     final e = events[index];
     // 날짜 종류 필터가 있으면 그 날짜 기준으로만 점을 찍는다.
-    final dates = kindFilter != null
-        ? <(_RadarKind, DateTime?)>[(kindFilter, kindFilter.dateOf(e))]
-        : <(_RadarKind, DateTime?)>[
-            (_RadarKind.start, e.startDate),
-            (_RadarKind.end, e.endDate),
-            (_RadarKind.announce, e.announceDate),
-          ];
+    final dates = <(_RadarKind, DateTime?)>[
+      for (final k in _RadarKind.values)
+        if (kindFilters.isEmpty || kindFilters.contains(k)) (k, k.dateOf(e)),
+    ];
     _RadarKind? bestKind;
     int? bestDays;
     for (final (kind, date) in dates) {
@@ -5494,14 +5491,15 @@ List<_RadarMarker> buildRadarMarkers(
     } else if (!e.hasAnyDate) {
       // 날짜가 하나도 없는 항목은 [?]/[!] 마커로 바깥 구간에 표시한다.
       // 날짜 종류 필터가 걸려 있으면 그 날짜가 있는 항목만 남긴다.
-      if (kindFilter != null) continue;
+      if (kindFilters.isNotEmpty) continue;
     } else {
       if (bestDays == null) continue;
       if (!range.includes(bestDays)) continue;
     }
     // 전체 필터에서는 같은 이벤트의 시작·마감·발표 마커를 각각 찍어
     // 점선으로 잇는다. 종류/누락 필터에서는 마커 하나만 찍는다.
-    final groupMode = kindFilter == null && missingSymbolFilter == null;
+    final groupMode =
+        missingSymbolFilter == null && kindFilters.length != 1;
     if (groupMode && e.hasAnyDate) {
       for (final (kind, date) in dates) {
         if (date == null) continue;
@@ -5539,7 +5537,8 @@ List<_RadarMarker> buildRadarMarkers(
       ),
     );
   }
-  final groupMode = kindFilter == null && missingSymbolFilter == null;
+  final groupMode =
+        missingSymbolFilter == null && kindFilters.length != 1;
 
   // 같은 날짜 구간 안에서는 중심 근처 한 줄에 몰지 않고 구간 전체 면적에
   // 퍼뜨린다. 각도는 황금각 순서로, 반경은 해시 순위의 면적 분위수로 정해
@@ -5751,7 +5750,7 @@ class _RadarViewState extends State<RadarView>
   String? _category;
   bool _favoritesOnly = false;
   _RadarRange _range = _RadarRange.week;
-  _RadarKind? _kindFilter; // null = 전체 날짜 종류
+  final Set<_RadarKind> _kindFilters = {}; // 비어 있으면 전체, 복수 선택
   String? _missingSymbolFilter; // '?' 추적중 / '!' 직접 확인 필요
   _RadarKind? _missingKindFilter; // 누락 날짜 종류
   bool _filterPanelOpen = true; // 상단 토글 필터 그룹 패널 펼침 여부
@@ -5759,7 +5758,7 @@ class _RadarViewState extends State<RadarView>
 
   /// 접힌 패널 배지에 표시할 적용 중 필터 개수
   int get _activeFilterCount =>
-      (_kindFilter != null ? 1 : 0) +
+      _kindFilters.length +
       (_missingSymbolFilter != null ? 1 : 0) +
       (_favoritesOnly ? 1 : 0) +
       (_category != null ? 1 : 0);
@@ -6203,7 +6202,7 @@ class _RadarViewState extends State<RadarView>
         final markers = buildRadarMarkers(
           filtered,
           _range,
-          kindFilter: _kindFilter,
+          kindFilters: _kindFilters,
           missingSymbolFilter: _missingSymbolFilter,
           missingKindFilter: _missingKindFilter,
           aspect: plotRect.width / plotRect.height,
@@ -6215,7 +6214,7 @@ class _RadarViewState extends State<RadarView>
             : size.width < 520
                 ? '${markers.map((m) => m.event.id).toSet().length}개 탐지 중'
                 : '${_favoritesOnly ? '즐겨찾기 · ' : ''}${_range.description} · '
-                    '${_kindFilter?.label ?? (_missingSymbolFilter != null ? '${_missingKindFilter?.shortLabel ?? ''} ${_missingSymbolFilter == '?' ? '추적중' : '직접 확인 필요'}' : '전체')} · '
+                    '${_kindFilters.isNotEmpty ? (_RadarKind.values.where(_kindFilters.contains).map((k) => k.shortLabel).join('·')) : (_missingSymbolFilter != null ? '${_missingKindFilter?.shortLabel ?? ''} ${_missingSymbolFilter == '?' ? '추적중' : '직접 확인 필요'}' : '전체')} · '
                     '이벤트 ${markers.map((m) => m.event.id).toSet().length}개 탐지 중 · 사각 마커를 눌러 상세를 보세요.';
         return Stack(
           children: [
@@ -6258,7 +6257,8 @@ class _RadarViewState extends State<RadarView>
                         plotRect: plotRect,
                         sweepAngle: _scan.value * 2 * math.pi - math.pi / 2,
                         showGroupLines:
-                            _kindFilter == null && _missingSymbolFilter == null,
+                            _missingSymbolFilter == null &&
+                                _kindFilters.length != 1,
                         todayFraction:
                             _range == _RadarRange.today ? 0.90 : 0.26,
                       ),
@@ -6309,13 +6309,13 @@ class _RadarViewState extends State<RadarView>
                                       // 모두 해제된 상태일 때만 선택 표시.
                                       // 기간 필터(오늘/내일/이번주/한달/한달↑)는 유지한다.
                                       selected: !_favoritesOnly &&
-                                          _kindFilter == null &&
+                                          _kindFilters.isEmpty &&
                                           _missingSymbolFilter == null &&
                                           _category == null,
                                       color: const Color(0xFF03C75A),
                                       onTap: () => setState(() {
                                         _favoritesOnly = false;
-                                        _kindFilter = null;
+                                        _kindFilters.clear();
                                         _missingSymbolFilter = null;
                                         _missingKindFilter = null;
                                         _category = null;
@@ -6405,13 +6405,14 @@ class _RadarViewState extends State<RadarView>
                                               marker: SquareDot(
                                                   color: k.color, size: 11),
                                               label: k.shortLabel,
-                                              selected: _kindFilter == k,
+                                              selected:
+                                                  _kindFilters.contains(k),
                                               color: k.color,
                                               onTap: () => setState(() {
-                                                _kindFilter =
-                                                    _kindFilter == k
-                                                        ? null
-                                                        : k;
+                                                // 복수 선택: 누를 때마다 켜고 끈다.
+                                                if (!_kindFilters.remove(k)) {
+                                                  _kindFilters.add(k);
+                                                }
                                                 _missingSymbolFilter = null;
                                                 _missingKindFilter = null;
                                                 _selected = null;
@@ -6439,7 +6440,7 @@ class _RadarViewState extends State<RadarView>
                                                     same ? null : '?';
                                                 _missingKindFilter =
                                                     same ? null : k;
-                                                _kindFilter = null;
+                                                _kindFilters.clear();
                                                 _selected = null;
                                               }),
                                             ),
@@ -6465,7 +6466,7 @@ class _RadarViewState extends State<RadarView>
                                                     same ? null : '!';
                                                 _missingKindFilter =
                                                     same ? null : k;
-                                                _kindFilter = null;
+                                                _kindFilters.clear();
                                                 _selected = null;
                                               }),
                                             ),
@@ -6733,19 +6734,33 @@ class _RadarPainter extends CustomPainter {
         for (var i = 0; i + 1 < group.length; i++) {
           final from = group[i].position(plotRect);
           final to = group[i + 1].position(plotRect);
-          final total = (to - from).distance;
-          if (total < 1) continue;
+          // GRID 가정: 대각선이 아니라 수평·수직으로 직각으로 꺾는다.
+          final elbow = (to.dx - from.dx).abs() >= (to.dy - from.dy).abs()
+              ? Offset(to.dx, from.dy)
+              : Offset(from.dx, to.dy);
+          final points = [from, elbow, to];
           const dash = 5.0;
           const gap = 4.0;
-          var drawn = 0.0;
-          while (drawn < total) {
-            final end = math.min(drawn + dash, total);
-            canvas.drawLine(
-              Offset.lerp(from, to, drawn / total)!,
-              Offset.lerp(from, to, end / total)!,
-              linePaint,
-            );
-            drawn = end + gap;
+          var carry = 0.0; // 꺾인 지점에서도 점선 간격 유지
+          for (var j = 0; j + 1 < points.length; j++) {
+            final a = points[j];
+            final b = points[j + 1];
+            final total = (b - a).distance;
+            if (total < 1) continue;
+            var drawn = -carry;
+            while (drawn < total) {
+              final start = math.max(drawn, 0.0);
+              final end = math.min(drawn + dash, total);
+              if (end > start) {
+                canvas.drawLine(
+                  Offset.lerp(a, b, start / total)!,
+                  Offset.lerp(a, b, end / total)!,
+                  linePaint,
+                );
+              }
+              drawn += dash + gap;
+            }
+            carry = (total + carry) % (dash + gap);
           }
         }
       }
