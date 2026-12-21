@@ -52,6 +52,10 @@ void main() {
     expect(find.text('즐겨찾기'), findsOneWidget);
     expect(find.text('상태'), findsOneWidget);
     expect(find.text('테스트 이벤트'), findsOneWidget);
+    // 이벤트명 아래 작은 글씨에는 수집 출처와 카테고리가 둘 다 나온다.
+    expect(find.text('웹 수집 · PC/IT'), findsOneWidget);
+    // 카테고리 필터 칩은 그대로 유지된다.
+    expect(find.text('PC/IT'), findsOneWidget);
   });
 
   testWidgets('즐겨찾기 표 헤더와 행이 레이아웃 오류 없이 그려진다', (tester) async {

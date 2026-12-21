@@ -2885,12 +2885,12 @@ class HelpPage extends StatelessWidget {
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색창 아래에는 관리자 봇 설정에서 켜진 수집 출처가 작은 글씨로 표시됩니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
             '타이핑하는 동안에는 목록이 바뀌지 않습니다. 엔터를 치거나 검색 버튼을 누르면 그때 검색 결과로 넘어갑니다. 검색은 먼저 키워드가 경품명·이벤트명 등에 정확히 일치하는 항목을 찾습니다. 정확히 일치하는 결과가 없으면 검색 태그·동의어·글자 유사도로 비슷한 항목을 찾아 "비슷한 검색 결과"라고 표시해 보여줍니다. 단, 카테고리나 즐겨찾기 필터가 걸린 상태에서는 비슷한 결과를 띄우지 않습니다. "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
-            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 표에는 이벤트명·조회·즐겨찾기·상태 컬럼이 있고, 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본 이벤트 페이지가 열립니다.',
+            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 표에는 이벤트명·조회·즐겨찾기·상태 컬럼이 있고, 이벤트명 아래 작은 글씨에는 수집 출처와 카테고리가 함께 표시되며, 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본 이벤트 페이지가 열립니다.',
           ]),
           _section('캘린더 사용법', Icons.calendar_month, const [
             '캘린더 탭은 월간 보기만 있으며, 즐겨찾기한 이벤트만 표시됩니다. 목록 탭 검색·카테고리 필터와는 따로 동작해 검색 결과가 캘린더에 반영되지 않습니다. 캘린더 안에 따로 검색창은 없습니다. 비로그인이거나 즐겨찾기가 없으면 빈 캘린더와 안내 문구가 표시됩니다.',
             '월간 날짜 칸에는 즐겨찾기한 이벤트가 이벤트명으로 묶여 작은 글씨 리스트로 표시되며, 시작(초록)·마감(빨강)·발표(파랑) 날짜 종류 구분이 색 글자로 함께 붙습니다. 칸이 넘치면 말줄임과 +N건으로 줄여 보여줍니다. 색 줄의 건수도 함께 표시되고, 칸 색이 진할수록 그날 이벤트가 많습니다. 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다.',
-            '선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 즐겨찾기 이벤트가 있는 날짜 칸을 누르면 그 날짜 즐겨찾기 전체 목록이 모달로 열리고(+N건으로 줄여 보인 항목 포함), 모달 항목을 누르면 상세페이지로 이동합니다.',
+            '선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 즐겨찾기 이벤트가 있는 날짜 칸을 누르면 그 날짜 즐겨찾기 전체 목록이 모달로 열리고(+N건으로 줄여 보인 항목 포함), 모달 항목을 누르면 상세페이지로 이동합니다. 모달에서 별을 누르면 상세페이지로 이동하지 않고 그 자리에서 즐겨찾기가 해제되며, 모달 목록과 월간 캘린더에 바로 반영됩니다. 전부 해제하면 모달이 닫힙니다.',
             '즐겨찾기 별은 지난 날짜여도 노란색 마크로 표시됩니다(지난 날짜 칸 자체는 회색). 목록이나 즐겨찾기 탭에서 즐겨찾기를 바꾸면 캘린더에도 바로 반영됩니다.',
             '캘린더에는 날짜가 있는 즐겨찾기 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
           ]),
@@ -3441,7 +3441,8 @@ class _SearchViewState extends State<SearchView> {
   Widget _listRow(PrizeEvent e) {
     final isFav = widget.favoriteIds.contains(e.id);
     final name = e.displayName;
-    final sub = e.category;
+    // 이벤트명 아래 작은 글씨에는 수집 출처와 카테고리를 둘 다 보여준다.
+    final sub = '${sourceLabelOf(e)} · ${e.category}';
     final expired = isExpiredEvent(e, widget.feedIds);
     // 지난 날짜가 하나라도 있으면 행 전체를 회색으로.
     // 기간 줄은 지난 날짜만 회색이고 남은 마감·발표는 색상을 유지한다.
@@ -4012,7 +4013,7 @@ class CalendarView extends StatefulWidget {
 
   final List<PrizeEvent> events; // 전체 이벤트 (캘린더 안에서 즐겨찾기만 표시)
   final Set<String> favoriteIds;
-  final void Function(PrizeEvent) onToggleFavorite;
+  final Future<void> Function(PrizeEvent) onToggleFavorite;
 
   @override
   State<CalendarView> createState() => _CalendarViewState();
@@ -4248,7 +4249,8 @@ class _CalendarViewState extends State<CalendarView> {
   }
 
   /// 날짜 칸을 누르면 그 날짜 즐겨찾기 이벤트 전체를 모달로 보여준다.
-  /// 항목을 누르면 모달을 닫고 상세페이지로 이동한다.
+  /// 항목을 누르면 모달을 닫고 상세페이지로 이동하고, 별을 누르면
+  /// 상세 이동 없이 그 자리에서 즐겨찾기를 해제한다.
   void _showDayFavorites(
     BuildContext context,
     DateTime day,
@@ -4256,93 +4258,129 @@ class _CalendarViewState extends State<CalendarView> {
     bool pastDay,
   ) {
     final theme = Theme.of(context);
+    // 해제 결과를 모달 안에서 바로 반영하기 위한 로컬 목록.
+    // 동일 이벤트 그룹으로 함께 해제된 항목도 부모 favoriteIds 기준으로
+    // 한 번에 걸러낸다.
+    final visibleEvents = [...favoriteEvents];
+    final busyIds = <String>{};
     showDialog<void>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(
-          '${day.year}년 ${day.month}월 ${day.day}일 즐겨찾기 ${favoriteEvents.length}건',
-          style: theme.textTheme.titleMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        contentPadding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
-        content: SizedBox(
-          width: 460,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(dialogContext).size.height * 0.6,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setLocal) => AlertDialog(
+          title: Text(
+            '${day.year}년 ${day.month}월 ${day.day}일 즐겨찾기 ${visibleEvents.length}건',
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.bold,
             ),
-            child: ListView.separated(
-              shrinkWrap: true,
-              itemCount: favoriteEvents.length,
-              separatorBuilder: (context, index) =>
-                  const Divider(height: 1),
-              itemBuilder: (_, i) {
-                final (event, types) = favoriteEvents[i];
-                final name = prizeLabel(event);
-                final sub =
-                    event.displayName.trim() != name ? name : null;
-                return ListTile(
-                  dense: true,
-                  leading: const Icon(
-                    Icons.star,
-                    color: favoriteStarColor,
-                    size: 20,
-                  ),
-                  title: Text.rich(
-                    TextSpan(
-                      children: [
-                        for (final (label, color) in types)
-                          TextSpan(
-                            text: '$label ',
-                            style: TextStyle(
-                              color: pastDay ? expiredColor : color,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        TextSpan(text: event.displayName.trim()),
-                      ],
-                    ),
-                    style: TextStyle(
-                      fontSize: 14,
-                      height: 1.3,
-                      fontWeight: FontWeight.w600,
-                      color: pastDay ? expiredColor : null,
-                    ),
-                  ),
-                  subtitle: sub == null
-                      ? null
-                      : Text(
-                          sub,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(fontSize: 12.5),
-                        ),
-                  trailing: const Icon(Icons.chevron_right, size: 18),
-                  onTap: () {
-                    Navigator.of(dialogContext).pop();
-                    Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => EventDetailPage(
-                          event: event,
-                          allEvents: widget.events,
-                          isFavorite: true,
-                          onToggleFavorite: widget.onToggleFavorite,
-                        ),
+          ),
+          contentPadding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+          content: SizedBox(
+            width: 460,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.of(dialogContext).size.height * 0.6,
+              ),
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: visibleEvents.length,
+                separatorBuilder: (context, index) =>
+                    const Divider(height: 1),
+                itemBuilder: (_, i) {
+                  final (event, types) = visibleEvents[i];
+                  final name = prizeLabel(event);
+                  final sub =
+                      event.displayName.trim() != name ? name : null;
+                  final busy = busyIds.contains(event.id);
+                  return ListTile(
+                    dense: true,
+                    leading: IconButton(
+                      tooltip: '즐겨찾기 해제',
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 36,
+                        minHeight: 36,
                       ),
-                    );
-                  },
-                );
-              },
+                      onPressed: busy
+                          ? null
+                          : () async {
+                              setLocal(() => busyIds.add(event.id));
+                              await widget.onToggleFavorite(event);
+                              if (!dialogContext.mounted) return;
+                              visibleEvents.removeWhere(
+                                (entry) =>
+                                    !widget.favoriteIds.contains(entry.$1.id),
+                              );
+                              busyIds.remove(event.id);
+                              if (visibleEvents.isEmpty) {
+                                Navigator.of(dialogContext).pop();
+                              } else {
+                                setLocal(() {});
+                              }
+                            },
+                      icon: Icon(
+                        Icons.star,
+                        color: busy
+                            ? favoriteStarColor.withValues(alpha: 0.45)
+                            : favoriteStarColor,
+                        size: 20,
+                      ),
+                    ),
+                    title: Text.rich(
+                      TextSpan(
+                        children: [
+                          for (final (label, color) in types)
+                            TextSpan(
+                              text: '$label ',
+                              style: TextStyle(
+                                color: pastDay ? expiredColor : color,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          TextSpan(text: event.displayName.trim()),
+                        ],
+                      ),
+                      style: TextStyle(
+                        fontSize: 14,
+                        height: 1.3,
+                        fontWeight: FontWeight.w600,
+                        color: pastDay ? expiredColor : null,
+                      ),
+                    ),
+                    subtitle: sub == null
+                        ? null
+                        : Text(
+                            sub,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 12.5),
+                          ),
+                    trailing: const Icon(Icons.chevron_right, size: 18),
+                    onTap: () {
+                      Navigator.of(dialogContext).pop();
+                      Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => EventDetailPage(
+                            event: event,
+                            allEvents: widget.events,
+                            isFavorite: true,
+                            onToggleFavorite: widget.onToggleFavorite,
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
             ),
           ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('닫기'),
+            ),
+          ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('닫기'),
-          ),
-        ],
       ),
     );
   }
