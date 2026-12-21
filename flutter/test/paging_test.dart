@@ -24,6 +24,51 @@ void main() {
     ];
   }
 
+  testWidgets('목록은 페이지당 5개씩 보여준다', (tester) async {
+    tester.view.physicalSize = const Size(1400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final list = events(7);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: SearchView(
+            events: list,
+            filteredEvents: list,
+            isSimilar: false,
+            recommendations: const [],
+            query: '',
+            category: null,
+            favoritesOnly: false,
+            onQueryChanged: (_) {},
+            onCategoryChanged: (_) {},
+            onFavoritesOnlyChanged: (_) {},
+            feedIds: list.map((e) => e.id).toSet(),
+            favoriteIds: const {},
+            isLoggedIn: false,
+            onToggleFavorite: (_) {},
+            onRefresh: () async {},
+            onLogin: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    expect(tester.takeException(), isNull);
+    for (var i = 0; i < 5; i++) {
+      expect(find.text('페이징 이벤트 $i'), findsOneWidget);
+    }
+    expect(find.text('페이징 이벤트 5'), findsNothing);
+    expect(find.text('총 7건 · 1-5 / 7'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('다음 페이지'));
+    await tester.pump();
+    expect(find.text('페이징 이벤트 0'), findsNothing);
+    expect(find.text('페이징 이벤트 5'), findsOneWidget);
+    expect(find.text('페이징 이벤트 6'), findsOneWidget);
+    expect(find.text('총 7건 · 6-7 / 7'), findsOneWidget);
+  });
+
   testWidgets('즐겨찾기는 페이지당 5개씩 보여준다', (tester) async {
     tester.view.physicalSize = const Size(1400, 900);
     tester.view.devicePixelRatio = 1;
