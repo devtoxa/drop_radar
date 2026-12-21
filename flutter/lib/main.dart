@@ -429,7 +429,7 @@ Future<List<PrizeEvent>> fetchEvents() async {
         ),
       )
       // 실제 경품이 확인된 이벤트를 표시하되, 추적중/직접 확인 필요
-      // 항목은 상품명이 아직 없어도 Search 검색 결과에
+      // 항목은 상품명이 아직 없어도 목록 검색 결과에
       // 별도 상태 표시로 함께 보여준다.
       // 실제 응모 이벤트가 아니라고 판정된 항목은 피드에서 이미 숨겨져 온다.
       .where((e) => e.hasActualPrize || e.isTrackingOrBlocked)
@@ -506,10 +506,10 @@ const endColor = Color(0xFFE5484D); // 마감일 빨강
 const announceColor = Color(0xFF2F6FED); // 발표일 파랑
 const favoriteStarColor = Color(0xFFFFC107); // 즐겨찾기 별 노란색 (앱 전체 공통)
 const headerGreen = Color(0xFFF2F2F2); // 표 헤더 연회색
-const expiredColor = Color(0xFF9AA0A6); // 지난 이벤트 회색 (Search·캘린더·즐겨찾기)
+const expiredColor = Color(0xFF9AA0A6); // 지난 이벤트 회색 (목록·캘린더·즐겨찾기)
 
 /// 지난 이벤트인지: 마감일이 지났거나 피드에서 사라진 경우.
-/// Search·캘린더·즐겨찾기 모두 이 판정으로 회색 표시한다.
+/// 목록·캘린더·즐겨찾기 모두 이 판정으로 회색 표시한다.
 bool isPastDate(DateTime? d, [DateTime? today]) {
   if (d == null) return false;
   final now = DateTime.now();
@@ -517,7 +517,7 @@ bool isPastDate(DateTime? d, [DateTime? today]) {
   return DateTime(d.year, d.month, d.day).isBefore(t);
 }
 
-/// 시작·마감·발표 중 하나라도 지난 날짜가 있는지 (Search 행 회색 표시용)
+/// 시작·마감·발표 중 하나라도 지난 날짜가 있는지 (목록 행 회색 표시용)
 bool hasPastDate(PrizeEvent e, [DateTime? today]) =>
     isPastDate(e.startDate, today) ||
     isPastDate(e.endDate, today) ||
@@ -547,7 +547,7 @@ bool isEventEnded(PrizeEvent e, [DateTime? today]) {
   return dates.isNotEmpty && dates.every((d) => isPastDate(d, today));
 }
 
-/// 지난 이벤트 배지 (Search·즐겨찾기 공용)
+/// 지난 이벤트 배지 (목록·즐겨찾기 공용)
 class ExpiredBadge extends StatelessWidget {
   const ExpiredBadge({super.key});
 
@@ -766,7 +766,7 @@ List<String> categoriesOf(List<PrizeEvent> events) {
   ];
 }
 
-/// Search 공용 필터: 카테고리 칩 + "즐겨찾기만" 토글
+/// 목록 공용 필터: 카테고리 칩 + "즐겨찾기만" 토글
 class EventFilterBar extends StatelessWidget {
   const EventFilterBar({
     super.key,
@@ -843,7 +843,7 @@ class EventFilterBar extends StatelessWidget {
 }
 
 /// 원본 이벤트 페이지로 이동하기 전에 확인 모달을 띄운다.
-/// Search 행·카드·검색 결과가 모두 이 함수를 거친다.
+/// 목록 행·카드·검색 결과가 모두 이 함수를 거친다.
 Future<void> openEventLink(BuildContext context, PrizeEvent e) async {
   final uri = Uri.tryParse(e.link);
   if (uri == null || !uri.hasScheme) return;
@@ -992,7 +992,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  int _tab = 0; // 0: Search 1: 캘린더 2: 즐겨찾기
+  int _tab = 0; // 0: 목록 1: 캘린더 2: 즐겨찾기
   int _resetCounter = 0;
   bool _exited = false;
   late Future<List<PrizeEvent>> _eventsFuture;
@@ -1014,7 +1014,7 @@ class _HomePageState extends State<HomePage> {
         setState(() {
           _user = state.session?.user;
           // 즐겨찾기 탭은 로그인 상태에서만 보이므로,
-          // 로그아웃하면 Search 메인으로 돌아간다.
+          // 로그아웃하면 목록 메인으로 돌아간다.
           if (_user == null && _tab == 2) _tab = 0;
         });
         _loadFavoriteIds();
@@ -1056,7 +1056,7 @@ class _HomePageState extends State<HomePage> {
 
   void _goHome() {
     setState(() {
-      _tab = 0; // Search 메인으로 복귀
+      _tab = 0; // 목록 메인으로 복귀
       _resetCounter++; // 검색·필터·페이지 상태 초기화 (뷰 재생성)
     });
   }
@@ -1522,7 +1522,7 @@ class _HomePageState extends State<HomePage> {
           }
           final events = snap.data ?? [];
           final feedIds = events.map((e) => e.id).toSet();
-          // Search 즐겨찾기 필터에서 만료된 즐겨찾기도 보이게 병합
+          // 목록 즐겨찾기 필터에서 만료된 즐겨찾기도 보이게 병합
           // (피드에 있는 이벤트는 피드 쪽 정보를 우선)
           // 동일 이벤트는 대표 하나만, 즐겨찾기는 그룹 전체로 확장해
           // 어느 guid로 즐겨찾기했든 같은 이벤트 전체가 별로 보이게 한다.
@@ -1587,7 +1587,7 @@ class _HomePageState extends State<HomePage> {
         },
         destinations: [
           const NavigationDestination(
-              icon: Icon(Icons.search), label: 'Search'),
+              icon: Icon(Icons.list), label: '목록'),
           const NavigationDestination(
               icon: Icon(Icons.calendar_month), label: '캘린더'),
           // 즐겨찾기 탭은 비로그인에서 희미하게, 로그인하면 선명하게.
@@ -2345,13 +2345,13 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '기간은 시작·마감·발표 세 줄로 표시하고, 각 줄 왼쪽 아이콘이 범례 체계입니다. 날짜가 있으면 종류 색으로 꽉 채우고, 추적중이면 종류 색 배경에 흰색 ?, 직접 확인 필요면 흰색 !를 넣으며, 지난 날짜는 회색 사각형입니다. 날짜가 하나도 없는 이벤트는 Search·즐겨찾기 목록에서 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
+                  '기간은 시작·마감·발표 세 줄로 표시하고, 각 줄 왼쪽 아이콘이 범례 체계입니다. 날짜가 있으면 종류 색으로 꽉 채우고, 추적중이면 종류 색 배경에 흰색 ?, 직접 확인 필요면 흰색 !를 넣으며, 지난 날짜는 회색 사각형입니다. 날짜가 하나도 없는 이벤트는 목록·즐겨찾기 목록에서 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
                   style: TextStyle(height: 1.45)),
             ),
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  'Search·캘린더·즐겨찾기 공통 규칙입니다. 마감일이 지난 이벤트만 만료로 표시합니다. 마감일이나 발표일이 남아 있으면 피드에서 사라졌어도 만료가 아닙니다. 만료된 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. '
+                  '목록·캘린더·즐겨찾기 공통 규칙입니다. 마감일이 지난 이벤트만 만료로 표시합니다. 마감일이나 발표일이 남아 있으면 피드에서 사라졌어도 만료가 아닙니다. 만료된 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. '
                   '이벤트가 끝난 뒤에도 날짜를 못 찾은 줄은 추적중/직접 확인 필요가 아니라 "추적실패"로 회색 표시합니다(회색 칸에 흰 ?/! 유지). 아직 안 지난 추적중/직접 확인 필요 줄은 종류 색상을 유지합니다.',
                   style: TextStyle(height: 1.45)),
             ),
@@ -2371,9 +2371,9 @@ class HelpPage extends StatelessWidget {
           _section('DropRadar 소개', Icons.radar, const [
             '경품 응모 이벤트 소식을 모아 보여주는 앱입니다.',
             '이벤트 정보는 RSS 피드로 수집됩니다. 이미 있는 이벤트가 다시 수집되면 새 항목을 쌓지 않고 기존 항목이 수정되는 업데이트 방식이며, 앱을 열 때마다 최신 피드를 가져와 표시합니다.',
-            '앱을 열면 Search가 메인으로 먼저 나옵니다. 하단 탭은 Search·캘린더·즐겨찾기이며, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 상단 검색 영역 아래에 이벤트 목록이 바로 이어집니다. 상단 DropRadar 로고를 누르면 Search 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
+            '앱을 열면 목록이 메인으로 먼저 나옵니다. 하단 탭은 목록·캘린더·즐겨찾기이며, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 상단 검색 영역 아래에 이벤트 목록이 바로 이어집니다. 상단 DropRadar 로고를 누르면 목록 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
           ]),
-          _section('Search 사용법', Icons.search, const [
+          _section('목록 사용법', Icons.search, const [
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색창 아래에는 관리자 봇 설정에서 켜진 수집 출처가 작은 글씨로 표시됩니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
             '타이핑하는 동안에는 목록이 바뀌지 않습니다. 엔터를 치거나 검색 버튼을 누르면 그때 검색 결과로 넘어갑니다. 검색은 먼저 키워드가 경품명·이벤트명 등에 정확히 일치하는 항목을 찾습니다. 정확히 일치하는 결과가 없으면 검색 태그·동의어·글자 유사도로 비슷한 항목을 찾아 "비슷한 검색 결과"라고 표시해 보여줍니다. 단, 카테고리나 즐겨찾기 필터가 걸린 상태에서는 비슷한 결과를 띄우지 않습니다. "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
@@ -2383,16 +2383,16 @@ class HelpPage extends StatelessWidget {
             '캘린더 탭에서는 월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 연간 표에서 이벤트가 없는 칸은 채우지 않고 옅은 테두리만 표시하며, 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다. 월간 날짜 칸에는 즐겨찾기한 이벤트의 상품명이 작은 글씨 리스트로 표시되며, 칸이 넘치면 말줄임과 +N건으로 줄여 보여줍니다. 날짜 칸을 눌러도 모달은 열리지 않고 선택 표시만 바뀝니다.',
             '월간 날짜 칸에는 즐겨찾기 상품명 리스트와 시작(초록)·마감(빨강)·발표(파랑) 색 줄의 건수가 표시됩니다. 연간 표는 종류별 잔디 색 농도와 즐겨찾기 별로 표시됩니다.',
             '선택한 월간/연간 탭과 월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 연간 표에서도 선택한 날짜 칸은 진한 테두리로 표시됩니다.',
-            '즐겨찾기한 이벤트가 있는 날짜는 월간 칸에 상품명 리스트와 잔디 줄 별(★), 연간 표 칸에 별(★)로 표시됩니다. 즐겨찾기 별은 지난 날짜여도 노란색 마크로 표시됩니다(지난 날짜 칸 자체는 회색). Search나 즐겨찾기 탭에서 즐겨찾기를 바꾸면 캘린더에도 바로 반영됩니다.',
+            '즐겨찾기한 이벤트가 있는 날짜는 월간 칸에 상품명 리스트와 잔디 줄 별(★), 연간 표 칸에 별(★)로 표시됩니다. 즐겨찾기 별은 지난 날짜여도 노란색 마크로 표시됩니다(지난 날짜 칸 자체는 회색). 목록이나 즐겨찾기 탭에서 즐겨찾기를 바꾸면 캘린더에도 바로 반영됩니다.',
             '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 색상 칸 안 흰색 ?/!와 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
           _dateColorSection(),
           _section('추적중·직접 확인 필요', Icons.help_outline, const [
-            '실제 경품명이 확인된 이벤트와 함께, 날짜를 아직 확인 중인 항목도 Search 검색 결과에 함께 나옵니다. 날짜가 없는 칸은 종류 색 배경에 흰색 ?/!를 넣고, 기간 줄에는 추적중 또는 직접 확인 필요로 표시됩니다.',
+            '실제 경품명이 확인된 이벤트와 함께, 날짜를 아직 확인 중인 항목도 목록 검색 결과에 함께 나옵니다. 날짜가 없는 칸은 종류 색 배경에 흰색 ?/!를 넣고, 기간 줄에는 추적중 또는 직접 확인 필요로 표시됩니다.',
             '날짜를 아직 찾지 못해 수집·의미분석으로 계속 확인 중인 항목은 "추적중"으로 표시되고, 누락 칸에는 흰색 ?가 들어갑니다.',
             'robots.txt 제한으로 날짜를 확인하지 못했거나, 의미분석 후에도 응모 방법·기간·경품 근거가 부족한 항목은 "직접 확인 필요"로 표시되고, 누락 칸에는 흰색 !가 들어갑니다. 링크를 눌러 직접 확인하세요.',
-            '날짜가 하나도 없는 이벤트는 캘린더에 표시하지 않고, Search·즐겨찾기 목록에서는 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
+            '날짜가 하나도 없는 이벤트는 캘린더에 표시하지 않고, 목록·즐겨찾기 목록에서는 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
             '의미분석이 주기적으로 원본을 읽어 빈 날짜·상품명을 채워 나갑니다.',
           ]),
           _section('즐겨찾기와 로그인', Icons.star, const [
@@ -2400,7 +2400,7 @@ class HelpPage extends StatelessWidget {
             '로그인은 이메일/비밀번호 직접 입력 또는 Google 로그인을 쓸 수 있습니다.',
             '하단 즐겨찾기 탭은 로그인 전에는 희미하게 표시되고 누르면 로그인 안내가 뜹니다. 로그인하면 선명해지고, 오른쪽 위 회원정보 메뉴의 "즐겨찾기 관리"와 함께 거기서 즐겨찾기 목록을 모아 보고 별을 눌러 해제할 수 있습니다.',
             '이미 지난 즐겨찾기는 목록 아래쪽에 취소선과 회색, "만료됨" 배지로 표시됩니다.',
-            'Search의 "즐겨찾기만" 토글은 로그인 상태에서만 보이며, 켜면 즐겨찾기한 이벤트만 보입니다.',
+            '목록의 "즐겨찾기만" 토글은 로그인 상태에서만 보이며, 켜면 즐겨찾기한 이벤트만 보입니다.',
           ]),
           Card(
             child: Padding(
@@ -2472,7 +2472,7 @@ class HelpPage extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 2) Search 뷰: 상단 검색 영역 아래에 이벤트 목록이 바로 이어진다.
+// 2) 목록 뷰: 상단 검색 영역 아래에 이벤트 목록이 바로 이어진다.
 //    검색하면 같은 화면에서 목록이 검색 결과로 바뀐다.
 //    목록 컬럼: ★ | 경품명/이벤트명 | 기간(■ 시작/마감/발표 3줄), 페이지당 8개
 // ─────────────────────────────────────────────────────────────
@@ -4232,7 +4232,7 @@ class _CalendarViewState extends State<CalendarView> {
   Widget _favoritesButton() {
     // "즐겨찾기만" 토글은 로그인 상태에서만 표시한다.
     if (!widget.isLoggedIn) return const SizedBox.shrink();
-    // Search와 같은 "즐겨찾기만" 토글
+    // 목록과 같은 "즐겨찾기만" 토글
     if (_favoritesOnly) {
       return FilledButton.icon(
         onPressed: () => setState(() {
