@@ -2079,6 +2079,10 @@ class _AdminPageState extends State<AdminPage> {
     'compuzone': '컴퓨존',
     'quasarzone': '퀘이사존',
   };
+  /// robots 정책/403으로 차단이 확인된 소스: 토글 불가.
+  static const _blockedSources = {
+    'quasarzone': '403 차단 확인됨',
+  };
   final Map<String, bool> _values = {
     'bot_enabled': true,
     'source_google_news_enabled': true,
@@ -2113,8 +2117,11 @@ class _AdminPageState extends State<AdminPage> {
     if (mounted) setState(() => _loading = false);
   }
 
-  List<String> get _sourceKeys =>
-      [for (final name in _sources.keys) 'source_${name}_enabled'];
+  /// 토글 가능한 소스 키 (차단 확인된 소스 제외).
+  List<String> get _sourceKeys => [
+        for (final name in _sources.keys)
+          if (!_blockedSources.containsKey(name)) 'source_${name}_enabled',
+      ];
 
   int get _enabledSourceCount =>
       _sourceKeys.where((k) => _values[k] == true).length;
@@ -2210,11 +2217,30 @@ class _AdminPageState extends State<AdminPage> {
                 const Divider(),
                 for (final e in _sources.entries)
                   SwitchListTile(
-                    title: Text(e.value),
-                    subtitle: Text(e.key),
-                    value: _values['source_${e.key}_enabled']!,
-                    onChanged: (v) =>
-                        _toggleSource('source_${e.key}_enabled', v),
+                    title: Row(
+                      children: [
+                        Text(e.value),
+                        if (_blockedSources.containsKey(e.key)) ...[
+                          const SizedBox(width: 8),
+                          Chip(
+                            label: const Text('차단됨'),
+                            visualDensity: VisualDensity.compact,
+                          ),
+                        ],
+                      ],
+                    ),
+                    subtitle: Text(_blockedSources.containsKey(e.key)
+                        ? '${e.key} · ${_blockedSources[e.key]} · 토글 불가'
+                        : e.key),
+                    value: _blockedSources.containsKey(e.key)
+                        ? false
+                        : _values['source_${e.key}_enabled']!,
+                    // 차단 확인된 소스는 전체 토글로도 켜지지 않는다.
+                    // 저장된 설정값 자체는 건드리지 않는다.
+                    onChanged: _blockedSources.containsKey(e.key)
+                        ? null
+                        : (v) =>
+                            _toggleSource('source_${e.key}_enabled', v),
                   ),
                 const Divider(),
                 const ListTile(
@@ -6923,10 +6949,27 @@ class _RadarPainter extends CustomPainter {
       final (clusters, clusterByEvent, _) =
           radarClusters(uniqueEvents.values.toList());
 
+      // 마인드맵 다이어그램을 그리는 게 아니라, 오늘 기준점에서
+      // 마커로 잇는 선만 가지 느낌의 직각 점선으로 그린다.
       void drawElbow(Offset from, Offset to, Paint paint) {
         final elbow = Offset(to.dx, from.dy);
-        canvas.drawLine(from, elbow, paint);
-        canvas.drawLine(elbow, to, paint);
+        void dashed(Offset a, Offset b) {
+          final total = (b - a).distance;
+          if (total < 1) return;
+          var drawn = 0.0;
+          while (drawn < total) {
+            final end = drawn + 5;
+            canvas.drawLine(
+              Offset.lerp(a, b, drawn / total)!,
+              Offset.lerp(a, b, end.clamp(0, total) / total)!,
+              paint,
+            );
+            drawn += 9;
+          }
+        }
+
+        dashed(from, elbow);
+        dashed(elbow, to);
       }
 
       final branchPaint = Paint()
@@ -6941,11 +6984,8 @@ class _RadarPainter extends CustomPainter {
             Offset(math.cos(cluster.center) * plotRect.width * 0.34,
                 math.sin(cluster.center) * plotRect.height * 0.34);
         nodeByCluster[cluster.index] = node;
+        // 노드 박스는 그리지 않고 가지 선만 잇는다.
         drawElbow(center, node, branchPaint);
-        canvas.drawRect(
-          Rect.fromCenter(center: node, width: 7, height: 7),
-          Paint()..color = const Color(0xFF2F8F5B),
-        );
       }
       final anchored = <String>{};
       for (final m in markers) {
