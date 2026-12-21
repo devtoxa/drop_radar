@@ -74,6 +74,10 @@ const rssUrl = 'https://devtoxa.github.io/drop_radar/rss.xml';
 /// RSS 파일·필드는 그대로 두고 앱만 data.json을 함께 읽는다.
 const archiveUrl = 'https://devtoxa.github.io/drop_radar/data.json';
 
+/// 아카이브 보관·표시 범위: 오늘 기준 지난 180일 ~ 앞으로 180일.
+/// 타임라인 최대 범위와 맞춘다. 범위 밖은 아카이브 정리 대상이다.
+const archiveRangeDays = 180;
+
 bool get supabaseConfigured =>
     !supabaseUrl.startsWith('YOUR_') &&
     !supabasePublishableKey.startsWith('YOUR_');
@@ -874,6 +878,27 @@ List<PrizeEvent> parseArchiveEvents(String jsonText) {
   return events;
 }
 
+/// 오늘 기준 -180일 ~ +180일 표시 범위 안인지 판단한다.
+/// 시작·마감·발표 중 하나라도 범위와 겹치면 범위 안이고,
+/// 날짜가 없으면 처음 발견일(pubDate)로 판단한다.
+bool isInArchiveRange(PrizeEvent e, [DateTime? today]) {
+  final now = DateTime.now();
+  final t = today ?? DateTime(now.year, now.month, now.day);
+  final start = t.subtract(const Duration(days: archiveRangeDays));
+  final end = t.add(const Duration(days: archiveRangeDays));
+  final dates = [e.startDate, e.endDate, e.announceDate]
+      .whereType<DateTime>()
+      .map((d) => DateTime(d.year, d.month, d.day))
+      .toList();
+  if (dates.isNotEmpty) {
+    dates.sort();
+    return !dates.last.isBefore(start) && !dates.first.isAfter(end);
+  }
+  if (e.pubDate == null) return true;
+  final seen = DateTime(e.pubDate!.year, e.pubDate!.month, e.pubDate!.day);
+  return !seen.isBefore(start) && !seen.isAfter(end);
+}
+
 /// RSS 항목을 우선하고, RSS에 없는 아카이브 항목을 뒤에 합친다.
 /// 표시 단계 중복 제거(같은 링크·이벤트명+상품명+마감일) 후
 /// 마감 임박 순으로 정렬한다. 지난 이벤트를 아래로 보내는 정렬은
@@ -883,10 +908,13 @@ List<PrizeEvent> mergeArchiveEvents(
   List<PrizeEvent> archiveEvents,
 ) {
   final rssIds = {for (final e in rssEvents) e.id};
+  // 표시 범위는 오늘 기준 -180일 ~ +180일. 범위 밖은 정리 대상이라
+  // 앱 목록에도 표시하지 않는다.
   final events = [
-    ...rssEvents,
+    for (final e in rssEvents)
+      if (isInArchiveRange(e)) e,
     for (final e in archiveEvents)
-      if (!rssIds.contains(e.id)) e,
+      if (!rssIds.contains(e.id) && isInArchiveRange(e)) e,
   ];
 
   String normKey(String s) =>
@@ -985,13 +1013,13 @@ bool isExpiredEvent(PrizeEvent e, Set<String> feedIds, [DateTime? today]) {
   if (dates.isNotEmpty && dates.every((d) => isPastDate(d, today))) {
     return true;
   }
-  // 날짜가 없으면 처음 발견한 날(pubDate) + 14일이 지나야 만료다.
+  // 날짜가 없으면 처음 발견한 날(pubDate) + 180일이 지나야 만료다.
   // 아카이브에만 있는 최근 항목(경품명 미확인 등)을 만료로 보지 않는다.
   if (e.pubDate != null) {
     final now = DateTime.now();
     final t = today ?? DateTime(now.year, now.month, now.day);
     final base = DateTime(e.pubDate!.year, e.pubDate!.month, e.pubDate!.day);
-    return t.isAfter(base.add(const Duration(days: 14)));
+    return t.isAfter(base.add(const Duration(days: archiveRangeDays)));
   }
   // 발견일도 없으면 피드에서 사라진 경우만 만료로 본다.
   return !feedIds.contains(e.id);

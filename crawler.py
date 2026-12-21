@@ -11,9 +11,10 @@ Python 표준 라이브러리만 사용한다.
 - 누적이 아니라 업데이트 방식. 이미 있는 이벤트가 다시 수집되면 새 항목을
   쌓지 않고 기존 항목을 제자리에서 수정한다(guid/first_seen 고정).
 - 개수 제한 없음. guid 고정, pubDate는 처음 발견한 날짜(first_seen)로 고정.
-- RSS 포함 조건: 오늘 <= (당첨 발표일 또는 마감일) + 14일.
-  날짜가 전혀 없으면 처음 발견 후 14일까지만 포함.
-- 전체 기록은 docs/data.json 아카이브에 계속 보관한다.
+- 보관·표시 범위: 오늘 기준 지난 180일 ~ 앞으로 180일(타임라인 최대 범위).
+  범위 안 이벤트는 RSS 피드에서 빼지 않고, 범위 밖은 아카이브 정리 대상이다.
+  날짜가 전혀 없으면 처음 발견일(first_seen) 기준으로 범위를 판단한다.
+- 기록은 docs/data.json 아카이브에 보관한다.
 """
 
 from __future__ import annotations
@@ -38,7 +39,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 KST = timezone(timedelta(hours=9))
 USER_AGENT = "DropRadar/1.0 (personal RSS aggregator; +https://github.com/devtoxa/drop_radar)"
-RETENTION_DAYS = 14
+ARCHIVE_RANGE_DAYS = 180  # 오늘 기준 -180일 ~ +180일 보관·표시 범위
+RETENTION_DAYS = ARCHIVE_RANGE_DAYS
 EMPTY_DISPLAY = "추적중"  # 크롤링 가능하지만 아직 못 찾은 빈 값 표시 (? 표시)
 ROBOTS_DISPLAY = "직접 확인 필요"  # robots.txt로 막힌 항목의 빈 값 표시 (! 직접 확인 필요)
 ROBOTS_UA = "DropRadar"
@@ -2152,19 +2154,34 @@ def merge_items(existing: dict, collected: list[dict], today: date) -> dict:
     return merged
 
 
-def in_feed(item: dict, today: date) -> bool:
-    """오늘 <= (발표일 또는 마감일)+14일. 날짜 없으면 first_seen+14일.
+def in_archive_range(item: dict, today: date) -> bool:
+    """오늘 기준 -180일 ~ +180일 보관·표시 범위 안인지 판단한다.
 
-    의미분석 후에도 실제 상품명이 없는 항목은 소스와 관계없이
-    아카이브에는 남기되 피드에서는 숨긴다(is_hidden_no_prize_item).
+    시작·마감·발표 중 하나라도 범위와 겹치면 범위 안이다.
+    날짜가 전혀 없으면 처음 발견일(first_seen)로 판단한다.
+    범위 밖 항목은 아카이브 정리 대상이다(write_outputs에서 제거).
+    """
+    start = today - timedelta(days=ARCHIVE_RANGE_DAYS)
+    end = today + timedelta(days=ARCHIVE_RANGE_DAYS)
+    dates = [d for d in (parse_date(item.get(k) or "")
+                         for k in ("start_date", "end_date", "announce_date"))
+             if d is not None]
+    if dates:
+        return max(dates) >= start and min(dates) <= end
+    first_seen = parse_date(item.get("first_seen") or "") or today
+    return start <= first_seen <= end
+
+
+def in_feed(item: dict, today: date) -> bool:
+    """범위(-180~+180일) 안 이벤트는 RSS 피드에서 빼지 않는다.
+
+    단, 체험단·실제 상품명 미확인·실제 응모 이벤트 아님 판정 항목은
+    기존 규칙대로 RSS에서는 숨기고 아카이브·앱에만 표시한다.
     """
     if (is_trial_item(item) or is_hidden_no_prize_item(item)
             or is_hidden_non_event_item(item)):
         return False
-    base = parse_date(item.get("announce_date") or "") or parse_date(item.get("end_date") or "")
-    if base is None:
-        base = parse_date(item.get("first_seen") or "") or today
-    return today <= base + timedelta(days=RETENTION_DAYS)
+    return in_archive_range(item, today)
 
 
 def feed_guids(items: list[dict], today: date) -> set[str]:
@@ -2416,7 +2433,11 @@ def write_outputs(all_items: list[dict], config: dict, now: datetime,
         for group in dup_groups:
             titles = " / ".join(i["title"][:40] for i in group[:3])
             log(f"[dedupe]  - {len(group)}건: {titles}")
-    all_items = sort_items(deduped)
+    in_range = [i for i in deduped if in_archive_range(i, today)]
+    if len(in_range) != len(deduped):
+        log(f"[filter] -180~+180일 범위 밖 {len(deduped) - len(in_range)}건 "
+            f"아카이브 정리")
+    all_items = sort_items(in_range)
     feed_items = [i for i in all_items if in_feed(i, today)]
     hidden = [i for i in all_items if is_hidden_no_prize_item(i)]
     if hidden:

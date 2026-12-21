@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""중복 제거, 발표일+14일 제거 규칙, 파서 단위 테스트.
+"""중복 제거, -180~+180일 보관 범위 규칙, 파서 단위 테스트.
 
 실행: python3 -m unittest discover -s tests -v
 """
@@ -30,25 +30,27 @@ def make(title="테스트 경품 이벤트", guid="danawa:abc", end="2026-12-24"
 
 
 class RetentionTest(unittest.TestCase):
-    def test_announce_plus_14_included_on_boundary(self):
+    def test_past_180_days_included_on_boundary(self):
+        # 발표일 2026-12-28 기준 오늘-180일 경계까지 피드에 남는다.
         item = make(announce="2026-12-28")
-        self.assertTrue(crawler.in_feed(item, date(2027, 1, 11)))   # 발표일+14
-        self.assertFalse(crawler.in_feed(item, date(2027, 1, 12)))  # 발표일+15
+        self.assertTrue(crawler.in_feed(item, date(2027, 6, 26)))
+        self.assertFalse(crawler.in_feed(item, date(2027, 6, 27)))
 
-    def test_announce_takes_priority_over_deadline(self):
-        # 마감+14(2027-01-07)가 지났어도 발표일+14 전이면 남는다.
-        item = make(end="2026-12-24", announce="2026-12-28")
-        self.assertTrue(crawler.in_feed(item, date(2027, 1, 10)))
+    def test_future_180_days_included_on_boundary(self):
+        # 시작일이 오늘+180일이면 범위 안, +181일이면 범위 밖이다.
+        item = make(end="2027-06-25", announce="2027-06-27")
+        item["start_date"] = "2027-06-19"
+        self.assertTrue(crawler.in_archive_range(item, date(2026, 12, 21)))
+        item["start_date"] = "2027-06-20"
+        item["end_date"] = "2027-06-26"
+        item["announce_date"] = "2027-06-28"
+        self.assertFalse(crawler.in_archive_range(item, date(2026, 12, 21)))
 
-    def test_deadline_plus_14_without_announce(self):
-        item = make(announce=None, end="2026-12-24")
-        self.assertTrue(crawler.in_feed(item, date(2027, 1, 7)))
-        self.assertFalse(crawler.in_feed(item, date(2027, 1, 8)))
-
-    def test_no_dates_uses_first_seen_plus_14(self):
+    def test_no_dates_uses_first_seen_range(self):
         item = make(announce=None, end=None, first_seen="2026-12-18")
-        self.assertTrue(crawler.in_feed(item, date(2027, 1, 1)))
-        self.assertFalse(crawler.in_feed(item, date(2027, 1, 2)))
+        item["start_date"] = None
+        self.assertTrue(crawler.in_feed(item, date(2027, 6, 16)))
+        self.assertFalse(crawler.in_feed(item, date(2027, 6, 17)))
 
 
 class MergeTest(unittest.TestCase):
