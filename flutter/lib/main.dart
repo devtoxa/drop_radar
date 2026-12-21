@@ -607,19 +607,38 @@ class DateLegend extends StatelessWidget {
 /// 날짜 있는 칸은 종류 색으로 꽉 채우고, 없는 칸은 종류 색 배경에
 /// 흰색 ?(추적중) 또는 !(직접 확인 필요)를 넣는다.
 class DateSquares extends StatelessWidget {
-  const DateSquares({super.key, required this.event, this.size = 14});
+  const DateSquares({
+    super.key,
+    required this.event,
+    this.size = 14,
+    this.highlightIndexes = const {},
+  });
 
   final PrizeEvent event;
   final double size;
+
+  /// 캘린더에서 선택한 날짜 종류 칸(0 시작·1 마감·2 발표) 강조용.
+  final Set<int> highlightIndexes;
 
   @override
   Widget build(BuildContext context) {
     final dates = [event.startDate, event.endDate, event.announceDate];
     final colors = [startColor, endColor, announceColor];
-    Widget square(int i) => SquareDot(
-          color: colors[i],
-          size: size,
-          symbol: dates[i] == null ? event.missingDateSymbol : null,
+    Widget square(int i) => Container(
+          padding: const EdgeInsets.all(2),
+          decoration: BoxDecoration(
+            border: Border.all(
+              color: highlightIndexes.contains(i)
+                  ? const Color(0xFF111827)
+                  : Colors.transparent,
+              width: 2,
+            ),
+          ),
+          child: SquareDot(
+            color: colors[i],
+            size: size,
+            symbol: dates[i] == null ? event.missingDateSymbol : null,
+          ),
         );
 
     return Row(
@@ -636,10 +655,15 @@ class PeriodLines extends StatelessWidget {
     required this.event,
     this.fontSize = 13,
     this.dimmed = false,
+    this.highlightLabels = const {},
   });
 
   final PrizeEvent event;
   final double fontSize;
+
+  /// 캘린더에서 선택한 날짜 종류(시작/마감/발표) 줄만 강조한다.
+  /// 비어 있으면(전체 선택) 어느 줄도 특별히 강조하지 않는다.
+  final Set<String> highlightLabels;
 
   /// 지난 이벤트: 회색 + 취소선으로 표시
   final bool dimmed;
@@ -651,10 +675,18 @@ class PeriodLines extends StatelessWidget {
     Widget line(Color c, String label, DateTime? d) {
       final past = dimmed || isPastDate(d);
       final missing = d == null;
+      final highlighted = highlightLabels.contains(label);
       final missingColor = const Color(0xFF757575);
       final missingText = event.missingDateText;
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 1.5),
+      return Container(
+        margin: const EdgeInsets.symmetric(vertical: 1),
+        padding: const EdgeInsets.fromLTRB(5, 2, 4, 2),
+        decoration: highlighted
+            ? BoxDecoration(
+                color: c.withValues(alpha: 0.14),
+                border: Border(left: BorderSide(color: c, width: 3)),
+              )
+            : null,
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -672,7 +704,11 @@ class PeriodLines extends StatelessWidget {
                 style: TextStyle(
                   fontSize: compact && fontSize > 12 ? 12 : fontSize,
                   height: 1.3,
-                  fontWeight: missing && !past ? FontWeight.w700 : null,
+                  fontWeight: highlighted
+                      ? FontWeight.w900
+                      : missing && !past
+                          ? FontWeight.w700
+                          : null,
                   color: past
                       ? Colors.grey.shade500
                       : missing
@@ -691,7 +727,14 @@ class PeriodLines extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        DateSquares(event: event),
+        DateSquares(
+          event: event,
+          highlightIndexes: {
+            if (highlightLabels.contains('시작')) 0,
+            if (highlightLabels.contains('마감')) 1,
+            if (highlightLabels.contains('발표')) 2,
+          },
+        ),
         const SizedBox(height: 3),
         line(startColor, '시작', event.startDate),
         line(endColor, '마감', event.endDate),
@@ -2153,7 +2196,7 @@ class HelpPage extends StatelessWidget {
           _section('캘린더 사용법', Icons.calendar_month, const [
             '상단 탭에서 오늘/주간/월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 오늘 탭은 시작/마감/발표 내부 탭을 눌러 아래 목록을 종류별로 바꿔 보고 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 오늘 탭 목록 행을 누르면 모달 없이 이동 확인 후 이벤트 페이지로 이동하고, 주간/월간/연간 칸을 누르면 그날 이벤트 모달이 해당 종류 필터로 열립니다.',
             '날짜 칸 안에는 이벤트명 글자 없이 색 아이콘만 표시됩니다. 초록은 시작, 빨강은 마감, 파랑은 발표이고, 아이콘이 많으면 "+N건"으로 축약됩니다. 어떤 이벤트인지는 날짜를 눌러 모달에서 확인하세요.',
-            '선택한 오늘/주간/월간/연간 탭, 오늘 탭의 전체/시작/마감/발표 칸, 날짜 모달의 종류 칩, 주간/월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 오늘 탭에서는 선택한 종류와 날짜(예: 마감 2026.12.21)가 칸과 목록 제목에 함께 표시됩니다.',
+            '선택한 오늘/주간/월간/연간 탭, 오늘 탭의 전체/시작/마감/발표 칸, 날짜 모달의 종류 칩, 주간/월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 오늘 탭에서는 선택한 종류와 날짜(예: 마감 2026.12.21)가 칸과 목록 제목에 함께 표시됩니다. 목록 표 안에서도 선택한 종류의 날짜 줄만 종류 색 배경·왼쪽 색 막대·굵은 글자로 강조되고 사각형 3칸의 해당 칸에도 테두리가 붙습니다. 전체를 선택하면 어느 날짜 줄도 특별히 강조하지 않습니다.',
             '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다.',
             '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 색상 칸 안 흰색 ?/!와 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
@@ -4152,7 +4195,13 @@ class _CalendarViewState extends State<CalendarView> {
                 children: [
                   _modalListHeader(),
                   for (final e in pageEvents)
-                    _modalListRow(today, e, (fn) => setState(fn)),
+                    _modalListRow(
+                      today,
+                      e,
+                      (fn) => setState(fn),
+                      highlightTypes:
+                          _todayType == 'all' ? const {} : {_todayType},
+                    ),
                 ],
               ),
             ),
@@ -4665,6 +4714,7 @@ class _CalendarViewState extends State<CalendarView> {
                                       day,
                                       pageEvents[i],
                                       setModalState,
+                                      highlightTypes: typeFilter,
                                     ),
                                   ),
                                 ),
@@ -4729,8 +4779,9 @@ class _CalendarViewState extends State<CalendarView> {
   Widget _modalListRow(
     DateTime day,
     PrizeEvent e,
-    StateSetter setModalState,
-  ) {
+    StateSetter setModalState, {
+    Set<String> highlightTypes = const {},
+  }) {
     final isFav = widget.favoriteIds.contains(e.id);
     final expired = isExpiredEvent(e, widget.feedIds);
     // 기간이 남은 이벤트는 모달 날짜가 지났어도 행을 회색으로 만들지 않는다.
@@ -4878,7 +4929,15 @@ class _CalendarViewState extends State<CalendarView> {
                     horizontal: 12,
                     vertical: 10,
                   ),
-                  child: PeriodLines(event: e, dimmed: expired),
+                  child: PeriodLines(
+                    event: e,
+                    dimmed: expired,
+                    highlightLabels: {
+                      if (highlightTypes.contains('start')) '시작',
+                      if (highlightTypes.contains('end')) '마감',
+                      if (highlightTypes.contains('announce')) '발표',
+                    },
+                  ),
                 ),
               ),
             ],
