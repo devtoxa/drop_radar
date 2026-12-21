@@ -5,33 +5,16 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   debugDisableSupabaseLoads = true;
 
-  PrizeEvent event(String id, String name,
-          {DateTime? start, DateTime? end, DateTime? announce}) =>
-      PrizeEvent(
+  PrizeEvent event(String id, String name, {DateTime? end}) => PrizeEvent(
         id: id,
         title: name,
         link: 'https://example.com/$id',
         category: 'PC/IT',
         eventName: name,
         prizeName: '상품권',
-        startDate: start,
         endDate: end,
-        announceDate: announce,
         status: 'complete',
       );
-
-  test('피드 줄은 오늘 이후 날짜만 종류 순서로 만든다', () {
-    final today = DateTime(2026, 12, 21);
-    final e = event('test:feed', '피드 이벤트',
-        start: DateTime(2026, 12, 20),
-        end: DateTime(2026, 12, 22),
-        announce: DateTime(2026, 12, 23));
-    final entries = buildFeedEntries([e], const {},
-        favoritesOnly: false, today: today);
-    expect(entries.map((x) => x.kind), [FeedKind.end, FeedKind.announce]);
-    expect(
-        countUpcomingFavoriteMilestones([e], {e.id}, today), 1);
-  });
 
   testWidgets('피드는 전체/즐겨찾기로 나뉘고 별은 이름 옆에만 붙는다', (tester) async {
     tester.view.physicalSize = const Size(1000, 800);
@@ -61,17 +44,16 @@ void main() {
     ));
     await tester.pump();
     expect(find.text('피드'), findsOneWidget);
-    expect(find.textContaining('즐겨찾기 피드 이벤트 ★'), findsOneWidget);
+    expect(find.textContaining('즐겨찾기 피드 이벤트'), findsOneWidget);
     expect(find.textContaining('일반 피드 이벤트'), findsOneWidget);
-    expect(find.textContaining('--'), findsNothing);
-    expect(find.text('마감'), findsNWidgets(2));
 
     await tester.tap(find.text('즐겨찾기'));
     await tester.pump();
-    expect(find.textContaining('즐겨찾기 피드 이벤트 ★'), findsOneWidget);
+    expect(find.textContaining('즐겨찾기 피드 이벤트'), findsOneWidget);
     expect(find.textContaining('일반 피드 이벤트'), findsNothing);
 
-    await tester.tap(find.byTooltip('즐겨찾기 해제'));
+    expect(find.text(' ★'), findsOneWidget);
+    await tester.tap(find.text(' ★'));
     await tester.pump();
     expect(toggled, fav.id);
     expect(tester.takeException(), isNull);

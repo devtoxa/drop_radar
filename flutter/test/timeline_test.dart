@@ -25,6 +25,21 @@ void main() {
         status: 'complete',
       );
 
+  PrizeEvent tracking(String id, String name,
+          {DateTime? start, DateTime? end, DateTime? announce}) =>
+      PrizeEvent(
+        id: id,
+        title: name,
+        link: 'https://example.com/$id',
+        category: 'PC/IT',
+        eventName: name,
+        prizeName: '상품권',
+        startDate: start,
+        endDate: end,
+        announceDate: announce,
+        status: 'tracking',
+      );
+
   test('타임라인 구간은 확정 구간 실선, 모르는 영역 점선이다', () {
     final rangeStart = DateTime(2026, 12, 15);
     final rangeEnd = DateTime(2027, 1, 4);
@@ -46,7 +61,7 @@ void main() {
     ]);
 
     final missingStart = timelineSegments(
-      event(
+      tracking(
         'test:missing-start',
         '시작 미정',
         end: DateTime(2026, 12, 24),
@@ -54,13 +69,14 @@ void main() {
       ),
       rangeStart,
       rangeEnd,
+      today: DateTime(2026, 12, 15),
     );
     expect(missingStart.first.kind, TimelineSegmentKind.dashed);
     expect(missingStart.first.from, rangeStart);
     expect(missingStart.last.kind, TimelineSegmentKind.solid);
 
     final missingEnd = timelineSegments(
-      event(
+      tracking(
         'test:missing-end',
         '마감 미정',
         start: DateTime(2026, 12, 18),
@@ -68,12 +84,13 @@ void main() {
       ),
       rangeStart,
       rangeEnd,
+      today: DateTime(2026, 12, 15),
     );
     expect(missingEnd, hasLength(1));
     expect(missingEnd.single.kind, TimelineSegmentKind.dashed);
 
     final missingAnnounce = timelineSegments(
-      event(
+      tracking(
         'test:missing-announce',
         '발표 미정',
         start: DateTime(2026, 12, 18),
@@ -81,18 +98,45 @@ void main() {
       ),
       rangeStart,
       rangeEnd,
+      today: DateTime(2026, 12, 15),
     );
     expect(missingAnnounce.last.kind, TimelineSegmentKind.dashed);
     expect(missingAnnounce.last.to, rangeEnd);
 
     final noDates = timelineSegments(
-      event('test:no-dates', '날짜 없음'),
+      tracking('test:no-dates', '날짜 없음'),
       rangeStart,
       rangeEnd,
+      today: DateTime(2026, 12, 15),
     );
     expect(noDates.single.kind, TimelineSegmentKind.dashed);
     expect(noDates.single.from, rangeStart);
     expect(noDates.single.to, rangeEnd);
+
+    // 직접 확인 필요·추적실패(지난 구간)는 점선을 그리지 않는다.
+    final directCheck = timelineSegments(
+      PrizeEvent(
+        id: 'test:direct',
+        title: '직접 확인',
+        link: 'https://example.com/direct',
+        category: 'PC/IT',
+        eventName: '직접 확인',
+        endDate: DateTime(2026, 12, 24),
+        status: 'robots_blocked',
+      ),
+      rangeStart,
+      rangeEnd,
+      today: DateTime(2026, 12, 15),
+    );
+    expect(directCheck, isEmpty);
+    final failed = timelineSegments(
+      tracking('test:failed', '추적실패',
+          start: DateTime(2026, 12, 1), end: DateTime(2026, 12, 5)),
+      rangeStart,
+      rangeEnd,
+      today: DateTime(2026, 12, 15),
+    );
+    expect(failed.where((s) => s.kind == TimelineSegmentKind.dashed), isEmpty);
   });
 
   testWidgets('타임라인은 즐겨찾기만 표시하고 행을 누르면 상세로 이동한다', (tester) async {
@@ -135,7 +179,7 @@ void main() {
     expect(find.text('즐겨찾기 타임라인 이벤트'), findsOneWidget);
     expect(find.text('즐겨찾기 아닌 이벤트'), findsNothing);
     expect(find.textContaining('오늘 '), findsOneWidget);
-    expect(find.text('점선은 날짜 미확인 구간'), findsOneWidget);
+    expect(find.text('점선은 추적중 구간'), findsOneWidget);
 
     await tester.tap(find.text('즐겨찾기 타임라인 이벤트'));
     await tester.pumpAndSettle();
@@ -197,6 +241,17 @@ void main() {
       expect(range.start.isAfter(today), isFalse);
       expect(range.end.isBefore(today), isFalse);
     }
+    final pastWeek = timelineZoomRange(TimelineZoom.pastWeek, events, today);
+    expect(pastWeek.end, today);
+    expect(pastWeek.start, today.subtract(const Duration(days: 7)));
+    final pastMonth = timelineZoomRange(TimelineZoom.pastMonth, events, today);
+    expect(pastMonth.end, today);
+    expect(pastMonth.start, today.subtract(const Duration(days: 30)));
+    final shifted =
+        timelineZoomRange(TimelineZoom.week, events, today, offsetDays: 7);
+    final base = timelineZoomRange(TimelineZoom.week, events, today);
+    expect(shifted.start.difference(base.start).inDays, 7);
+    expect(shifted.end.difference(base.end).inDays, 7);
     final all = timelineZoomRange(TimelineZoom.all, events, today);
     expect(all.start.isAfter(DateTime(2026, 11, 1)), isFalse);
     expect(all.end.isBefore(DateTime(2027, 3, 1)), isFalse);
@@ -227,19 +282,20 @@ void main() {
       ),
     );
     await tester.pump();
-    for (final label in ['1주', '2주', '1개월', '3개월', '전체']) {
+    for (final label in ['지난 1개월', '지난 1주', '1주', '2주', '1개월', '3개월', '전체']) {
       expect(find.text(label), findsOneWidget);
     }
-    final monthEnd =
-        fmtDate(timelineZoomRange(TimelineZoom.month, [favorite], today).end);
-    expect(find.text(monthEnd), findsOneWidget);
-
-    await tester.tap(find.text('1주'));
-    await tester.pump();
-    final weekEnd =
-        fmtDate(timelineZoomRange(TimelineZoom.week, [favorite], today).end);
+    // 기본 구간은 7일이다.
+    final weekEnd = fmtDate(timelineSpanRange(7, today).end);
     expect(find.text(weekEnd), findsOneWidget);
-    expect(find.text(monthEnd), findsNothing);
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 7);
+
+    await tester.tap(find.text('1개월'));
+    await tester.pump();
+    final monthEnd = fmtDate(timelineSpanRange(30, today).end);
+    expect(find.text(monthEnd), findsOneWidget);
+    expect(find.text(weekEnd), findsNothing);
+    expect(tester.widget<Slider>(find.byType(Slider)).value, 30);
     expect(tester.takeException(), isNull);
   });
 }
