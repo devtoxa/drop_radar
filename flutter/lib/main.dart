@@ -738,9 +738,9 @@ class PeriodLines extends StatelessWidget {
                   fontSize: compact && fontSize > 12 ? 12 : fontSize,
                   height: 1.3,
                   fontWeight: highlighted
-                      ? FontWeight.w900
+                      ? FontWeight.w700
                       : missing
-                          ? FontWeight.w700
+                          ? FontWeight.w600
                           : null,
                   // 아직 안 지난 추적중/직접 확인 필요 줄은 종류 색상,
                   // 지난 날짜 줄과 추적실패 줄만 회색이다.
