@@ -3867,7 +3867,7 @@ class _CalendarViewState extends State<CalendarView> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        // 좁은 화면에서 제목·범례가 한 줄을 넘으면 잘리지 않게 다음 줄로 넘긴다.
+        // 좁은 화면에서 제목이 한 줄을 넘으면 잘리지 않게 다음 줄로 넘긴다.
         Wrap(
           spacing: 8,
           runSpacing: 4,
@@ -3880,39 +3880,6 @@ class _CalendarViewState extends State<CalendarView> {
                 fontSize: 12.5,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
-            ),
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  '적음',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(width: 4),
-                for (final n in [0, 1, 2, 3, 5]) ...[
-                  Container(
-                    width: 10,
-                    height: 10,
-                    decoration: BoxDecoration(
-                      color: cellColor(n),
-                      border: n == 0
-                          ? Border.all(color: Colors.grey.shade300)
-                          : null,
-                    ),
-                  ),
-                  const SizedBox(width: 2),
-                ],
-                Text(
-                  '많음',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ],
             ),
           ],
         ),
