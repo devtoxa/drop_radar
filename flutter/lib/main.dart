@@ -69,6 +69,11 @@ const supabasePublishableKey = 'sb_publishable_GBqSRLqtw5Wp_6wTE1GFNQ_JZ6Uz0VX';
 
 const rssUrl = 'https://devtoxa.github.io/drop_radar/rss.xml';
 
+/// 전체 아카이브. RSS는 발표/마감+14일이 지나거나 경품명이 확인되지
+/// 않은 항목이 빠지므로, 앱 목록은 아카이브 전체를 합쳐 표시한다.
+/// RSS 파일·필드는 그대로 두고 앱만 data.json을 함께 읽는다.
+const archiveUrl = 'https://devtoxa.github.io/drop_radar/data.json';
+
 bool get supabaseConfigured =>
     !supabaseUrl.startsWith('YOUR_') &&
     !supabasePublishableKey.startsWith('YOUR_');
@@ -653,11 +658,42 @@ Set<String> allFeedIds = {};
 List<PrizeEvent> lastFeedEvents = [];
 
 Future<List<PrizeEvent>> fetchEvents() async {
-  final res = await http.get(Uri.parse(rssUrl));
+  // RSS(최신 피드)와 아카이브(data.json 전체)를 함께 읽는다.
+  // RSS에서 빠진 지난 이벤트·경품명 미확인 항목도 목록에 보이게
+  // 아카이브 항목을 합치되, 같은 guid는 RSS 쪽 정보를 우선한다.
+  final results = await Future.wait([
+    http.get(Uri.parse(rssUrl)),
+    http.get(Uri.parse(archiveUrl)).then<http.Response?>(
+          (r) => r,
+          onError: (_) => null,
+        ),
+  ]);
+  final res = results[0]!;
   if (res.statusCode != 200) {
     throw Exception('RSS를 불러오지 못했습니다 (${res.statusCode})');
   }
-  final doc = XmlDocument.parse(utf8.decode(res.bodyBytes));
+  final rssEvents = parseRssEvents(utf8.decode(res.bodyBytes));
+  allFeedIds = {for (final e in rssEvents) e.id};
+
+  var archiveEvents = <PrizeEvent>[];
+  final archiveRes = results[1];
+  if (archiveRes != null && archiveRes.statusCode == 200) {
+    try {
+      archiveEvents = parseArchiveEvents(utf8.decode(archiveRes.bodyBytes));
+    } catch (_) {
+      // 아카이브를 못 읽으면 RSS만으로 동작한다.
+      archiveEvents = [];
+    }
+  }
+
+  final events = mergeArchiveEvents(rssEvents, archiveEvents);
+  lastFeedEvents = events;
+  return events;
+}
+
+/// RSS XML → PrizeEvent 목록. 경품명이 없어도 숨기지 않는다.
+List<PrizeEvent> parseRssEvents(String xmlText) {
+  final doc = XmlDocument.parse(xmlText);
 
   String? textOf(XmlElement item, String localName) {
     for (final el in item.childElements) {
@@ -690,13 +726,8 @@ Future<List<PrizeEvent>> fetchEvents() async {
       },
   ];
 
-  allFeedIds = {
-    for (final j in jsonList)
-      if (j['guid'] != null) j['guid']!,
-  };
-
   // 2) JSON 구조 → 모델
-  final events = jsonList
+  return jsonList
       .where((j) => j['guid'] != null && j['title'] != null)
       .map(
         (j) => PrizeEvent(
@@ -730,15 +761,102 @@ Future<List<PrizeEvent>> fetchEvents() async {
               .toList(),
         ),
       )
-      // 실제 경품이 확인된 이벤트를 표시하되, 추적중/직접 확인 필요
-      // 항목은 상품명이 아직 없어도 목록 검색 결과에
-      // 별도 상태 표시로 함께 보여준다.
-      // 실제 응모 이벤트가 아니라고 판정된 항목은 피드에서 이미 숨겨져 온다.
-      .where((e) => e.hasActualPrize || e.isTrackingOrBlocked)
       .toList();
+}
 
-  // 표시 단계 중복 제거: 같은 링크이거나, 이벤트명+상품명+마감일이
-  // 같으면 하나로만 보여준다(수집기 병합을 빠져나온 중복 방어).
+const _archiveCategoryLabels = {
+  'pc-it': 'PC/IT',
+  'home-digital': '가전·디지털',
+  'life-food': '생활·식품',
+  'travel': '여행·숙박',
+  'auto': '자동차·모빌리티',
+  'culture': '문화·티켓',
+  'beauty-fashion': '뷰티·패션',
+  'etc': '기타',
+};
+
+/// 아카이브(data.json) 전체 → PrizeEvent 목록.
+/// 지난 이벤트와 경품명 미확인 항목까지 전부 포함한다.
+/// status는 아카이브에 저장하지 않으므로 robots_blocked와
+/// 날짜·경품 유무로 앱 표시용 상태를 다시 계산한다.
+List<PrizeEvent> parseArchiveEvents(String jsonText) {
+  final decoded = jsonDecode(jsonText);
+  final items = decoded is Map ? decoded['items'] : decoded;
+  if (items is! List) return [];
+
+  String? str(Map item, String key) {
+    final v = item[key]?.toString().trim();
+    return (v == null || v.isEmpty) ? null : v;
+  }
+
+  List<String> strList(Map item, String key) => [
+        for (final v in (item[key] as List? ?? const []))
+          if (v.toString().trim().isNotEmpty) v.toString().trim(),
+      ];
+
+  final events = <PrizeEvent>[];
+  for (final raw in items) {
+    if (raw is! Map) continue;
+    final id = str(raw, 'guid');
+    final title = str(raw, 'title');
+    if (id == null || title == null) continue;
+    final prize = str(raw, 'prize_name') ?? str(raw, 'prize');
+    final start = DateTime.tryParse(str(raw, 'start_date') ?? '');
+    final end = DateTime.tryParse(str(raw, 'end_date') ?? '');
+    final announce = DateTime.tryParse(str(raw, 'announce_date') ?? '');
+    final hasPrize = prize != null &&
+        !const {'추적중', '직접 확인 필요', '확인 필요', '미정'}.contains(prize);
+    final status = raw['robots_blocked'] == true
+        ? 'robots_blocked'
+        : (start == null || end == null || announce == null || !hasPrize)
+            ? 'tracking'
+            : 'complete';
+    final tags = strList(raw, 'tags');
+    final searchTags = strList(raw, 'search_tags');
+    final description = [
+      if (str(raw, 'description') != null) str(raw, 'description')!,
+      if (tags.isNotEmpty) '태그: ${tags.join(', ')}',
+      if (searchTags.isNotEmpty) '검색태그: ${searchTags.join(', ')}',
+    ].join('\n');
+    events.add(
+      PrizeEvent(
+        id: id,
+        title: title,
+        link: str(raw, 'url') ?? '',
+        category: _archiveCategoryLabels[str(raw, 'category')] ??
+            str(raw, 'category') ??
+            '기타',
+        eventName: str(raw, 'event_name'),
+        prizeName: hasPrize ? prize : null,
+        startDate: start,
+        endDate: end,
+        announceDate: announce,
+        pubDate: DateTime.tryParse(str(raw, 'first_seen') ?? ''),
+        description: description.isEmpty ? null : description,
+        status: status,
+        mergedIds: strList(raw, 'merged_guids'),
+        searchTags: searchTags,
+      ),
+    );
+  }
+  return events;
+}
+
+/// RSS 항목을 우선하고, RSS에 없는 아카이브 항목을 뒤에 합친다.
+/// 표시 단계 중복 제거(같은 링크·이벤트명+상품명+마감일) 후
+/// 마감 임박 순으로 정렬한다. 지난 이벤트를 아래로 보내는 정렬은
+/// 목록 필터(filterListEvents)가 만료 판정으로 다시 한다.
+List<PrizeEvent> mergeArchiveEvents(
+  List<PrizeEvent> rssEvents,
+  List<PrizeEvent> archiveEvents,
+) {
+  final rssIds = {for (final e in rssEvents) e.id};
+  final events = [
+    ...rssEvents,
+    for (final e in archiveEvents)
+      if (!rssIds.contains(e.id)) e,
+  ];
+
   String normKey(String s) =>
       s.toLowerCase().replaceAll(RegExp(r'[^0-9a-z가-힣ㄱ-ㅎ]'), '');
   final seenKeys = <String>{};
@@ -756,9 +874,6 @@ Future<List<PrizeEvent>> fetchEvents() async {
     return true;
   });
 
-  lastFeedEvents = events;
-
-  // 마감 임박 순 (날짜 없는 건 뒤로)
   events.sort((a, b) {
     final ae = a.endDate, be = b.endDate;
     if (ae == null && be == null) return 0;
@@ -838,7 +953,15 @@ bool isExpiredEvent(PrizeEvent e, Set<String> feedIds, [DateTime? today]) {
   if (dates.isNotEmpty && dates.every((d) => isPastDate(d, today))) {
     return true;
   }
-  // 날짜로 판단할 수 없으면 피드에서 사라진 경우만 만료로 본다.
+  // 날짜가 없으면 처음 발견한 날(pubDate) + 14일이 지나야 만료다.
+  // 아카이브에만 있는 최근 항목(경품명 미확인 등)을 만료로 보지 않는다.
+  if (e.pubDate != null) {
+    final now = DateTime.now();
+    final t = today ?? DateTime(now.year, now.month, now.day);
+    final base = DateTime(e.pubDate!.year, e.pubDate!.month, e.pubDate!.day);
+    return t.isAfter(base.add(const Duration(days: 14)));
+  }
+  // 발견일도 없으면 피드에서 사라진 경우만 만료로 본다.
   return !feedIds.contains(e.id);
 }
 
@@ -1722,7 +1845,11 @@ class _EventDetailPageState extends State<EventDetailPage> {
                       Wrap(
                         spacing: 12,
                         runSpacing: 4,
+                        crossAxisAlignment: WrapCrossAlignment.center,
                         children: [
+                          // 지난 이벤트도 상세·댓글은 그대로 남고 만료만 표시한다.
+                          if (isExpiredEvent(e, allFeedIds))
+                            const ExpiredBadge(),
                           Text(
                             e.category,
                             style: TextStyle(
@@ -3122,7 +3249,10 @@ class _HomePageState extends State<HomePage> {
             );
           }
           final events = snap.data ?? [];
-          final feedIds = events.map((e) => e.id).toSet();
+          // events는 RSS+아카이브 전체다. 만료 판정용 feedIds는
+          // RSS 피드에 실제로 있는 guid(allFeedIds)만 쓴다.
+          final loadedIds = events.map((e) => e.id).toSet();
+          final feedIds = allFeedIds;
           // 목록 즐겨찾기 필터에서 만료된 즐겨찾기도 보이게 병합
           // (피드에 있는 이벤트는 피드 쪽 정보를 우선)
           // 동일 이벤트는 대표 하나만, 즐겨찾기는 그룹 전체로 확장해
@@ -3131,7 +3261,7 @@ class _HomePageState extends State<HomePage> {
             [
               ...events,
               for (final e in _favoriteEvents)
-                if (!feedIds.contains(e.id)) e,
+                if (!loadedIds.contains(e.id)) e,
             ],
             [...events, ..._favoriteEvents],
           );
@@ -3250,9 +3380,8 @@ class _HomePageState extends State<HomePage> {
 }) {
   final q = query.trim();
   final base = events.where((e) {
-    // 실제 경품 없는 항목은 숨긴다. 단, 이미 즐겨찾기한 항목은
-    // 해제/만료 확인을 위해 "즐겨찾기만"에서만 예외로 보여준다.
-    if (!e.hasActualPrize && !favoritesOnly) return false;
+    // 아카이브 전체를 표시한다. 경품명 미확인·지난 이벤트도 숨기지 않고
+    // 지난 이벤트는 회색·취소선·만료 배지로 구분한다.
     if (category != null && e.category != category) return false;
     if (favoritesOnly && !favoriteIds.contains(e.id)) return false;
     return true;
@@ -4585,16 +4714,8 @@ class _SearchViewState extends State<SearchView> {
                 isSimilar: isSimilar),
             const SizedBox(height: 6),
             EventFilterBar(
-              categories: categoriesOf(
-                widget.events
-                    .where(
-                      (e) =>
-                          e.hasActualPrize ||
-                          (widget.favoritesOnly &&
-                              widget.favoriteIds.contains(e.id)),
-                    )
-                    .toList(),
-              ),
+              // 아카이브 전체 표시라 카테고리도 전체 이벤트 기준으로 센다.
+              categories: categoriesOf(widget.events),
               category: widget.category,
               favoritesOnly: widget.favoritesOnly,
               showFavorites: widget.isLoggedIn,
