@@ -820,6 +820,24 @@ String sourceLabelOf(PrizeEvent e) {
   };
 }
 
+/// 상세 본문: description에서 위에 이미 표시한 이벤트명·날짜·경품명·
+/// 출처·링크 중복 줄을 빼고, 태그·검색태그 등 나머지만 남긴다.
+String detailBodyOf(PrizeEvent e) {
+  final desc = e.description?.trim() ?? '';
+  if (desc.isEmpty) return '';
+  const dupPrefixes = ['이벤트명:', '시작일:', '종료일:', '마감일:', '발표일:', '경품명:', '출처:'];
+  final kept = <String>[];
+  for (final raw in desc.split('\n')) {
+    final line = raw.trim();
+    if (line.isEmpty) continue;
+    if (dupPrefixes.any(line.startsWith)) continue;
+    if (line == e.link.trim()) continue;
+    if (line.startsWith('http://') || line.startsWith('https://')) continue;
+    kept.add(line);
+  }
+  return kept.join('\n');
+}
+
 /// 게시글 상세페이지: 목록 행을 누르면 바로 원본으로 가지 않고
 /// 여기서 날짜·조회수·즐겨찾기 수·처리 과정을 보고,
 /// "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본으로 이동한다.
@@ -1074,11 +1092,10 @@ class _EventDetailPageState extends State<EventDetailPage> {
                       ),
                       const SizedBox(height: 6),
                       PeriodLines(event: e, fontSize: 14.5),
-                      if (e.description != null &&
-                          e.description!.trim().isNotEmpty) ...[
+                      if (detailBodyOf(e).isNotEmpty) ...[
                         const Divider(height: 28),
                         Text(
-                          e.description!.trim(),
+                          detailBodyOf(e),
                           style: const TextStyle(fontSize: 14, height: 1.5),
                         ),
                       ],
