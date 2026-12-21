@@ -1082,6 +1082,49 @@ class CommentCountBadge extends StatelessWidget {
   }
 }
 
+/// 이전/다음 페이징 바. 즐겨찾기·타임라인·댓글 목록 공용.
+class PagingBar extends StatelessWidget {
+  const PagingBar({
+    super.key,
+    required this.page,
+    required this.totalPages,
+    required this.onPageChanged,
+  });
+
+  final int page;
+  final int totalPages;
+  final ValueChanged<int> onPageChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          TextButton.icon(
+            onPressed: page <= 0 ? null : () => onPageChanged(page - 1),
+            icon: const Icon(Icons.chevron_left, size: 18),
+            label: const Text('이전'),
+          ),
+          const SizedBox(width: 8),
+          Text(
+            '${page + 1} / $totalPages',
+            style: const TextStyle(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(width: 8),
+          TextButton.icon(
+            onPressed:
+                page >= totalPages - 1 ? null : () => onPageChanged(page + 1),
+            icon: const Icon(Icons.chevron_right, size: 18),
+            label: const Text('다음'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// 모바일 너비 여부. 좁은 화면에서는 범례 + 축약 표기로 바꿔
 /// 글자가 잘리거나 가로로 넘치지 않게 한다.
 bool isCompactWidth(BuildContext context) =>
@@ -1445,6 +1488,8 @@ class _EventDetailPageState extends State<EventDetailPage> {
   late int _participationCount;
   final _commentController = TextEditingController();
   List<EventComment> _comments = [];
+  static const _commentPageSize = 5;
+  int _commentPage = 0;
   bool _commentsLoading = true;
   bool _commentPosting = false;
   String? _commentsError;
@@ -1513,6 +1558,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
           for (final row in rows as List)
             if (row is Map) EventComment.fromRow(row),
         ];
+        _commentPage = 0;
         _commentsLoading = false;
       });
     } catch (_) {
@@ -1563,6 +1609,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
       if (!mounted) return;
       setState(() {
         _comments = [..._comments, EventComment.fromRow(row)];
+        _commentPage = (_comments.length - 1) ~/ _commentPageSize;
         _commentUser = user;
         _commentsError = null;
       });
@@ -1615,6 +1662,10 @@ class _EventDetailPageState extends State<EventDetailPage> {
       if (!mounted) return;
       setState(() {
         _comments = _comments.where((c) => c.id != comment.id).toList();
+        final totalPages = _comments.isEmpty
+            ? 1
+            : ((_comments.length - 1) ~/ _commentPageSize) + 1;
+        if (_commentPage >= totalPages) _commentPage = totalPages - 1;
       });
     } catch (err) {
       if (!mounted) return;
@@ -1663,8 +1714,11 @@ class _EventDetailPageState extends State<EventDetailPage> {
                 '아직 댓글이 없어요.',
                 style: TextStyle(color: Colors.grey.shade600),
               )
-            else
-              for (var i = 0; i < _comments.length; i++) ...[
+            else ...[
+              for (var i = _commentPage * _commentPageSize;
+                  i < _comments.length &&
+                      i < (_commentPage + 1) * _commentPageSize;
+                  i++) ...[
                 Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -1713,8 +1767,17 @@ class _EventDetailPageState extends State<EventDetailPage> {
                       ),
                   ],
                 ),
-                if (i < _comments.length - 1) const Divider(height: 24),
+                if (i < _comments.length - 1 &&
+                    i < (_commentPage + 1) * _commentPageSize - 1)
+                  const Divider(height: 24),
               ],
+              if (_comments.length > _commentPageSize)
+                PagingBar(
+                  page: _commentPage,
+                  totalPages: ((_comments.length - 1) ~/ _commentPageSize) + 1,
+                  onPageChanged: (page) => setState(() => _commentPage = page),
+                ),
+            ],
             const SizedBox(height: 18),
             if (user == null)
               Container(
@@ -2079,7 +2142,7 @@ class CommentManagePage extends StatefulWidget {
 }
 
 class _CommentManagePageState extends State<CommentManagePage> {
-  static const _pageSize = 8;
+  static const _pageSize = 5;
   int _page = 0;
   List<EventComment> _comments = [];
   Map<String, PrizeEvent> _eventsById = {};
@@ -3942,6 +4005,117 @@ class SearchField extends StatelessWidget {
   }
 }
 
+/// 탭 안 검색: 기존 semanticSearch를 재사용한다.
+/// 정확히 일치하는 결과가 있으면 그것만, 없으면 비슷한 결과를 준다.
+({List<PrizeEvent> results, bool isSimilar}) searchWithin(
+  List<PrizeEvent> base,
+  String query,
+) {
+  final q = query.trim();
+  if (q.isEmpty) return (results: base, isSimilar: false);
+  final found = semanticSearch(base, q);
+  final exact = found.where((r) => r.exact).toList();
+  if (exact.isNotEmpty) {
+    return (results: exact.map((r) => r.event).toList(), isSimilar: false);
+  }
+  return (
+    results: found.map((r) => r.event).toList(),
+    isSimilar: found.isNotEmpty
+  );
+}
+
+/// 즐겨찾기·타임라인 탭 검색 바. 타이핑 중에는 목록이 바뀌지 않고
+/// 엔터나 검색 버튼을 눌렀을 때만 onSubmitted가 불린다.
+class TabSearchBar extends StatelessWidget {
+  const TabSearchBar({
+    super.key,
+    required this.controller,
+    required this.query,
+    required this.resultCount,
+    required this.isSimilar,
+    required this.onSubmitted,
+  });
+
+  final TextEditingController controller;
+  final String query;
+  final int resultCount;
+  final bool isSimilar;
+  final ValueChanged<String> onSubmitted;
+
+  @override
+  Widget build(BuildContext context) {
+    final compact = isCompactWidth(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Align(
+            alignment: Alignment.centerRight,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: compact ? 9999 : 430),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SearchField(
+                      controller: controller,
+                      hintText: '상품명·이벤트·카테고리 검색',
+                      onSubmitted: onSubmitted,
+                      onCleared: () => onSubmitted(''),
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: () => onSubmitted(controller.text.trim()),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF0F0F0F),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    child: const Text('검색',
+                        style: TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.bold)),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          if (query.isNotEmpty) ...[
+            const SizedBox(height: 6),
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    resultCount == 0
+                        ? '"$query" 검색 결과가 0건이에요.'
+                        : isSimilar
+                            ? '"$query"와 정확히 일치하는 결과가 없어 비슷한 검색 결과 $resultCount건을 보여줘요.'
+                            : '"$query" 관련 $resultCount건 · 관련도 순',
+                    style:
+                        TextStyle(fontSize: 13.5, color: Colors.grey.shade600),
+                  ),
+                ),
+                TextButton.icon(
+                  onPressed: () {
+                    controller.clear();
+                    onSubmitted('');
+                  },
+                  icon: const Icon(Icons.close, size: 16),
+                  label: const Text('검색 지우기'),
+                ),
+              ],
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 // ─────────────────────────────────────────────────────────────
 // 도움말 페이지
 // ─────────────────────────────────────────────────────────────
@@ -5316,6 +5490,24 @@ class FavoritesView extends StatefulWidget {
 }
 
 class _FavoritesViewState extends State<FavoritesView> {
+  static const _pageSize = 5;
+  int _page = 0;
+  final _searchCtrl = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  void _setQuery(String q) {
+    setState(() {
+      _query = q;
+      _page = 0;
+    });
+  }
+
   @override
   void initState() {
     super.initState();
@@ -5382,9 +5574,17 @@ class _FavoritesViewState extends State<FavoritesView> {
         return compareByEnd(a, b); // 마감 임박순
       });
     final pastCount = favorites.where((e) => _isPast(e, today)).length;
+    final searched = searchWithin(favorites, _query);
+    final visible = searched.results;
+    // 페이지당 5개씩 나눠 보여준다. 섹션 구분은 페이지 안에서 유지한다.
+    final totalPages =
+        visible.isEmpty ? 1 : ((visible.length - 1) ~/ _pageSize) + 1;
+    final page = _page.clamp(0, totalPages - 1);
+    final pageItems = visible.skip(page * _pageSize).take(_pageSize).toList();
     // 확인 필요·추적중은 별도 섹션으로 구분해 보여준다.
-    final attention = favorites.where((e) => e.needsAttention).toList();
-    final normal = favorites.where((e) => !e.needsAttention).toList();
+    final attention = pageItems.where((e) => e.needsAttention).toList();
+    final normal = pageItems.where((e) => !e.needsAttention).toList();
+    final hasAttention = visible.any((e) => e.needsAttention);
 
     return Center(
       child: ConstrainedBox(
@@ -5411,6 +5611,13 @@ class _FavoritesViewState extends State<FavoritesView> {
                   if (isCompactWidth(context)) const DateLegend(compact: true),
                 ],
               ),
+            ),
+            TabSearchBar(
+              controller: _searchCtrl,
+              query: _query,
+              resultCount: visible.length,
+              isSimilar: searched.isSimilar,
+              onSubmitted: _setQuery,
             ),
             Padding(
               padding: EdgeInsets.symmetric(
@@ -5444,26 +5651,43 @@ class _FavoritesViewState extends State<FavoritesView> {
                           16,
                         ),
                         children: [
+                          if (visible.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.all(32),
+                              child: Center(
+                                child: Text(
+                                  '검색 결과가 없습니다.',
+                                  style: TextStyle(color: Colors.grey.shade600),
+                                ),
+                              ),
+                            ),
                           if (attention.isNotEmpty) ...[
                             _sectionHeader(
                               context,
                               '확인 필요·추적중',
-                              attention.length,
+                              visible.where((e) => e.needsAttention).length,
                               attention: true,
                             ),
                             for (final e in attention) _row(context, e, today),
+                          ],
+                          if (hasAttention && normal.isNotEmpty)
                             _sectionHeader(
                               context,
                               '정상',
-                              normal.length,
+                              visible.where((e) => !e.needsAttention).length,
                               attention: false,
                             ),
-                          ],
                           for (final e in normal) _row(context, e, today),
                         ],
                       ),
               ),
             ),
+            if (visible.length > _pageSize)
+              PagingBar(
+                page: page,
+                totalPages: totalPages,
+                onPageChanged: (p) => setState(() => _page = p),
+              ),
           ],
         ),
       ),
@@ -5870,7 +6094,25 @@ class TimelineView extends StatefulWidget {
 
 class _TimelineViewState extends State<TimelineView> {
   static const _spanSteps = [7, 14, 30, 60, 90, 180];
+  static const _pageSize = 5;
   int _spanIndex = 0; // 기본 7일, +/-로 단계별 확대·축소
+  int _page = 0;
+  final _searchCtrl = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _searchCtrl.dispose();
+    super.dispose();
+  }
+
+  void _setQuery(String q) {
+    setState(() {
+      _query = q;
+      _page = 0;
+    });
+  }
+
   int get _spanDays => _spanSteps[_spanIndex];
 
   List<PrizeEvent> _favorites(DateTime today) {
@@ -5929,6 +6171,12 @@ class _TimelineViewState extends State<TimelineView> {
       );
     }
 
+    final searched = searchWithin(favorites, _query);
+    final visible = searched.results;
+    final totalPages =
+        visible.isEmpty ? 1 : ((visible.length - 1) ~/ _pageSize) + 1;
+    final page = _page.clamp(0, totalPages - 1);
+    final pageItems = visible.skip(page * _pageSize).take(_pageSize).toList();
     final range = timelineSpanRange(_spanDays, today);
     final compact = isCompactWidth(context);
     final nameWidth = compact ? 132.0 : 420.0;
@@ -5964,6 +6212,13 @@ class _TimelineViewState extends State<TimelineView> {
                   ),
                 ],
               ),
+            ),
+            TabSearchBar(
+              controller: _searchCtrl,
+              query: _query,
+              resultCount: visible.length,
+              isSimilar: searched.isSimilar,
+              onSubmitted: _setQuery,
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
@@ -6022,25 +6277,38 @@ class _TimelineViewState extends State<TimelineView> {
               ),
             ),
             Expanded(
-              child: ListView.builder(
-                padding: EdgeInsets.fromLTRB(
-                  compact ? 10 : 16,
-                  0,
-                  16,
-                  16,
-                ),
-                itemCount: favorites.length,
-                itemBuilder: (context, i) => _row(
-                  context,
-                  favorites[i],
-                  today: today,
-                  rangeStart: range.start,
-                  rangeEnd: range.end,
-                  nameWidth: nameWidth,
-                  alternate: i.isOdd,
-                ),
-              ),
+              child: visible.isEmpty
+                  ? Center(
+                      child: Text(
+                        '검색 결과가 없습니다.',
+                        style: TextStyle(color: Colors.grey.shade600),
+                      ),
+                    )
+                  : ListView.builder(
+                      padding: EdgeInsets.fromLTRB(
+                        compact ? 10 : 16,
+                        0,
+                        16,
+                        16,
+                      ),
+                      itemCount: pageItems.length,
+                      itemBuilder: (context, i) => _row(
+                        context,
+                        pageItems[i],
+                        today: today,
+                        rangeStart: range.start,
+                        rangeEnd: range.end,
+                        nameWidth: nameWidth,
+                        alternate: i.isOdd,
+                      ),
+                    ),
             ),
+            if (visible.length > _pageSize)
+              PagingBar(
+                page: page,
+                totalPages: totalPages,
+                onPageChanged: (p) => setState(() => _page = p),
+              ),
           ],
         ),
       ),
