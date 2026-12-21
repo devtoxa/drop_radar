@@ -2648,6 +2648,25 @@ class _SearchViewState extends State<SearchView> {
     });
   }
 
+  /// placeholder 예시 키워드: 실제 목록의 search_tags에 정확히 있는
+  /// 키워드만 빈도순으로 고른다. 데이터에 없는 예시는 넣지 않는다.
+  List<String> get _placeholderExamples {
+    final counts = <String, int>{};
+    for (final e in widget.events.where((e) => e.hasActualPrize)) {
+      for (final tag in e.searchTags) {
+        final keyword = tag.trim();
+        if (keyword.length < 2 || keyword.length > 12) continue;
+        counts[keyword] = (counts[keyword] ?? 0) + 1;
+      }
+    }
+    final keywords = counts.keys.toList()
+      ..sort((a, b) {
+        final byCount = counts[b]!.compareTo(counts[a]!);
+        return byCount != 0 ? byCount : a.compareTo(b);
+      });
+    return keywords.take(2).toList();
+  }
+
   /// 상단 검색 영역. 검색 전에는 로고+큰 검색창(구글 느낌),
   /// 검색 후에는 로고를 접고 검색창+결과 안내만 남겨 목록을 넓게 본다.
   Widget _searchHeader(String q, int total,
@@ -2671,9 +2690,13 @@ class _SearchViewState extends State<SearchView> {
                 child: SearchField(
                   key: _searchFieldKey,
                   controller: _searchCtrl,
-                  hintText: isCompactWidth(context)
-                      ? '경품 검색 (예: 폰, 상품권)'
-                      : '상품명·이벤트·카테고리 검색 (예: 폰, 상품권)',
+                  hintText: _placeholderExamples.isEmpty
+                      ? (isCompactWidth(context)
+                          ? '경품 검색'
+                          : '상품명·이벤트·카테고리 검색')
+                      : (isCompactWidth(context)
+                          ? '경품 검색 (예: ${_placeholderExamples.join(', ')})'
+                          : '상품명·이벤트·카테고리 검색 (예: ${_placeholderExamples.join(', ')})'),
                   onSubmitted: _setQuery,
                   onCleared: () => _setQuery(''),
                 ),
