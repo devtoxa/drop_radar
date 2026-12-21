@@ -1958,6 +1958,7 @@ class _HomePageState extends State<HomePage> {
                 // 캘린더 안에서 즐겨찾기만 골라 표시한다.
                 events: searchEvents,
                 favoriteIds: expandedFavoriteIds,
+                onToggleFavorite: _toggleFavorite,
               ),
               FavoritesView(
                 key: ValueKey('fav-$_resetCounter'),
@@ -2849,7 +2850,7 @@ class HelpPage extends StatelessWidget {
           _section('캘린더 사용법', Icons.calendar_month, const [
             '캘린더 탭은 월간 보기만 있으며, 즐겨찾기한 이벤트만 표시됩니다. 목록 탭 검색·카테고리 필터와는 따로 동작해 검색 결과가 캘린더에 반영되지 않습니다. 캘린더 안에 따로 검색창은 없습니다. 비로그인이거나 즐겨찾기가 없으면 빈 캘린더와 안내 문구가 표시됩니다.',
             '월간 날짜 칸에는 즐겨찾기한 이벤트가 이벤트명으로 묶여 작은 글씨 리스트로 표시되며, 시작(초록)·마감(빨강)·발표(파랑) 날짜 종류 구분이 색 글자로 함께 붙습니다. 칸이 넘치면 말줄임과 +N건으로 줄여 보여줍니다. 색 줄의 건수도 함께 표시되고, 칸 색이 진할수록 그날 이벤트가 많습니다. 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다.',
-            '선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 날짜 칸을 눌러도 모달은 열리지 않고 선택 표시만 바뀝니다.',
+            '선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 즐겨찾기 이벤트가 있는 날짜 칸을 누르면 그 날짜 즐겨찾기 전체 목록이 모달로 열리고(+N건으로 줄여 보인 항목 포함), 모달 항목을 누르면 상세페이지로 이동합니다.',
             '즐겨찾기 별은 지난 날짜여도 노란색 마크로 표시됩니다(지난 날짜 칸 자체는 회색). 목록이나 즐겨찾기 탭에서 즐겨찾기를 바꾸면 캘린더에도 바로 반영됩니다.',
             '캘린더에는 날짜가 있는 즐겨찾기 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
           ]),
@@ -3996,10 +3997,12 @@ class CalendarView extends StatefulWidget {
     super.key,
     required this.events,
     required this.favoriteIds,
+    required this.onToggleFavorite,
   });
 
   final List<PrizeEvent> events; // 전체 이벤트 (캘린더 안에서 즐겨찾기만 표시)
   final Set<String> favoriteIds;
+  final void Function(PrizeEvent) onToggleFavorite;
 
   @override
   State<CalendarView> createState() => _CalendarViewState();
@@ -4073,7 +4076,8 @@ class _CalendarViewState extends State<CalendarView> {
       addEntry(e.startDate, e, startColor);
       addEntry(e.announceDate, e, announceColor);
     }
-    // 날짜 칸을 눌러도 모달은 열지 않고 선택 표시만 바꾼다.
+    // 날짜 칸을 누르면 선택 표시가 바뀌고, 즐겨찾기가 있으면
+    // 그 날짜 즐겨찾기 전체를 모달로 보여준다.
     // 내용이 화면 높이를 넘으면 스크롤로 전부 볼 수 있게 스크롤바를 보인다.
     return Scrollbar(
       controller: _scrollCtrl,
@@ -4097,7 +4101,7 @@ class _CalendarViewState extends State<CalendarView> {
                 Text(
                   visibleEvents.isEmpty
                       ? '즐겨찾기한 이벤트가 없습니다. 로그인 후 목록에서 별을 눌러 즐겨찾기하면 캘린더에 표시됩니다.'
-                      : '월간 칸에는 즐겨찾기 이벤트명과 시작·마감·발표 구분이 표시되고, 색 줄 숫자는 종류별 건수입니다.',
+                      : '월간 칸에는 즐겨찾기 이벤트명과 시작·마감·발표 구분이 표시되고, 색 줄 숫자는 종류별 건수입니다. 날짜 칸을 누르면 그 날짜 즐겨찾기 전체가 모달로 열립니다.',
                   style: TextStyle(
                     fontSize: 12.5,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -4233,6 +4237,106 @@ class _CalendarViewState extends State<CalendarView> {
     ).isBefore(DateTime(now.year, now.month, now.day));
   }
 
+  /// 날짜 칸을 누르면 그 날짜 즐겨찾기 이벤트 전체를 모달로 보여준다.
+  /// 항목을 누르면 모달을 닫고 상세페이지로 이동한다.
+  void _showDayFavorites(
+    BuildContext context,
+    DateTime day,
+    List<(PrizeEvent, List<(String, Color)>)> favoriteEvents,
+    bool pastDay,
+  ) {
+    final theme = Theme.of(context);
+    showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(
+          '${day.year}년 ${day.month}월 ${day.day}일 즐겨찾기 ${favoriteEvents.length}건',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        contentPadding: const EdgeInsets.fromLTRB(8, 12, 8, 0),
+        content: SizedBox(
+          width: 460,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(dialogContext).size.height * 0.6,
+            ),
+            child: ListView.separated(
+              shrinkWrap: true,
+              itemCount: favoriteEvents.length,
+              separatorBuilder: (context, index) =>
+                  const Divider(height: 1),
+              itemBuilder: (_, i) {
+                final (event, types) = favoriteEvents[i];
+                final name = prizeLabel(event);
+                final sub =
+                    event.displayName.trim() != name ? name : null;
+                return ListTile(
+                  dense: true,
+                  leading: const Icon(
+                    Icons.star,
+                    color: favoriteStarColor,
+                    size: 20,
+                  ),
+                  title: Text.rich(
+                    TextSpan(
+                      children: [
+                        for (final (label, color) in types)
+                          TextSpan(
+                            text: '$label ',
+                            style: TextStyle(
+                              color: pastDay ? expiredColor : color,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        TextSpan(text: event.displayName.trim()),
+                      ],
+                    ),
+                    style: TextStyle(
+                      fontSize: 14,
+                      height: 1.3,
+                      fontWeight: FontWeight.w600,
+                      color: pastDay ? expiredColor : null,
+                    ),
+                  ),
+                  subtitle: sub == null
+                      ? null
+                      : Text(
+                          sub,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(fontSize: 12.5),
+                        ),
+                  trailing: const Icon(Icons.chevron_right, size: 18),
+                  onTap: () {
+                    Navigator.of(dialogContext).pop();
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => EventDetailPage(
+                          event: event,
+                          allEvents: widget.events,
+                          isFavorite: true,
+                          onToggleFavorite: widget.onToggleFavorite,
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('닫기'),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _dayCell(
     BuildContext context,
     DateTime? day,
@@ -4272,7 +4376,7 @@ class _CalendarViewState extends State<CalendarView> {
     // 시작/마감/발표 중 여러 종류로 같은 날에 걸리면 한 줄로 묶고
     // 날짜 종류를 색 글자로 함께 표시한다. 비로그인이면 favoriteIds가
     // 비어 있어 기존 색 표시만 남는다.
-    final favoriteEvents = <(String, List<(String, Color)>)>[];
+    final favoriteEvents = <(PrizeEvent, List<(String, Color)>)>[];
     final favoriteEventIndex = <String, int>{};
     String typeLabel(Color c) =>
         c == startColor ? '시작' : c == endColor ? '마감' : '발표';
@@ -4283,7 +4387,7 @@ class _CalendarViewState extends State<CalendarView> {
       if (idx == null) {
         favoriteEventIndex[event.id] = favoriteEvents.length;
         favoriteEvents.add((
-          event.displayName.trim(),
+          event,
           [(typeLabel(entry.$2), entry.$2)],
         ));
       } else if (!favoriteEvents[idx]
@@ -4301,7 +4405,14 @@ class _CalendarViewState extends State<CalendarView> {
     return Padding(
       padding: const EdgeInsets.all(2),
       child: InkWell(
-        onTap: () => setState(() => _selected = day),
+        onTap: () {
+          setState(() => _selected = day);
+          // 칸에는 일부만 보이고 +N건으로 줄이므로, 누르면 그 날짜
+          // 즐겨찾기 이벤트 전체를 모달로 보여준다.
+          if (favoriteEvents.isNotEmpty) {
+            _showDayFavorites(context, day, favoriteEvents, pastDay);
+          }
+        },
         borderRadius: BorderRadius.circular(10),
         child: Container(
           decoration: BoxDecoration(
@@ -4356,7 +4467,7 @@ class _CalendarViewState extends State<CalendarView> {
               ),
               if (shownFavoriteEvents.isNotEmpty) ...[
                 const SizedBox(height: 3),
-                for (final (eventName, types) in shownFavoriteEvents)
+                for (final (favoriteEvent, types) in shownFavoriteEvents)
                   Text.rich(
                     TextSpan(
                       children: [
@@ -4372,7 +4483,7 @@ class _CalendarViewState extends State<CalendarView> {
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                        TextSpan(text: eventName),
+                        TextSpan(text: favoriteEvent.displayName.trim()),
                       ],
                     ),
                     maxLines: 1,
