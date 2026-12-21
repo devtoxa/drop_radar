@@ -5710,6 +5710,28 @@ List<_RadarMarker> buildRadarMarkers(
     }
   }
 
+  // 같은 이벤트 마커는 날짜 구간보다 서로 붙는 것을 우선해
+  // 가장 가까운 날짜 마커 주변에 모아 배치한다.
+  if (groupMode) {
+    final byEvent = <String, List<_RadarPlacement>>{};
+    for (final placement in placements) {
+      if (placement.candidate.kind == null) continue;
+      byEvent.putIfAbsent(placement.candidate.event.id, () => []).add(placement);
+    }
+    for (final group in byEvent.values) {
+      if (group.length < 2) continue;
+      group.sort((a, b) =>
+          (a.candidate.daysLeft ?? 9999).compareTo(b.candidate.daysLeft ?? 9999));
+      final anchor = group.first;
+      final anchorKind = anchor.candidate.kind!.index;
+      for (final placement in group.skip(1)) {
+        final diff = placement.candidate.kind!.index - anchorKind;
+        placement.x = (anchor.x + diff * 0.042).clamp(-0.95, 0.95);
+        placement.y = (anchor.y + diff * 0.028).clamp(-0.95, 0.95);
+      }
+    }
+  }
+
   placements.sort((a, b) {
     final byIndex =
         a.candidate.originalIndex.compareTo(b.candidate.originalIndex);
@@ -6788,9 +6810,18 @@ class _RadarPainter extends CustomPainter {
       for (final group in byEvent.values) {
         if (group.length < 2) continue;
         group.sort((a, b) => a.kind!.index.compareTo(b.kind!.index));
+        final isSelectedGroup =
+            selected != null && group.first.event.id == selected!.event.id;
         for (var i = 0; i + 1 < group.length; i++) {
           final from = group[i].position(plotRect);
           final to = group[i + 1].position(plotRect);
+          // 화면을 가로지르는 긴 연결선은 기본으로 숨기고
+          // 마커를 선택했을 때만 강조해 보여준다.
+          final maxLength =
+              math.min(plotRect.width, plotRect.height) * 0.28;
+          if (!isSelectedGroup && (to - from).distance > maxLength) {
+            continue;
+          }
           // GRID 가정: 대각선이 아니라 수평·수직으로 직각으로 꺾는다.
           final elbow = (to.dx - from.dx).abs() >= (to.dy - from.dy).abs()
               ? Offset(to.dx, from.dy)
