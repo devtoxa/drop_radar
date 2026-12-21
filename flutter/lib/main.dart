@@ -1872,7 +1872,9 @@ class _HomePageState extends State<HomePage> {
             icon: Stack(
               clipBehavior: Clip.none,
               children: [
-                const Icon(Icons.notifications_none),
+                Icon(_notificationCount > 0
+                    ? Icons.notifications
+                    : Icons.notifications_none),
                 if (_notificationCount > 0)
                   Positioned(
                     top: -6,
@@ -2096,15 +2098,25 @@ class _HomePageState extends State<HomePage> {
           setState(() => _tab = i);
         },
         destinations: [
-          const NavigationDestination(icon: Icon(Icons.list), label: '목록'),
           const NavigationDestination(
-              icon: Icon(Icons.dynamic_feed), label: '피드'),
+            icon: Icon(Icons.view_list_outlined),
+            selectedIcon: Icon(Icons.view_list),
+            label: '목록',
+          ),
           const NavigationDestination(
-              icon: Icon(Icons.timeline), label: '타임라인'),
+            icon: Icon(Icons.rss_feed_outlined),
+            selectedIcon: Icon(Icons.rss_feed),
+            label: '피드',
+          ),
+          const NavigationDestination(
+            icon: Icon(Icons.timeline_outlined),
+            selectedIcon: Icon(Icons.timeline),
+            label: '타임라인',
+          ),
           // 즐겨찾기 탭은 비로그인에서 희미하게, 로그인하면 선명하게.
           NavigationDestination(
             icon: Icon(
-              Icons.star,
+              Icons.star_border,
               color: _user == null ? Colors.grey.withValues(alpha: 0.4) : null,
             ),
             selectedIcon: Icon(
@@ -2965,7 +2977,7 @@ class HelpPage extends StatelessWidget {
             '타임라인 탭은 즐겨찾기한 이벤트만 이벤트마다 한 줄 레이어로 표시합니다. 목록 탭 검색·카테고리 필터와는 따로 동작합니다. 비로그인이거나 즐겨찾기가 없으면 안내 문구가 표시됩니다.',
             '날짜는 점으로만 표시합니다. 시작은 초록, 마감은 빨강, 발표는 파랑, 지난 날짜는 회색입니다. 확정 구간은 검은 실선으로 잇고, 가이드선과 화살표는 없습니다.',
             '날짜를 모르는 점은 표시하지 않고 ?/!도 넣지 않습니다. 대신 모르는 영역을 그 방향으로 검은 점선으로 강조하며, 오늘 이후 구간이라도 날짜를 모르면 점선입니다.',
-            '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 표시 범위는 즐겨찾기 날짜에 맞게 잡되 오늘을 포함합니다. 행을 누르면 상세페이지로 이동합니다.',
+            '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 위쪽 칩으로 표시 범위를 1주·2주·1개월·3개월·전체 중 골라 확대·축소할 수 있으며, 범위 밖 날짜 점은 표시하지 않고 연결선은 범위 안에서만 그립니다. 행을 누르면 상세페이지로 이동합니다.',
           ]),
           _dateColorSection(),
           _section('추적중·직접 확인 필요', Icons.help_outline, const [
@@ -4105,6 +4117,38 @@ class FavoritesView extends StatelessWidget {
   );
 }
 
+/// 타임라인 확대·축소 범위. 칩으로 고른다.
+enum TimelineZoom {
+  week('1주', 7),
+  twoWeeks('2주', 14),
+  month('1개월', 30),
+  quarter('3개월', 90),
+  all('전체', null);
+
+  const TimelineZoom(this.label, this.days);
+  final String label;
+
+  /// 표시 일수. 전체는 null이라 즐겨찾기 날짜 전체 범위를 쓴다.
+  final int? days;
+}
+
+/// 선택한 확대 범위의 날짜 구간. 오늘을 왼쪽 1/4 지점에 두고
+/// 앞으로의 일정을 더 넓게 보여준다. 전체는 [timelineRange]를 쓴다.
+({DateTime start, DateTime end}) timelineZoomRange(
+  TimelineZoom zoom,
+  List<PrizeEvent> events,
+  DateTime today,
+) {
+  final days = zoom.days;
+  if (days == null) return timelineRange(events, today);
+  final t = DateTime(today.year, today.month, today.day);
+  final before = days ~/ 4;
+  return (
+    start: t.subtract(Duration(days: before)),
+    end: t.add(Duration(days: days - before)),
+  );
+}
+
 enum TimelineSegmentKind { solid, dashed }
 
 /// 타임라인 연결선 한 구간. 확정 구간은 solid, 날짜를 모르는
@@ -4180,7 +4224,7 @@ List<TimelineSegment> timelineSegments(
   return segments;
 }
 
-class TimelineView extends StatelessWidget {
+class TimelineView extends StatefulWidget {
   const TimelineView({
     super.key,
     required this.events,
@@ -4196,10 +4240,17 @@ class TimelineView extends StatelessWidget {
   final void Function(PrizeEvent) onToggleFavorite;
   final VoidCallback onLogin;
 
+  @override
+  State<TimelineView> createState() => _TimelineViewState();
+}
+
+class _TimelineViewState extends State<TimelineView> {
+  TimelineZoom _zoom = TimelineZoom.month;
+
   List<PrizeEvent> _favorites(DateTime today) {
     final favorites = dedupeSameEvents(
-      events.where((e) => favoriteIds.contains(e.id)).toList(),
-      events,
+      widget.events.where((e) => widget.favoriteIds.contains(e.id)).toList(),
+      widget.events,
     );
     DateTime? nextMilestone(PrizeEvent e) {
       final upcoming = [e.startDate, e.endDate, e.announceDate]
@@ -4231,7 +4282,7 @@ class TimelineView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (!isLoggedIn) {
+    if (!widget.isLoggedIn) {
       return _empty(
         context,
         title: '타임라인은 로그인이 필요합니다.',
@@ -4252,7 +4303,7 @@ class TimelineView extends StatelessWidget {
       );
     }
 
-    final range = timelineRange(favorites, today);
+    final range = timelineZoomRange(_zoom, favorites, today);
     final compact = isCompactWidth(context);
     final nameWidth = compact ? 96.0 : 136.0;
 
@@ -4284,6 +4335,50 @@ class TimelineView extends StatelessWidget {
                   Text(
                     '점선은 날짜 미확인 구간',
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  IconButton(
+                    icon: const Icon(Icons.remove, size: 18),
+                    tooltip: '축소',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _zoom.index >= TimelineZoom.values.length - 1
+                        ? null
+                        : () => setState(
+                              () =>
+                                  _zoom = TimelineZoom.values[_zoom.index + 1],
+                            ),
+                  ),
+                  Expanded(
+                    child: Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        for (final zoom in TimelineZoom.values)
+                          ChoiceChip(
+                            label: Text(zoom.label),
+                            selected: _zoom == zoom,
+                            visualDensity: VisualDensity.compact,
+                            onSelected: (_) => setState(() => _zoom = zoom),
+                          ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.add, size: 18),
+                    tooltip: '확대',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _zoom.index <= 0
+                        ? null
+                        : () => setState(
+                              () =>
+                                  _zoom = TimelineZoom.values[_zoom.index - 1],
+                            ),
                   ),
                 ],
               ),
@@ -4383,7 +4478,7 @@ class TimelineView extends StatelessWidget {
             if (showLogin) ...[
               const SizedBox(height: 20),
               FilledButton.icon(
-                onPressed: onLogin,
+                onPressed: widget.onLogin,
                 icon: const Icon(Icons.login, size: 18),
                 label: const Text('로그인'),
               ),
@@ -4415,9 +4510,9 @@ class TimelineView extends StatelessWidget {
           MaterialPageRoute(
             builder: (_) => EventDetailPage(
               event: event,
-              allEvents: events,
+              allEvents: widget.events,
               isFavorite: true,
-              onToggleFavorite: onToggleFavorite,
+              onToggleFavorite: widget.onToggleFavorite,
             ),
           ),
         ),
@@ -4565,6 +4660,10 @@ class _TimelineRowPainter extends CustomPainter {
       ..strokeWidth = 2
       ..strokeCap = StrokeCap.round;
     for (final segment in timelineSegments(event, rangeStart, rangeEnd)) {
+      // 범위 밖 구간은 그리지 않고, 걸친 구간은 범위 안에서만 그린다.
+      if (segment.to.isBefore(rangeStart) || segment.from.isAfter(rangeEnd)) {
+        continue;
+      }
       final x1 = _timelineX(segment.from, rangeStart, rangeEnd, size.width);
       final x2 = _timelineX(segment.to, rangeStart, rangeEnd, size.width);
       final left = math.min(x1, x2);
@@ -4595,6 +4694,9 @@ class _TimelineRowPainter extends CustomPainter {
     ];
     for (final (date, color) in points) {
       if (date == null) continue;
+      // 범위 밖 날짜 점은 표시하지 않는다.
+      final day = DateTime(date.year, date.month, date.day);
+      if (day.isBefore(rangeStart) || day.isAfter(rangeEnd)) continue;
       final center = Offset(
         _timelineX(date, rangeStart, rangeEnd, size.width),
         centerY,
@@ -4640,7 +4742,8 @@ enum FeedKind {
 }
 
 class FeedEntry {
-  const FeedEntry({required this.event, required this.date, required this.kind});
+  const FeedEntry(
+      {required this.event, required this.date, required this.kind});
   final PrizeEvent event;
   final DateTime date;
   final FeedKind kind;
@@ -4909,8 +5012,8 @@ class FeedView extends StatelessWidget {
                 visualDensity: VisualDensity.compact,
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                icon: const Icon(Icons.star,
-                    size: 19, color: favoriteStarColor),
+                icon:
+                    const Icon(Icons.star, size: 19, color: favoriteStarColor),
                 onPressed: () => onToggleFavorite(event),
               ),
           ],

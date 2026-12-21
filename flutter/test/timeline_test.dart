@@ -179,4 +179,67 @@ void main() {
     expect(find.text('즐겨찾기한 이벤트가 없습니다.'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  test('타임라인 확대 범위는 오늘을 포함해 선택 일수만큼 잡힌다', () {
+    final today = DateTime(2026, 12, 21);
+    final events = [
+      event('test:zoom', '범위 이벤트',
+          start: DateTime(2026, 11, 1), announce: DateTime(2027, 3, 1)),
+    ];
+    for (final zoom in [
+      TimelineZoom.week,
+      TimelineZoom.twoWeeks,
+      TimelineZoom.month,
+      TimelineZoom.quarter,
+    ]) {
+      final range = timelineZoomRange(zoom, events, today);
+      expect(range.end.difference(range.start).inDays, zoom.days);
+      expect(range.start.isAfter(today), isFalse);
+      expect(range.end.isBefore(today), isFalse);
+    }
+    final all = timelineZoomRange(TimelineZoom.all, events, today);
+    expect(all.start.isAfter(DateTime(2026, 11, 1)), isFalse);
+    expect(all.end.isBefore(DateTime(2027, 3, 1)), isFalse);
+  });
+
+  testWidgets('타임라인 범위 칩을 누르면 날짜 축이 바뀐다', (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final today = DateTime.now();
+    final favorite = event(
+      'test:zoom-chip',
+      '확대 이벤트',
+      start: today.subtract(const Duration(days: 1)),
+      end: today.add(const Duration(days: 20)),
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TimelineView(
+            events: [favorite],
+            favoriteIds: {favorite.id},
+            isLoggedIn: true,
+            onToggleFavorite: (_) {},
+            onLogin: () {},
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    for (final label in ['1주', '2주', '1개월', '3개월', '전체']) {
+      expect(find.text(label), findsOneWidget);
+    }
+    final monthEnd =
+        fmtDate(timelineZoomRange(TimelineZoom.month, [favorite], today).end);
+    expect(find.text(monthEnd), findsOneWidget);
+
+    await tester.tap(find.text('1주'));
+    await tester.pump();
+    final weekEnd =
+        fmtDate(timelineZoomRange(TimelineZoom.week, [favorite], today).end);
+    expect(find.text(weekEnd), findsOneWidget);
+    expect(find.text(monthEnd), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
