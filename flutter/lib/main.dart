@@ -27,8 +27,43 @@ const adminEmails = {
   'toxa-dev@naver.com',
 }; // 관리자 본인 계정만 관리자 메뉴 표시
 
-bool isAdminEmail(String? email) =>
-    email != null && adminEmails.contains(email);
+/// DB admin_users 목록을 불러온 뒤에는 그 목록이 기준이다.
+/// 테이블 적용 전에는 기존 관리자 이메일로 동작한다.
+final Set<String> dbAdminEmails = {};
+bool adminListLoaded = false;
+final ValueNotifier<int> adminVersion = ValueNotifier<int>(0);
+
+bool isAdminEmail(String? email) {
+  if (email == null) return false;
+  final normalized = email.toLowerCase();
+  if (adminListLoaded) return dbAdminEmails.contains(normalized);
+  return adminEmails.contains(normalized);
+}
+
+Future<void> loadAdminUsers() async {
+  if (!supabaseConfigured || debugDisableSupabaseLoads) return;
+  try {
+    await ensureSupabase();
+    if (supabase.auth.currentUser == null) {
+      dbAdminEmails.clear();
+      adminListLoaded = false;
+      adminVersion.value++;
+      return;
+    }
+    final rows = await supabase.from('admin_users').select('email');
+    dbAdminEmails
+      ..clear()
+      ..addAll([
+        for (final row in rows as List)
+          if (row is Map && row['email'] != null)
+            row['email'].toString().toLowerCase(),
+      ]);
+    adminListLoaded = true;
+    adminVersion.value++;
+  } catch (_) {
+    // admin_users 적용 전이면 기존 관리자 이메일 기준을 유지한다.
+  }
+}
 const supabasePublishableKey = 'sb_publishable_GBqSRLqtw5Wp_6wTE1GFNQ_JZ6Uz0VX';
 
 const rssUrl = 'https://devtoxa.github.io/drop_radar/rss.xml';
@@ -77,6 +112,176 @@ Future<void> markVisitedEventIds(Iterable<String> ids) async {
 /// 방문한 이벤트 제목 색상 (희미한 연한 회색).
 Color? visitedTitleColor(PrizeEvent e) =>
     visitedEventIds.contains(e.id) ? Colors.grey.shade400 : null;
+
+
+/// 참여함 체크 상태. 로그인 회원별로 Supabase DB
+/// (event_participations)에 저장한다. 같은 이벤트 그룹은 함께 체크된다.
+final Set<String> participatedEventIds = {};
+final ValueNotifier<int> participationVersion = ValueNotifier<int>(0);
+const _participatedKey = 'participated_event_ids';
+
+Future<void> loadParticipatedEventIds() async {
+  if (!supabaseConfigured || debugDisableSupabaseLoads) return;
+  try {
+    await ensureSupabase();
+    final user = supabase.auth.currentUser;
+    if (user == null) {
+      participatedEventIds.clear();
+      participationVersion.value++;
+      return;
+    }
+    final rows = await supabase
+        .from('event_participations')
+        .select('event_id')
+        .eq('user_id', user.id);
+    participatedEventIds
+      ..clear()
+      ..addAll([
+        for (final row in rows as List)
+          if (row is Map && row['event_id'] != null)
+            row['event_id'].toString(),
+      ]);
+    // 예전 기기 로컬 체크가 남아 있으면 DB로 옮긴다.
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final local = prefs.getStringList(_participatedKey) ?? [];
+      final missing = local
+          .where((id) => !participatedEventIds.contains(id))
+          .toList();
+      if (missing.isNotEmpty) {
+        await supabase.from('event_participations').upsert(
+          [
+            for (final id in missing)
+              {'user_id': user.id, 'event_id': id},
+          ],
+          onConflict: 'user_id,event_id',
+          ignoreDuplicates: true,
+        );
+        participatedEventIds.addAll(missing);
+      }
+      if (local.isNotEmpty) await prefs.remove(_participatedKey);
+    } catch (_) {}
+    participationVersion.value++;
+  } catch (_) {
+    // 테이블 적용 전이면 체크 없이 동작한다.
+  }
+}
+
+Future<bool> setParticipatedEventIds(
+  Iterable<String> ids,
+  bool participated,
+) async {
+  final idList = ids.toList();
+  if (participated) {
+    participatedEventIds.addAll(idList);
+  } else {
+    participatedEventIds.removeAll(idList);
+  }
+  participationVersion.value++;
+  try {
+    await ensureSupabase();
+    final user = supabase.auth.currentUser;
+    if (user == null) throw Exception('로그인이 필요합니다.');
+    if (participated) {
+      await supabase.from('event_participations').upsert(
+        [
+          for (final id in idList) {'user_id': user.id, 'event_id': id},
+        ],
+        onConflict: 'user_id,event_id',
+        ignoreDuplicates: true,
+      );
+    } else {
+      await supabase
+          .from('event_participations')
+          .delete()
+          .eq('user_id', user.id)
+          .inFilter('event_id', idList);
+    }
+    return true;
+  } catch (_) {
+    if (participated) {
+      participatedEventIds.removeAll(idList);
+    } else {
+      participatedEventIds.addAll(idList);
+    }
+    participationVersion.value++;
+    return false;
+  }
+}
+
+bool isParticipatedEvent(PrizeEvent e, List<PrizeEvent> pool) =>
+    favoriteGroupIds(e, pool).any(participatedEventIds.contains);
+
+/// todolist식 참여 체크박스. 같은 이벤트 그룹 전체가 함께 바뀐다.
+class ParticipationCheckbox extends StatelessWidget {
+  const ParticipationCheckbox({
+    super.key,
+    required this.event,
+    required this.pool,
+    this.showLabel = false,
+  });
+
+  final PrizeEvent event;
+  final List<PrizeEvent> pool;
+  final bool showLabel;
+
+  Future<void> _toggle(BuildContext context, bool checked) async {
+    if (!debugDisableSupabaseLoads &&
+        supabaseConfigured &&
+        supabase.auth.currentUser == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('참여 체크는 로그인이 필요합니다.')),
+      );
+      return;
+    }
+    final ok = await setParticipatedEventIds(
+      favoriteGroupIds(event, pool),
+      checked,
+    );
+    if (!ok && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('참여 상태 저장 실패')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<int>(
+      valueListenable: participationVersion,
+      builder: (context, _, __) {
+        final checked = isParticipatedEvent(event, pool);
+        final checkbox = Checkbox(
+          value: checked,
+          onChanged: (v) => _toggle(context, v ?? false),
+        );
+        if (!showLabel) {
+          return Tooltip(
+            message: checked ? '참여함 해제' : '참여함 표시',
+            child: checkbox,
+          );
+        }
+        return InkWell(
+          onTap: () => _toggle(context, !checked),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              checkbox,
+              Text(
+                '참여함',
+                style: TextStyle(
+                  fontWeight: FontWeight.w700,
+                  color: checked ? const Color(0xFF03C75A) : null,
+                  decoration: checked ? TextDecoration.lineThrough : null,
+                ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
+  }
+}
 
 /// Supabase 초기화 (한 번만). 키를 넣고 핫 리로드만 한 경우에도
 /// 로그인 시점에 초기화가 보장되도록 따로 분리해 둠.
@@ -1465,6 +1670,12 @@ class _EventDetailPageState extends State<EventDetailPage> {
                           ),
                         ],
                       ),
+                      const SizedBox(height: 8),
+                      ParticipationCheckbox(
+                        event: e,
+                        pool: widget.allEvents,
+                        showLabel: true,
+                      ),
                       const Divider(height: 28),
                       Text(
                         '기간',
@@ -2033,17 +2244,23 @@ class _HomePageState extends State<HomePage> {
   String _query = '';
   String? _category;
   bool _favoritesOnly = false;
+  Map<String, dynamic>? _pendingDelegation;
 
   @override
   void initState() {
     super.initState();
     _eventsFuture = _loadEvents();
     loadVisitedEventIds();
+    loadParticipatedEventIds();
     if (supabaseConfigured) {
       // 방문수 집계: 시각만 기록한다(개인 식별 정보 없음).
       // 테이블이 아직 없으면 조용히 무시한다.
       supabase.from('app_visits').insert({}).then((_) {}, onError: (_) {});
       _user = supabase.auth.currentUser;
+      loadAdminUsers().then((_) {
+        if (mounted) setState(() {});
+      });
+      _loadPendingDelegation();
       supabase.auth.onAuthStateChange.listen((state) {
         if (!mounted) return;
         setState(() {
@@ -2055,6 +2272,11 @@ class _HomePageState extends State<HomePage> {
             _favoritesOnly = false;
           }
         });
+        loadAdminUsers().then((_) {
+          if (mounted) setState(() {});
+        });
+        _loadPendingDelegation();
+        loadParticipatedEventIds();
         _loadFavoriteIds();
       });
       _loadFavoriteIds();
@@ -2134,6 +2356,74 @@ class _HomePageState extends State<HomePage> {
     final events = await fetchEvents();
     if (mounted) setState(() => _loadedEvents = events);
     return events;
+  }
+
+
+  Future<void> _loadPendingDelegation() async {
+    if (!supabaseConfigured || debugDisableSupabaseLoads || _user == null) {
+      if (mounted) setState(() => _pendingDelegation = null);
+      return;
+    }
+    try {
+      await ensureSupabase();
+      final rows = await supabase
+          .from('admin_delegations')
+          .select('id, from_email, to_email, status, created_at')
+          .eq('status', 'pending')
+          .order('created_at', ascending: false)
+          .limit(1);
+      if (!mounted) return;
+      final mine = [
+        for (final row in rows as List)
+          if (row is Map &&
+              row['to_email']?.toString().toLowerCase() ==
+                  _user!.email?.toLowerCase())
+            Map<String, dynamic>.from(row),
+      ];
+      setState(() => _pendingDelegation = mine.isEmpty ? null : mine.first);
+    } catch (_) {
+      // 위임 테이블 적용 전이면 표시하지 않는다.
+    }
+  }
+
+  Future<void> _acceptDelegation() async {
+    final pending = _pendingDelegation;
+    if (pending == null) return;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('관리자 위임을 수락하시겠습니까?'),
+        content: Text(
+          '${pending['from_email']} 관리자가 ${_user?.email} 계정으로 '
+          '관리자 권한을 위임했습니다. 수락하면 관리자 권한이 넘어옵니다.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('수락'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ensureSupabase();
+      await supabase.rpc(
+        'accept_admin_delegation',
+        params: {'p_id': pending['id']},
+      );
+      await loadAdminUsers();
+      await _loadPendingDelegation();
+      if (!mounted) return;
+      setState(() {});
+      _snack('관리자 위임을 수락했어요.');
+    } catch (err) {
+      _snack('위임 수락 실패: $err');
+    }
   }
 
   /// 회원 탈퇴: 본인 즐겨찾기 데이터를 삭제하고 로그아웃한다.
@@ -2553,6 +2843,8 @@ class _HomePageState extends State<HomePage> {
                     ),
                   ),
                 );
+              } else if (v == 'accept-delegation') {
+                await _acceptDelegation();
               } else if (v == 'admin') {
                 await Navigator.push(
                   context,
@@ -2596,6 +2888,17 @@ class _HomePageState extends State<HomePage> {
                       Icon(Icons.comment_outlined, size: 18),
                       SizedBox(width: 8),
                       Text('내 댓글 관리'),
+                    ],
+                  ),
+                ),
+              if (_pendingDelegation != null)
+                const PopupMenuItem(
+                  value: 'accept-delegation',
+                  child: Row(
+                    children: [
+                      Icon(Icons.admin_panel_settings, size: 18),
+                      SizedBox(width: 8),
+                      Text('관리자 위임 수락'),
                     ],
                   ),
                 ),
@@ -3322,6 +3625,15 @@ class _AdminPageState extends State<AdminPage> {
   int? _visitToday;
   int? _visitTotal;
   String? _statsError;
+  final _delegateEmailController = TextEditingController();
+  List<Map<String, dynamic>> _delegations = [];
+  bool _delegating = false;
+
+  @override
+  void dispose() {
+    _delegateEmailController.dispose();
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -3353,7 +3665,101 @@ class _AdminPageState extends State<AdminPage> {
       _statsError = '통계를 읽지 못했습니다. flutter/supabase.sql의 '
           '관리자 통계 부분을 Supabase SQL Editor에서 실행했는지 확인하세요.';
     }
+    await _loadDelegations();
     if (mounted) setState(() => _loading = false);
+  }
+
+  Future<void> _loadDelegations() async {
+    try {
+      final rows = await supabase
+          .from('admin_delegations')
+          .select('id, from_email, to_email, status, created_at')
+          .eq('status', 'pending')
+          .order('created_at', ascending: false);
+      _delegations = [
+        for (final row in rows as List)
+          if (row is Map) Map<String, dynamic>.from(row),
+      ];
+    } catch (_) {
+      _delegations = [];
+    }
+  }
+
+  Future<void> _delegateAdmin() async {
+    final email = _delegateEmailController.text.trim().toLowerCase();
+    if (!email.contains('@') || _delegating) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('위임받을 회원 이메일을 입력해 주세요.')),
+      );
+      return;
+    }
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('관리자를 위임하시겠습니까?'),
+        content: Text(
+          '$email 주소로 인증 메일을 보냅니다. 그 계정으로 로그인해 '
+          '인증을 마치고 위임을 수락해야 관리자 권한이 넘어가며, '
+          '수락 후 본인은 관리자에서 빠집니다.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('인증 메일 보내기'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    setState(() => _delegating = true);
+    try {
+      await supabase.rpc(
+        'create_admin_delegation',
+        params: {'p_to_email': email},
+      );
+      await supabase.auth.signInWithOtp(
+        email: email,
+        emailRedirectTo: kIsWeb
+            ? Uri.base.toString()
+            : 'https://devtoxa.github.io/drop_radar/app/',
+      );
+      _delegateEmailController.clear();
+      await _loadDelegations();
+      if (!mounted) return;
+      setState(() {});
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('위임 대기 상태입니다. 인증 메일을 보냈어요.'),
+        ),
+      );
+    } catch (err) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('위임 실패: $err')),
+      );
+    } finally {
+      if (mounted) setState(() => _delegating = false);
+    }
+  }
+
+  Future<void> _cancelDelegation(Map<String, dynamic> delegation) async {
+    try {
+      await supabase.rpc(
+        'cancel_admin_delegation',
+        params: {'p_id': delegation['id']},
+      );
+      await _loadDelegations();
+      if (mounted) setState(() {});
+    } catch (err) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('위임 취소 실패: $err')),
+      );
+    }
   }
 
   /// 토글 가능한 소스 키 (차단 확인된 소스 제외).
@@ -3510,6 +3916,47 @@ class _AdminPageState extends State<AdminPage> {
                 ],
                 const Divider(),
                 const ListTile(
+                  title: Text('관리자 위임하기'),
+                  subtitle: Text(
+                    '위임받을 이메일로 인증 메일을 보냅니다. 그 계정으로 '
+                    '로그인해 인증을 마치고 수락해야 권한이 넘어갑니다. '
+                    '인증 전에는 위임 대기 상태로 표시됩니다.',
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          controller: _delegateEmailController,
+                          keyboardType: TextInputType.emailAddress,
+                          decoration: const InputDecoration(
+                            labelText: '위임받을 회원 이메일',
+                            border: OutlineInputBorder(),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      FilledButton(
+                        onPressed: _delegating ? null : _delegateAdmin,
+                        child: Text(_delegating ? '보내는 중…' : '위임하기'),
+                      ),
+                    ],
+                  ),
+                ),
+                for (final delegation in _delegations)
+                  ListTile(
+                    leading: const Icon(Icons.hourglass_top),
+                    title: Text('${delegation['to_email']}'),
+                    subtitle: const Text('위임 대기 · 이메일 인증 후 수락 필요'),
+                    trailing: TextButton(
+                      onPressed: () => _cancelDelegation(delegation),
+                      child: const Text('취소'),
+                    ),
+                  ),
+                const Divider(),
+                const ListTile(
                   title: Text('수집 상태'),
                   subtitle: Text('수집은 하루 1회 새벽 실행 예정이며, '
                       '설정 변경은 다음 실행부터 반영됩니다. '
@@ -3626,7 +4073,7 @@ class HelpPage extends StatelessWidget {
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색창 아래에는 관리자 봇 설정에서 켜진 수집 출처가 작은 글씨로 표시됩니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
             '타이핑하는 동안에는 목록이 바뀌지 않습니다. 엔터를 치거나 검색 버튼을 누르면 그때 검색 결과로 넘어갑니다. 검색은 먼저 키워드가 경품명·이벤트명 등에 정확히 일치하는 항목을 찾습니다. 정확히 일치하는 결과가 없으면 검색 태그·동의어·글자 유사도로 비슷한 항목을 찾아 "비슷한 검색 결과"라고 표시해 보여줍니다. 단, 카테고리나 즐겨찾기 필터가 걸린 상태에서는 비슷한 결과를 띄우지 않습니다. "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
-            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 표에는 이벤트명·조회·즐겨찾기·상태 컬럼이 있고, 이벤트명 아래 작은 글씨에는 수집 출처와 카테고리가 함께 표시되며, 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본 이벤트 페이지가 열립니다. 상세 하단에서는 이벤트마다 댓글을 볼 수 있고, 로그인한 회원만 댓글을 달 수 있으며 본인 댓글만 삭제할 수 있습니다. 지난 이벤트 댓글도 삭제하지 않고 남습니다. 회원 메뉴의 "내 댓글 관리"에서 본인 댓글을 모아 보고 삭제할 수 있고, 관리자는 모든 댓글을 삭제할 수 있습니다. 관리자 계정은 다른 관리자에게 위임한 뒤 탈퇴할 수 있습니다.',
+            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 표에는 이벤트명·조회·즐겨찾기·상태 컬럼이 있고, 이벤트명 아래 작은 글씨에는 수집 출처와 카테고리가 함께 표시되며, 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본 이벤트 페이지가 열립니다. 상세와 목록·즐겨찾기 행의 참여 체크박스를 체크하면 참여함으로 표시되며, 같은 이벤트 그룹은 함께 체크됩니다. 참여 상태는 로그인 회원별로 DB에 저장됩니다. 상세 하단에서는 이벤트마다 댓글을 볼 수 있고, 로그인한 회원만 댓글을 달 수 있으며 본인 댓글만 삭제할 수 있습니다. 지난 이벤트 댓글도 삭제하지 않고 남습니다. 회원 메뉴의 "내 댓글 관리"에서 본인 댓글을 모아 보고 삭제할 수 있고, 관리자는 모든 댓글을 삭제할 수 있습니다. 관리자 계정은 다른 관리자에게 위임한 뒤 탈퇴할 수 있습니다. 위임은 위임받을 이메일로 인증 메일을 보내고, 그 계정으로 로그인해 인증을 마치고 수락해야 완료되며 인증 전에는 위임 대기 상태입니다.',
           ]),
           _section('타임라인 사용법', Icons.timeline, const [
             '타임라인 탭은 즐겨찾기한 이벤트만 이벤트마다 한 줄 레이어로 표시합니다. 목록 탭 검색·카테고리 필터와는 따로 동작합니다. 비로그인이거나 즐겨찾기가 없으면 안내 문구가 표시됩니다.',
@@ -4172,6 +4619,10 @@ class _SearchViewState extends State<SearchView> {
               child: _headerCell(compact ? '즐겨' : '즐겨찾기', center: true)),
           SizedBox(
               width: compact ? 88 : 96, child: _headerCell('상태', center: true)),
+          SizedBox(
+            width: compact ? 44 : 52,
+            child: _headerCell('참여', center: true),
+          ),
         ],
       ),
     );
@@ -4333,6 +4784,20 @@ class _SearchViewState extends State<SearchView> {
                     child: Align(
                       alignment: Alignment.center,
                       child: PeriodSquares(event: e, dimmed: expired),
+                    ),
+                  ),
+                ),
+                SizedBox(
+                  width: isCompactWidth(context) ? 44 : 52,
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      border:
+                          Border(left: BorderSide(color: Color(0xFFE3E3E6))),
+                    ),
+                    child: ParticipationCheckbox(
+                      event: e,
+                      pool: widget.events,
                     ),
                   ),
                 ),
@@ -4674,6 +5139,10 @@ class FavoritesView extends StatelessWidget {
           Expanded(flex: 6, child: _headerCell('이벤트명')),
           SizedBox(
               width: compact ? 88 : 96, child: _headerCell('상태', center: true)),
+          SizedBox(
+            width: compact ? 44 : 52,
+            child: _headerCell('참여', center: true),
+          ),
         ],
       ),
     );
@@ -4796,6 +5265,16 @@ class FavoritesView extends StatelessWidget {
                     alignment: Alignment.center,
                     child: PeriodSquares(event: e, dimmed: past),
                   ),
+                ),
+              ),
+              SizedBox(
+                width: isCompactWidth(context) ? 44 : 52,
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    border: Border(left: BorderSide(color: Color(0xFFE3E3E6))),
+                  ),
+                  child: ParticipationCheckbox(event: e, pool: events),
                 ),
               ),
             ],

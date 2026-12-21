@@ -8,6 +8,8 @@
 --   prize_events      경품 이벤트 정보는 여기 한 곳에만 (RSS guid가 PK)
 --   prize_favorites   회원↔이벤트 연결만 (user_id, event_id, 추가일)
 --   event_comments    이벤트 게시글 댓글 (지난 이벤트 댓글도 삭제 안 함)
+--   admin_users       관리자 목록 (위임 수락 시 교체)
+--   admin_delegations 관리자 위임 대기/수락 기록
 --
 -- 같은 이벤트를 여러 회원이 즐겨찾기해도 이벤트 정보는 1행만 저장됩니다.
 
@@ -350,3 +352,258 @@ create policy "event_comments_delete_own_or_admin" on public.event_comments
 grant select on public.event_comments to anon, authenticated;
 grant insert, delete on public.event_comments to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
+
+-- ─────────────────────────────────────────────
+-- 10) 관리자 목록·위임 (이메일 인증 후 수락)
+--     admin_users가 관리자 목록의 기준이다. 위임은 대기 행을 만들고,
+--     위임받을 이메일 계정으로 로그인해 인증을 마친 뒤 수락해야
+--     새 관리자가 추가되고 위임한 관리자는 목록에서 빠진다.
+-- ─────────────────────────────────────────────
+create table if not exists public.admin_users (
+  email text primary key,
+  delegated_from text,
+  created_at timestamptz not null default now()
+);
+
+insert into public.admin_users (email)
+values ('louis.develog@gmail.com'), ('toxa-dev@naver.com')
+on conflict (email) do nothing;
+
+create table if not exists public.admin_delegations (
+  id bigint generated always as identity primary key,
+  from_email text not null,
+  to_email text not null,
+  status text not null default 'pending'
+    check (status in ('pending', 'accepted', 'cancelled')),
+  created_at timestamptz not null default now(),
+  accepted_at timestamptz
+);
+
+create index if not exists admin_delegations_to_status_idx
+  on public.admin_delegations (to_email, status);
+create index if not exists admin_delegations_from_status_idx
+  on public.admin_delegations (from_email, status);
+
+create or replace function public.current_is_admin()
+returns boolean
+language sql
+security definer
+set search_path = public
+as $$
+  select exists (
+    select 1 from public.admin_users
+    where lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+$$;
+
+revoke all on function public.current_is_admin() from public;
+grant execute on function public.current_is_admin() to authenticated;
+
+alter table public.admin_users enable row level security;
+alter table public.admin_delegations enable row level security;
+
+drop policy if exists "admin_users_select" on public.admin_users;
+create policy "admin_users_select" on public.admin_users
+  for select to authenticated
+  using (
+    public.current_is_admin()
+    or lower(email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+
+drop policy if exists "admin_delegations_select" on public.admin_delegations;
+create policy "admin_delegations_select" on public.admin_delegations
+  for select to authenticated
+  using (
+    public.current_is_admin()
+    or lower(from_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    or lower(to_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+  );
+
+grant select on public.admin_users to authenticated;
+grant select on public.admin_delegations to authenticated;
+grant usage, select on all sequences in schema public to authenticated;
+
+create or replace function public.create_admin_delegation(p_to_email text)
+returns bigint
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_from text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  v_to text := lower(btrim(coalesce(p_to_email, '')));
+  v_id bigint;
+begin
+  if not public.current_is_admin() then
+    raise exception 'admin only';
+  end if;
+  if v_to = '' or position('@' in v_to) = 0 then
+    raise exception 'invalid email';
+  end if;
+  if v_to = v_from then
+    raise exception 'cannot delegate to self';
+  end if;
+  if exists (select 1 from public.admin_users where lower(email) = v_to) then
+    raise exception 'already admin';
+  end if;
+  update public.admin_delegations
+     set status = 'cancelled'
+   where lower(from_email) = v_from and status = 'pending';
+  insert into public.admin_delegations (from_email, to_email)
+  values (v_from, v_to)
+  returning id into v_id;
+  return v_id;
+end;
+$$;
+
+create or replace function public.cancel_admin_delegation(p_id bigint)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.current_is_admin() then
+    raise exception 'admin only';
+  end if;
+  update public.admin_delegations
+     set status = 'cancelled'
+   where id = p_id
+     and lower(from_email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+     and status = 'pending';
+end;
+$$;
+
+create or replace function public.accept_admin_delegation(p_id bigint)
+returns void
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+declare
+  v_email text := lower(coalesce(auth.jwt() ->> 'email', ''));
+  v_from text;
+  v_to text;
+begin
+  select from_email, to_email into v_from, v_to
+    from public.admin_delegations
+   where id = p_id and status = 'pending'
+   for update;
+  if v_to is null then
+    raise exception 'delegation not found';
+  end if;
+  if lower(v_to) <> v_email then
+    raise exception 'delegation email mismatch';
+  end if;
+  if not exists (
+    select 1 from auth.users
+     where lower(email) = v_email and email_confirmed_at is not null
+  ) then
+    raise exception 'email not verified';
+  end if;
+  insert into public.admin_users (email, delegated_from)
+  values (v_to, v_from)
+  on conflict (email) do nothing;
+  delete from public.admin_users where lower(email) = lower(v_from);
+  update public.admin_delegations
+     set status = 'accepted', accepted_at = now()
+   where id = p_id;
+end;
+$$;
+
+revoke all on function public.create_admin_delegation(text) from public;
+revoke all on function public.cancel_admin_delegation(bigint) from public;
+revoke all on function public.accept_admin_delegation(bigint) from public;
+grant execute on function public.create_admin_delegation(text)
+  to authenticated;
+grant execute on function public.cancel_admin_delegation(bigint)
+  to authenticated;
+grant execute on function public.accept_admin_delegation(bigint)
+  to authenticated;
+
+-- 기존 관리자 전용 정책·RPC를 admin_users 기준으로 교체한다.
+drop policy if exists "bot_settings_admin_write" on public.bot_settings;
+create policy "bot_settings_admin_write" on public.bot_settings
+  for all to authenticated
+  using (public.current_is_admin())
+  with check (public.current_is_admin());
+
+drop policy if exists "app_visits_admin_select" on public.app_visits;
+create policy "app_visits_admin_select" on public.app_visits
+  for select to authenticated using (public.current_is_admin());
+
+drop policy if exists "event_comments_delete_own_or_admin"
+  on public.event_comments;
+create policy "event_comments_delete_own_or_admin" on public.event_comments
+  for delete to authenticated
+  using (auth.uid() = user_id or public.current_is_admin());
+
+create or replace function public.admin_member_count()
+returns bigint
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if not public.current_is_admin() then
+    raise exception 'admin only';
+  end if;
+  return (select count(*) from auth.users);
+end;
+$$;
+
+create or replace function public.admin_visit_stats()
+returns table (today_count bigint, total_count bigint)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.current_is_admin() then
+    raise exception 'admin only';
+  end if;
+  return query select
+    count(*) filter (
+      where (visited_at at time zone 'Asia/Seoul')::date
+          = (now() at time zone 'Asia/Seoul')::date),
+    count(*)
+  from public.app_visits;
+end;
+$$;
+
+-- ─────────────────────────────────────────────
+-- 11) 참여함 체크 (회원별 DB 저장)
+--     목록·즐겨찾기 상태 칸 옆 참여 칸과 상세 체크박스가 쓴다.
+--     같은 이벤트 그룹은 앱에서 함께 체크/해제한다.
+-- ─────────────────────────────────────────────
+create table if not exists public.event_participations (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  event_id text not null,
+  created_at timestamptz not null default now(),
+  primary key (user_id, event_id)
+);
+
+create index if not exists event_participations_event_idx
+  on public.event_participations (event_id);
+
+alter table public.event_participations enable row level security;
+
+drop policy if exists "event_participations_select_own"
+  on public.event_participations;
+create policy "event_participations_select_own"
+  on public.event_participations
+  for select to authenticated using (auth.uid() = user_id);
+
+drop policy if exists "event_participations_insert_own"
+  on public.event_participations;
+create policy "event_participations_insert_own"
+  on public.event_participations
+  for insert to authenticated with check (auth.uid() = user_id);
+
+drop policy if exists "event_participations_delete_own"
+  on public.event_participations;
+create policy "event_participations_delete_own"
+  on public.event_participations
+  for delete to authenticated using (auth.uid() = user_id);
+
+grant select, insert, delete on public.event_participations to authenticated;
