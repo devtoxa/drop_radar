@@ -101,6 +101,10 @@ class PrizeEvent {
   /// 그 밖의 추적 중인 항목은 추적중으로 표시한다.
   String get missingDateText =>
       (robotsBlocked || isUnverified) ? '직접 확인 필요' : '추적중';
+
+  /// 날짜 누락 칸 안에 넣는 기호: 추적중은 ?, 직접 확인 필요는 !.
+  String get missingDateSymbol =>
+      (robotsBlocked || isUnverified) ? '!' : '?';
   bool get isTrackingOrBlocked =>
       status == 'tracking' || robotsBlocked || isUnverified;
   /// 알려진 날짜가 하나라도 있는지. 캘린더에는 날짜 있는 항목만 넣는다.
@@ -533,23 +537,33 @@ class SquareDot extends StatelessWidget {
     super.key,
     required this.color,
     this.size = 9,
-    this.filled = true,
+    this.symbol,
   });
 
   final Color color;
   final double size;
 
-  /// false면 날짜 없음 표시인 빈 사각형(□)으로 그린다.
-  final bool filled;
+  /// 날짜가 없을 때 칸 안에 흰색으로 넣는 ? 또는 !.
+  /// 날짜가 있는 칸은 기호 없이 종류 색으로 꽉 채운다.
+  final String? symbol;
 
   @override
   Widget build(BuildContext context) => Container(
         width: size,
         height: size,
-        decoration: BoxDecoration(
-          color: filled ? color : Colors.transparent,
-          border: filled ? null : Border.all(color: color, width: 1.4),
-        ),
+        color: color,
+        alignment: Alignment.center,
+        child: symbol == null
+            ? null
+            : Text(
+                symbol!,
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: size * 0.72,
+                  height: 1,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
       );
 }
 
@@ -590,9 +604,10 @@ class DateLegend extends StatelessWidget {
 }
 
 /// 사각형 3칸 날짜 유무 표시: 시작·마감·발표 순서.
-/// 채워진 사각형(■)은 날짜 있음, 빈 사각형(□)은 날짜 없음.
+/// 날짜 있는 칸은 종류 색으로 꽉 채우고, 없는 칸은 종류 색 배경에
+/// 흰색 ?(추적중) 또는 !(직접 확인 필요)를 넣는다.
 class DateSquares extends StatelessWidget {
-  const DateSquares({super.key, required this.event, this.size = 10});
+  const DateSquares({super.key, required this.event, this.size = 14});
 
   final PrizeEvent event;
   final double size;
@@ -601,17 +616,11 @@ class DateSquares extends StatelessWidget {
   Widget build(BuildContext context) {
     final dates = [event.startDate, event.endDate, event.announceDate];
     final colors = [startColor, endColor, announceColor];
-    Widget square(int i) {
-      final filled = dates[i] != null;
-      return Container(
-        width: size,
-        height: size,
-        decoration: BoxDecoration(
-          color: filled ? colors[i] : Colors.transparent,
-          border: Border.all(color: colors[i], width: 1.4),
-        ),
-      );
-    }
+    Widget square(int i) => SquareDot(
+          color: colors[i],
+          size: size,
+          symbol: dates[i] == null ? event.missingDateSymbol : null,
+        );
 
     return Row(
       mainAxisSize: MainAxisSize.min,
@@ -651,8 +660,8 @@ class PeriodLines extends StatelessWidget {
           children: [
             SquareDot(
               color: past ? Colors.grey.shade400 : c,
-              size: 8,
-              filled: !missing,
+              size: missing ? 13 : 8,
+              symbol: missing ? event.missingDateSymbol : null,
             ),
             const SizedBox(width: 5),
             Flexible(
@@ -2108,7 +2117,7 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '날짜 유무는 사각형 3칸으로 표시합니다. 순서는 시작·마감·발표이고, 채워진 사각형(■)은 날짜 있음, 빈 사각형(□)은 날짜 없음입니다. 예: ■□■는 마감만 없음, ■■■는 전부 확인된 상태입니다. 날짜가 하나도 없는 이벤트는 레이더에 표시하지 않습니다.',
+                  '날짜 유무는 사각형 3칸으로 표시합니다. 순서는 시작·마감·발표이고, 날짜가 있는 칸은 종류 색으로 꽉 채우며, 없는 칸은 종류 색 배경에 흰색 ?(추적중) 또는 !(직접 확인 필요)를 넣습니다. 날짜가 하나도 없는 이벤트는 레이더에 [?] 또는 [!] 사각 마커로 표시됩니다.',
                   style: TextStyle(height: 1.45)),
             ),
             const Padding(
@@ -2139,29 +2148,29 @@ class HelpPage extends StatelessWidget {
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
             '타이핑하는 동안에는 목록이 바뀌지 않습니다. 엔터를 치거나 검색 버튼을 누르면 그때 검색 결과로 넘어갑니다. 검색은 먼저 키워드가 경품명·이벤트명 등에 정확히 일치하는 항목을 찾습니다. 정확히 일치하는 결과가 없으면 검색 태그·동의어·초성·글자 유사도로 비슷한 항목을 찾아 "비슷한 검색 결과"라고 표시해 보여줍니다. 단, 카테고리나 즐겨찾기 필터가 걸린 상태에서는 비슷한 결과를 띄우지 않습니다. 초성(ㅇㅇㅍㄷ)으로 검색해도 아이패드 같은 단어가 걸립니다. "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
-            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 행을 누르면 이동 확인 후 원본 이벤트 페이지가 열립니다. 기간은 모바일에서도 시작·마감·발표 세 줄로 년도까지 표시됩니다(예: 시작: 2026.12.21). 날짜가 없는 줄은 빈 사각형과 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
+            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 행을 누르면 이동 확인 후 원본 이벤트 페이지가 열립니다. 기간은 모바일에서도 시작·마감·발표 세 줄로 년도까지 표시됩니다(예: 시작: 2026.12.21). 날짜가 없는 줄은 색상 칸 안의 흰색 ?/!와 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
           ]),
           _section('캘린더 사용법', Icons.calendar_month, const [
             '상단 탭에서 오늘/주간/월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 오늘 탭은 시작/마감/발표 내부 탭을 눌러 아래 목록을 종류별로 바꿔 보고 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 오늘 탭 목록 행을 누르면 모달 없이 이동 확인 후 이벤트 페이지로 이동하고, 주간/월간/연간 칸을 누르면 그날 이벤트 모달이 해당 종류 필터로 열립니다.',
             '날짜 칸 안에는 이벤트명 글자 없이 색 아이콘만 표시됩니다. 초록은 시작, 빨강은 마감, 파랑은 발표이고, 아이콘이 많으면 "+N건"으로 축약됩니다. 어떤 이벤트인지는 날짜를 눌러 모달에서 확인하세요.',
             '선택한 오늘/주간/월간/연간 탭, 오늘 탭의 전체/시작/마감/발표 칸, 날짜 모달의 종류 칩, 주간/월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 오늘 탭에서는 선택한 종류와 날짜(예: 마감 2026.12.21)가 칸과 목록 제목에 함께 표시됩니다.',
             '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다.',
-            '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 빈 사각형과 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
+            '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 색상 칸 안 흰색 ?/!와 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
           _section('레이더 사용법', Icons.radar, const [
-            '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 점 하나가 이벤트 하나입니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 점들이 구간 전체에 골고루 퍼져 표시됩니다. 왼쪽 위 범례(시작·마감·발표)를 눌러 날짜 종류 토글 필터로 거를 수 있습니다. 날짜가 하나도 없는 이벤트는 레이더에 표시하지 않습니다.',
-            '레이더 배경은 검은색이고, 점 색상은 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)을 따르며, 지난 이벤트와 날짜가 하나도 없는 이벤트는 레이더에 표시하지 않습니다. 레이더에는 점만 표시됩니다. 상품명·이벤트명은 점을 눌렀을 때 모달에서 확인하세요.',
-            '레이더는 검은 배경에 녹색 스캔이 돕니다. 왼쪽 범례(시작/마감/발표)를 누르면 그 날짜 종류만 걸러 보고 다시 누르면 해제됩니다. 지난 이벤트와 날짜가 하나도 없는 이벤트는 레이더에 표시하지 않습니다. 범례 오른쪽 전체/즐겨찾기 토글로 전체 이벤트와 즐겨찾기한 이벤트만 보기를 바꿀 수 있습니다(즐겨찾기는 로그인 필요). 왼쪽 위 토글 버튼으로 필터 그룹 패널 전체를 접어 레이더를 넓게 볼 수 있고, 접힌 상태에서는 적용 중 필터 개수가 배지로 표시됩니다.',
+            '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 사각 마커 하나가 이벤트 하나입니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 왼쪽 위 범례(시작·마감·발표·[?] 추적중·[!] 직접 확인 필요)를 눌러 토글 필터로 거를 수 있습니다. 날짜가 하나도 없는 이벤트는 바깥쪽 구간에 [?] 또는 [!] 사각 마커로 표시됩니다.',
+            '레이더 배경은 검은색이고, 마커는 전부 사각형입니다. 날짜가 있는 이벤트는 가장 가까운 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)으로 꽉 채우고, 날짜가 하나도 없는 이벤트는 초록 칸에 흰색 ?(추적중) 또는 빨강 칸에 흰색 !(직접 확인 필요)를 넣습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 상품명·이벤트명은 마커를 눌렀을 때 모달에서 확인하세요.',
+            '레이더는 검은 배경에 녹색 스캔이 돕니다. 왼쪽 범례(시작/마감/발표/[?] 추적중/[!] 직접 확인 필요)를 누르면 해당 항목만 걸러 보고 다시 누르면 해제됩니다. 지난 이벤트는 레이더에 표시하지 않습니다. 범례 오른쪽 전체/즐겨찾기 토글로 전체 이벤트와 즐겨찾기한 이벤트만 보기를 바꿀 수 있습니다(즐겨찾기는 로그인 필요). 왼쪽 위 토글 버튼으로 필터 그룹 패널 전체를 접어 레이더를 넓게 볼 수 있고, 접힌 상태에서는 적용 중 필터 개수가 배지로 표시됩니다.',
             '핀치·마우스 휠로 확대/축소하고 드래그로 이동할 수 있습니다. 확대·이동 중에도 패널 배경색이 화면 전체를 채워 흰 여백이 드러나지 않습니다.',
-            '점을 누르면 모달로 이벤트 상세가 열립니다. 모달 아래 이전/다음 버튼으로 탐지된 이벤트를 페이징해 넘겨 볼 수 있습니다. 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있고, 모달에서 즐겨찾기와 이벤트 페이지 이동도 할 수 있습니다.',
+            '사각 마커를 누르면 모달로 이벤트 상세가 열립니다. 모달 아래 이전/다음 버튼으로 탐지된 이벤트를 페이징해 넘겨 볼 수 있습니다. 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있고, 모달에서 즐겨찾기와 이벤트 페이지 이동도 할 수 있습니다.',
           ]),
           _dateColorSection(),
           _section('추적중·직접 확인 필요', Icons.help_outline, const [
-            '실제 경품명이 확인된 이벤트와 함께, 날짜를 아직 확인 중인 항목도 Search 검색 결과에 함께 나옵니다. 날짜가 없는 줄은 빈 사각형과 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
-            '날짜를 아직 찾지 못해 수집·의미분석으로 계속 확인 중인 항목은 "추적중"으로 표시됩니다.',
-            'robots.txt 제한으로 날짜를 확인하지 못했거나, 의미분석 후에도 응모 방법·기간·경품 근거가 부족한 항목은 "직접 확인 필요"로 표시됩니다. 링크를 눌러 직접 확인하세요.',
-            '날짜가 하나도 없는 이벤트는 레이더와 캘린더에 표시하지 않고, Search·즐겨찾기 목록에서는 빈 사각형 3칸으로 보입니다.',
+            '실제 경품명이 확인된 이벤트와 함께, 날짜를 아직 확인 중인 항목도 Search 검색 결과에 함께 나옵니다. 날짜가 없는 칸은 종류 색 배경에 흰색 ?/!를 넣고, 기간 줄에는 추적중 또는 직접 확인 필요로 표시됩니다.',
+            '날짜를 아직 찾지 못해 수집·의미분석으로 계속 확인 중인 항목은 "추적중"으로 표시되고, 누락 칸에는 흰색 ?가 들어갑니다.',
+            'robots.txt 제한으로 날짜를 확인하지 못했거나, 의미분석 후에도 응모 방법·기간·경품 근거가 부족한 항목은 "직접 확인 필요"로 표시되고, 누락 칸에는 흰색 !가 들어갑니다. 링크를 눌러 직접 확인하세요.',
+            '날짜가 하나도 없는 이벤트는 캘린더에 표시하지 않고, 레이더에서는 [?] 또는 [!] 사각 마커로, Search·즐겨찾기 목록에서는 사각형 3칸 모두에 흰색 ?/!가 들어간 형태로 보입니다.',
             '의미분석이 주기적으로 원본을 읽어 빈 날짜·상품명을 채워 나갑니다.',
           ]),
           _section('즐겨찾기와 로그인', Icons.star, const [
@@ -4911,8 +4920,8 @@ class _CalendarViewState extends State<CalendarView> {
 
 // ─────────────────────────────────────────────────────────────
 // 1) 레이더 뷰 (메인): 화면 전체를 꽉 채우는 각진 직사각형 패널 + 동심 사각형 링
-//    필터는 왼쪽 범례 토글(시작/마감/발표)로 거르고, 지난 이벤트와
-//    날짜가 하나도 없는 항목은 레이더에 표시하지 않는다. 탐지 범위 기본값은
+//    필터는 왼쪽 범례 토글(시작/마감/발표/[?] 추적중/[!] 직접 확인 필요)로
+//    거르고, 지난 이벤트는 레이더에 표시하지 않는다. 탐지 범위 기본값은
 //    7일이며, 핀치/휠/패널 버튼으로 확대·이동할 수 있다.
 //    스캐너 회전 애니메이션, 사각형 점 3색 마커 (레이블 텍스트 없음, 상세는 점 탭)
 // ─────────────────────────────────────────────────────────────
@@ -4978,8 +4987,12 @@ enum _RadarRange {
   /// 날짜가 먼 경향을 약하게 남기는 데만 쓴다.
   (int, double, double, double) bandFor(int? days) {
     if (days == null) {
-      // 날짜 없는 항목은 레이더에 표시하지 않는다.
-      return (2, 0.70, 0.95, 0.5);
+      // 날짜 없는 항목은 바깥쪽 구간에 [?]/[!] 사각 마커로 표시한다.
+      return switch (this) {
+        _RadarRange.week => (3, 0.71, 0.95, 0.5),
+        _RadarRange.month => (2, 0.53, 0.95, 0.5),
+        _RadarRange.all => (2, 0.70, 0.95, 0.5),
+      };
     }
     return switch (this) {
       _RadarRange.week => days <= 1
@@ -5010,7 +5023,7 @@ enum _RadarRange {
   bool includes(int? days) => switch (this) {
         _RadarRange.week => days != null && days <= 7,
         _RadarRange.month => days != null && days <= 30,
-        // 전체: 30일 초과까지 전부 (날짜 없는 항목은 레이더에 표시하지 않음)
+        // 전체: 30일 초과까지 전부 (날짜 없는 항목은 바깥 구간에 표시)
         _RadarRange.all => true,
       };
 }
@@ -5027,7 +5040,7 @@ class _RadarMarker {
   });
 
   final PrizeEvent event;
-  final _RadarKind? kind; // null이면 날짜 없음 (레이더에는 표시하지 않음)
+  final _RadarKind? kind; // null이면 날짜 없음 ([?]/[!] 마커)
   final int? daysLeft;
   final double angle; // 라디안 (정규화 좌표 기준)
   final double fraction; // 중심에서 사각형 경계까지의 비율 0~1
@@ -5038,7 +5051,8 @@ class _RadarMarker {
         _RadarKind.start => startColor,
         _RadarKind.end => endColor,
         _RadarKind.announce => announceColor,
-        null => expiredColor, // 날짜 없음 (레이더 미표시)
+        // 날짜 없음: 추적중은 초록 칸에 흰 ?, 직접 확인 필요는 빨강 칸에 흰 !
+        null => event.missingDateSymbol == '!' ? endColor : startColor,
       };
 
   String get kindLabel => switch (kind) {
@@ -5115,7 +5129,8 @@ List<_RadarMarker> buildRadarMarkers(
   List<PrizeEvent> events,
   _RadarRange range, {
   _RadarKind? kindFilter, // null = 전체(가장 가까운 날짜 기준)
-  double aspect = 1, // 점 영역 가로/세로 비율 (직사각형 패널 간격 보정용)
+  String? missingSymbolFilter, // '?' 추적중 / '!' 직접 확인 필요만 보기
+  double aspect = 1, // 마커 영역 가로/세로 비율 (직사각형 패널 간격 보정용)
 }) {
   // 화면에서 실제로 벌어지는 만큼 간격을 재도록 좌표 축을 늘려서 본다.
   final scaleX = math.max(1.0, aspect);
@@ -5172,10 +5187,19 @@ List<_RadarMarker> buildRadarMarkers(
             .every((d) => DateTime(d.year, d.month, d.day).isBefore(today))) {
       continue;
     }
-    // 날짜가 하나도 없거나 다가오는 날짜가 없으면 레이더에 표시하지 않는다.
-    // (Search·즐겨찾기 목록에서는 빈 사각형 3칸으로 보인다)
-    if (bestDays == null) continue;
-    if (!range.includes(bestDays)) continue;
+    // 날짜가 하나도 없는 항목은 [?]/[!] 마커로 바깥 구간에 표시한다.
+    // 날짜 종류 필터가 걸려 있으면 그 날짜가 있는 항목만 남긴다.
+    if (!e.hasAnyDate) {
+      if (kindFilter != null) continue;
+      if (missingSymbolFilter != null &&
+          e.missingDateSymbol != missingSymbolFilter) {
+        continue;
+      }
+    } else {
+      if (missingSymbolFilter != null) continue;
+      if (bestDays == null) continue;
+      if (!range.includes(bestDays)) continue;
+    }
     final (band, inner, outer, dateUnit) = range.bandFor(bestDays);
     candidates.add(
       _RadarCandidate(
@@ -5317,7 +5341,7 @@ List<_RadarMarker> buildRadarMarkers(
 }
 
 /// 레이더 패널 배경색(검은색). 확대·이동 중 드러나는 영역도 같은 색으로 채운다.
-/// 점 색상은 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)을 따른다. 지난 이벤트와 날짜 없는 항목은 표시하지 않는다.
+/// 마커 색상은 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)을 따르고, 날짜 없는 항목은 [?]/[!]로 표시한다. 지난 이벤트는 표시하지 않는다.
 const radarPanelColor = Color(0xFF000000);
 
 class RadarView extends StatefulWidget {
@@ -5351,12 +5375,14 @@ class _RadarViewState extends State<RadarView>
   bool _favoritesOnly = false;
   _RadarRange _range = _RadarRange.week;
   _RadarKind? _kindFilter; // null = 전체 날짜 종류
+  String? _missingSymbolFilter; // '?' 추적중 / '!' 직접 확인 필요
   bool _filterPanelOpen = true; // 상단 토글 필터 그룹 패널 펼침 여부
   final _filterPanelScrollCtrl = ScrollController();
 
   /// 접힌 패널 배지에 표시할 적용 중 필터 개수
   int get _activeFilterCount =>
       (_kindFilter != null ? 1 : 0) +
+      (_missingSymbolFilter != null ? 1 : 0) +
       (_favoritesOnly ? 1 : 0) +
       (_category != null ? 1 : 0);
 
@@ -5501,8 +5527,10 @@ class _RadarViewState extends State<RadarView>
                 final e = marker.event;
                 final isFavorite = favoriteOverrides[e.id] ??
                     widget.favoriteIds.contains(e.id);
-                final statusText = '${marker.kindLabel} · '
-                    '${marker.daysLeft == 0 ? '오늘' : 'D-${marker.daysLeft}'}';
+                final statusText = marker.daysLeft == null
+                    ? marker.kindLabel
+                    : '${marker.kindLabel} · '
+                        '${marker.daysLeft == 0 ? '오늘' : 'D-${marker.daysLeft}'}';
                 return SingleChildScrollView(
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(20, 12, 8, 20),
@@ -5512,7 +5540,13 @@ class _RadarViewState extends State<RadarView>
                       children: [
                         Row(
                           children: [
-                            SquareDot(color: marker.color, size: 11),
+                            SquareDot(
+                              color: marker.color,
+                              size: marker.kind == null ? 15 : 11,
+                              symbol: marker.kind == null
+                                  ? marker.event.missingDateSymbol
+                                  : null,
+                            ),
                             const SizedBox(width: 7),
                             Expanded(
                               child: Text(
@@ -5785,6 +5819,7 @@ class _RadarViewState extends State<RadarView>
           filtered,
           _range,
           kindFilter: _kindFilter,
+          missingSymbolFilter: _missingSymbolFilter,
           aspect: plotRect.width / plotRect.height,
         );
         final statusText = markers.isEmpty
@@ -5793,8 +5828,9 @@ class _RadarViewState extends State<RadarView>
                 : '${_range.label} 범위 탐지된 이벤트가 없습니다.')
             : size.width < 520
                 ? '${markers.length}개 탐지 중'
-                : '${_favoritesOnly ? '즐겨찾기 · ' : ''}${_range.label} · ${_kindFilter?.label ?? '전체'} · '
-                    '이벤트 ${markers.length}개 탐지 중 · 점을 눌러 상세를 보세요.';
+                : '${_favoritesOnly ? '즐겨찾기 · ' : ''}${_range.label} · '
+                    '${_kindFilter?.label ?? (_missingSymbolFilter == '?' ? '추적중' : _missingSymbolFilter == '!' ? '직접 확인 필요' : '전체')} · '
+                    '이벤트 ${markers.length}개 탐지 중 · 사각 마커를 눌러 상세를 보세요.';
         return Stack(
           children: [
             // 확대·이동 중에도 패널과 같은 배경색이 화면 전체를 채운다.
@@ -5873,20 +5909,57 @@ class _RadarViewState extends State<RadarView>
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
                                     // 왼쪽 범례 자체가 토글 필터다.
-                                    // 시작/마감/발표=날짜 종류
+                                    // 시작/마감/발표=날짜 종류, [?]/[!]=날짜 없음 상태
                                     for (final k in _RadarKind.values)
                                       _legendToggle(
                                         marker:
-                                            SquareDot(color: k.color, size: 9),
+                                            SquareDot(color: k.color, size: 11),
                                         label: k.shortLabel,
                                         selected: _kindFilter == k,
                                         color: k.color,
                                         onTap: () => setState(() {
                                           _kindFilter =
                                               _kindFilter == k ? null : k;
+                                          _missingSymbolFilter = null;
                                           _selected = null;
                                         }),
                                       ),
+                                    _legendToggle(
+                                      marker: const SquareDot(
+                                        color: startColor,
+                                        size: 14,
+                                        symbol: '?',
+                                      ),
+                                      label: '추적중',
+                                      selected: _missingSymbolFilter == '?',
+                                      color: startColor,
+                                      onTap: () => setState(() {
+                                        _missingSymbolFilter =
+                                            _missingSymbolFilter == '?'
+                                                ? null
+                                                : '?';
+                                        _kindFilter = null;
+                                        _selected = null;
+                                      }),
+                                    ),
+                                    _legendToggle(
+                                      marker: const SquareDot(
+                                        color: endColor,
+                                        size: 14,
+                                        symbol: '!',
+                                      ),
+                                      label: '직접 확인 필요',
+                                      selected: _missingSymbolFilter == '!',
+                                      color: endColor,
+                                      onTap: () => setState(() {
+                                        _missingSymbolFilter =
+                                            _missingSymbolFilter == '!'
+                                                ? null
+                                                : '!';
+                                        _kindFilter = null;
+                                        _selected = null;
+                                      }),
+                                    ),
                                     // 전체/즐겨찾기 토글
                                     Container(
                                       width: 1,
@@ -6104,7 +6177,8 @@ class _RadarPainter extends CustomPainter {
       final glow = math.exp(-diff * 1.1); // 스윕 직후 1, 멀어지면 0
       final isSelected = selected != null && m.event.id == selected!.event.id;
       final alpha = (0.65 + 0.35 * glow).clamp(0.0, 1.0);
-      final markerSize = 10.0 + 5.0 * glow; // 즐겨찾기 강조 없음
+      final markerSize =
+          (m.kind == null ? 16.0 : 10.0) + 5.0 * glow; // 즐겨찾기 강조 없음
 
       if (isSelected) {
         canvas.drawRect(
@@ -6121,17 +6195,30 @@ class _RadarPainter extends CustomPainter {
       }
       final markerRect =
           Rect.fromCenter(center: pos, width: markerSize, height: markerSize);
+      // 전부 사각형: 날짜 있는 마커는 종류 색으로 꽉 채우고,
+      // 날짜 없는 마커는 색상 칸 안에 흰색 ?/!를 넣는다.
       canvas.drawRect(
         markerRect,
         Paint()..color = m.color.withValues(alpha: alpha),
       );
-      canvas.drawRect(
-        markerRect,
-        Paint()
-          ..color = Colors.white.withValues(alpha: 0.55 * alpha)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1,
-      );
+      if (m.kind == null) {
+        final tp = TextPainter(
+          text: TextSpan(
+            text: m.event.missingDateSymbol,
+            style: TextStyle(
+              color: Colors.white.withValues(alpha: alpha),
+              fontSize: markerSize * 0.72,
+              height: 1,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        tp.paint(
+          canvas,
+          pos - Offset(tp.width / 2, tp.height / 2),
+        );
+      }
     }
 
     // 패널 테두리
