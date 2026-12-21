@@ -3564,11 +3564,6 @@ class _CalendarViewState extends State<CalendarView> {
                 _favoritesButton(),
               ],
             ),
-            const SizedBox(height: 8),
-            DateLegend(
-              compact: isCompactWidth(context),
-              showFavoriteLegend: true,
-            ),
             const SizedBox(height: 10),
             if (_todayMode)
               _todayList(visibleEvents)
@@ -3804,26 +3799,6 @@ class _CalendarViewState extends State<CalendarView> {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(Icons.star, size: 13, color: color),
-                const SizedBox(width: 3),
-                Text(
-                  '즐겨찾기',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Icon(Icons.star, size: 13, color: Colors.grey.shade500),
-                const SizedBox(width: 3),
-                Text(
-                  '지난 즐겨찾기',
-                  style: TextStyle(
-                    fontSize: 11,
-                    color: theme.colorScheme.onSurfaceVariant,
-                  ),
-                ),
-                const SizedBox(width: 10),
                 Text(
                   '적음',
                   style: TextStyle(
