@@ -2074,6 +2074,7 @@ class _AdminPageState extends State<AdminPage> {
   static const _sources = {
     'google_news': '구글 뉴스',
     'bing_news': '빙 뉴스',
+    'ppomppu': '뽐뿌 이벤트게시판',
     'danawa': '다나와',
     'compuzone': '컴퓨존',
     'quasarzone': '퀘이사존',
@@ -2082,6 +2083,7 @@ class _AdminPageState extends State<AdminPage> {
     'bot_enabled': true,
     'source_google_news_enabled': true,
     'source_bing_news_enabled': true,
+    'source_ppomppu_enabled': true,
     'source_danawa_enabled': true,
     'source_compuzone_enabled': false,
     'source_quasarzone_enabled': false,

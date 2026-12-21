@@ -703,6 +703,20 @@ class ContentTest(unittest.TestCase):
         self.assertEqual(items[0]["source_key"], "ppomppu")
         self.assertEqual(items[0]["end_date"], "2026-12-28")
 
+    def test_blocked_source_cannot_be_enabled_by_settings(self):
+        config = {"sources": {
+            "quasarzone": {"enabled": False, "blocked": True},
+            "ppomppu": {"enabled": False},
+        }}
+        applied = crawler.apply_bot_settings(config, {
+            "source_quasarzone_enabled": True,
+            "source_ppomppu_enabled": True,
+        })
+        self.assertFalse(applied["sources"]["quasarzone"]["enabled"])
+        self.assertTrue(applied["sources"]["ppomppu"]["enabled"])
+        self.assertTrue(crawler.source_blocked(
+            applied["sources"]["quasarzone"]))
+
     def test_danawa_stores_detail_excerpt(self):
         list_html = """<table><tr><td>진행중</td><td>주최</td><td>이벤트</td>
 <td>테스트 경품 이벤트</td><td>2026-12-18 ~ 2026-12-28</td>

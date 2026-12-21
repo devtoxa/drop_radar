@@ -2028,10 +2028,19 @@ def ensure_item_fields(item: dict) -> dict:
     return item
 
 
+def source_blocked(cfg: dict) -> bool:
+    """robots 정책/403 등으로 차단 확인된 소스인지.
+
+    차단 소스는 관리자 토글·config에서 켜져 있어도 수집하지 않는다.
+    config에 "blocked": true와 "blocked_reason"으로 표시한다.
+    """
+    return bool(cfg.get("blocked"))
+
+
 def prune_disabled_sources(existing: dict, config: dict) -> dict:
     """config에서 꺼진 소스의 아카이브 항목을 제거한다(되살아나지 않게)."""
     disabled = {name for name, cfg in config.get("sources", {}).items()
-                if not cfg.get("enabled", True)}
+                if not cfg.get("enabled", True) or source_blocked(cfg)}
     if not disabled:
         return existing
     kept = {}
@@ -2294,7 +2303,8 @@ def apply_bot_settings(config: dict, settings: dict) -> dict:
     for name, cfg in config.get("sources", {}).items():
         key = f"source_{name}_enabled"
         if key in settings:
-            cfg["enabled"] = bool(settings[key])
+            # 차단 확인된 소스는 관리자 설정으로 켤 수 없다.
+            cfg["enabled"] = bool(settings[key]) and not source_blocked(cfg)
     return config
 
 
@@ -2350,6 +2360,10 @@ def main(argv=None) -> int:
         log(f"아카이브 전체 {len(all_items)}건, RSS 포함 {len(feed_items)}건")
         return 0
     for name, cfg in config.get("sources", {}).items():
+        if source_blocked(cfg):
+            log(f"[{name}] 차단 확인된 소스라 수집하지 않음"
+                f"({cfg.get('blocked_reason', 'blocked')})")
+            continue
         if not cfg.get("enabled", True):
             continue
         collector = COLLECTORS.get(name)
