@@ -567,7 +567,7 @@ class SquareDot extends StatelessWidget {
       );
 }
 
-/// ■ 시작일 ■ 마감일 ■ 발표일 ■ 지난 범례 (전부 사각형)
+/// 종류별 범례: 시작/마감/발표마다 날짜 있음(채움)·추적(?)·확인 필요(!)
 class DateLegend extends StatelessWidget {
   const DateLegend({
     super.key,
@@ -587,24 +587,38 @@ class DateLegend extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    TextStyle labelStyle() => TextStyle(
+          fontSize: compact ? 12 : 13,
+          color: dark ? const Color(0xFFD9F7E5) : null,
+        );
     Widget item(Color c, String label) => Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             SquareDot(color: c),
             const SizedBox(width: 5),
-            Text(label,
-                style: TextStyle(
-                    fontSize: compact ? 12 : 13,
-                    color: dark ? const Color(0xFFD9F7E5) : null)),
+            Text(label, style: labelStyle()),
+          ],
+        );
+    // 종류별로 묶어 표시: 날짜 있음(채움) · 추적(?) · 확인 필요(!)
+    Widget kindGroup(Color c, String label) => Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SquareDot(color: c, size: 11),
+            const SizedBox(width: 3),
+            SquareDot(color: c, size: 13, symbol: '?'),
+            const SizedBox(width: 3),
+            SquareDot(color: c, size: 13, symbol: '!'),
+            const SizedBox(width: 5),
+            Text(label, style: labelStyle()),
           ],
         );
     return Wrap(
       spacing: compact ? 10 : 16,
       runSpacing: 4,
       children: [
-        item(startColor, compact ? '시작' : '시작일'),
-        item(endColor, compact ? '마감' : '마감일'),
-        item(announceColor, compact ? '발표' : '발표일'),
+        kindGroup(startColor, compact ? '시작' : '시작일'),
+        kindGroup(endColor, compact ? '마감' : '마감일'),
+        kindGroup(announceColor, compact ? '발표' : '발표일'),
         item(expiredColor, '지난'),
         if (showFavoriteLegend) ...[
           Row(
@@ -642,6 +656,7 @@ class DateSquares extends StatelessWidget {
     required this.event,
     this.size = 14,
     this.highlightIndexes = const {},
+    this.dimmed = false,
   });
 
   final PrizeEvent event;
@@ -649,6 +664,9 @@ class DateSquares extends StatelessWidget {
 
   /// 캘린더에서 선택한 날짜 종류 칸(0 시작·1 마감·2 발표) 강조용.
   final Set<int> highlightIndexes;
+
+  /// 지난 이벤트 전체를 회색으로 표시할 때 true.
+  final bool dimmed;
 
   @override
   Widget build(BuildContext context) {
@@ -665,7 +683,11 @@ class DateSquares extends StatelessWidget {
             ),
           ),
           child: SquareDot(
-            color: colors[i],
+            // 지난 날짜 칸은 기간 줄과 함께 회색으로 채운다.
+            // 날짜 없는 칸의 ?/!는 종류 색 배경·흰 글자를 유지한다.
+            color: dates[i] != null && (dimmed || isPastDate(dates[i]))
+                ? Colors.grey.shade400
+                : colors[i],
             size: size,
             symbol: dates[i] == null ? event.missingDateSymbol : null,
           ),
@@ -756,6 +778,7 @@ class PeriodLines extends StatelessWidget {
       children: [
         DateSquares(
           event: event,
+          dimmed: dimmed,
           highlightIndexes: {
             if (highlightLabels.contains('시작')) 0,
             if (highlightLabels.contains('마감')) 1,
@@ -2229,7 +2252,7 @@ class HelpPage extends StatelessWidget {
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
           _section('레이더 사용법', Icons.radar, const [
-            '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 사각 마커 하나가 이벤트 하나입니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 중심 쪽 사각형 테두리 구역은 오늘 영역으로, 가장 가까운 날짜가 오늘인 이벤트는 이 안에 찍힙니다. 왼쪽 위 범례(전체·오늘 영역·시작·마감·발표·[?] 추적중·[!] 직접 확인 필요)에서 필터를 고를 수 있습니다. 날짜가 하나도 없는 이벤트는 바깥쪽 구간에 [?] 또는 [!] 사각 마커로 표시됩니다.',
+            '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 사각 마커 하나가 이벤트 하나입니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 중심 쪽 사각형 테두리 구역은 오늘 영역으로, 가장 가까운 날짜가 오늘인 이벤트는 이 안에 찍힙니다. 왼쪽 위 범례는 전체·오늘 영역 뒤에 시작·마감·발표 종류별로 묶여 있고, 각 종류마다 날짜 있음(채움)·추적(?)·확인 필요(!)를 고를 수 있습니다. 날짜가 하나도 없는 이벤트는 바깥쪽 구간에 [?] 또는 [!] 사각 마커로 표시됩니다.',
             '레이더 배경은 검은색이고, 마커는 전부 사각형입니다. 날짜가 있는 이벤트는 가장 가까운 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)으로 꽉 채우고, 날짜가 하나도 없는 이벤트는 초록 칸에 흰색 ?(추적중) 또는 빨강 칸에 흰색 !(직접 확인 필요)를 넣습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 상품명·이벤트명은 마커를 눌렀을 때 모달에서 확인하세요.',
             '레이더는 검은 배경에 녹색 스캔이 돕니다. 왼쪽 범례(시작/마감/발표/[?] 추적중/[!] 직접 확인 필요)를 누르면 해당 항목만 걸러 보고 다시 누르면 해제됩니다. 지난 이벤트는 레이더에 표시하지 않습니다. 범례 오른쪽 전체를 누르면 날짜 종류·추적중/직접 확인 필요·즐겨찾기 필터가 모두 해제되어 전체 상태로 돌아갑니다(기간 필터는 유지). 즐겨찾기를 누르면 즐겨찾기한 이벤트만 볼 수 있습니다(로그인 필요). 왼쪽 위 토글 버튼으로 필터 그룹 패널 전체를 접어 레이더를 넓게 볼 수 있고, 접힌 상태에서는 적용 중 필터 개수가 배지로 표시됩니다.',
             '핀치·마우스 휠로 확대/축소하고 드래그로 이동할 수 있습니다. 확대·이동 중에도 패널 배경색이 화면 전체를 채워 흰 여백이 드러나지 않습니다.',
@@ -5320,6 +5343,7 @@ List<_RadarMarker> buildRadarMarkers(
   _RadarRange range, {
   _RadarKind? kindFilter, // null = 전체(가장 가까운 날짜 기준)
   String? missingSymbolFilter, // '?' 추적중 / '!' 직접 확인 필요만 보기
+  _RadarKind? missingKindFilter, // 누락 날짜 종류(시작/마감/발표)
   double aspect = 1, // 마커 영역 가로/세로 비율 (직사각형 패널 간격 보정용)
 }) {
   // 화면에서 실제로 벌어지는 만큼 간격을 재도록 좌표 축을 늘려서 본다.
@@ -5377,16 +5401,23 @@ List<_RadarMarker> buildRadarMarkers(
             .every((d) => DateTime(d.year, d.month, d.day).isBefore(today))) {
       continue;
     }
-    // 날짜가 하나도 없는 항목은 [?]/[!] 마커로 바깥 구간에 표시한다.
-    // 날짜 종류 필터가 걸려 있으면 그 날짜가 있는 항목만 남긴다.
-    if (!e.hasAnyDate) {
-      if (kindFilter != null) continue;
-      if (missingSymbolFilter != null &&
-          e.missingDateSymbol != missingSymbolFilter) {
+    // 종류별 누락 필터: 그 종류 날짜가 없고 상태 기호가 맞는 항목만 남긴다.
+    if (missingSymbolFilter != null) {
+      if (e.missingDateSymbol != missingSymbolFilter) continue;
+      if (missingKindFilter != null &&
+          missingKindFilter.dateOf(e) != null) {
         continue;
       }
+      // 다른 날짜가 있으면 그 날짜 위치에, 하나도 없으면 바깥 구간에 찍는다.
+      if (e.hasAnyDate) {
+        if (bestDays == null) continue;
+        if (!range.includes(bestDays)) continue;
+      }
+    } else if (!e.hasAnyDate) {
+      // 날짜가 하나도 없는 항목은 [?]/[!] 마커로 바깥 구간에 표시한다.
+      // 날짜 종류 필터가 걸려 있으면 그 날짜가 있는 항목만 남긴다.
+      if (kindFilter != null) continue;
     } else {
-      if (missingSymbolFilter != null) continue;
       if (bestDays == null) continue;
       if (!range.includes(bestDays)) continue;
     }
@@ -5603,6 +5634,7 @@ class _RadarViewState extends State<RadarView>
   _RadarRange _range = _RadarRange.week;
   _RadarKind? _kindFilter; // null = 전체 날짜 종류
   String? _missingSymbolFilter; // '?' 추적중 / '!' 직접 확인 필요
+  _RadarKind? _missingKindFilter; // 누락 날짜 종류
   bool _filterPanelOpen = true; // 상단 토글 필터 그룹 패널 펼침 여부
   final _filterPanelScrollCtrl = ScrollController();
 
@@ -6047,6 +6079,7 @@ class _RadarViewState extends State<RadarView>
           _range,
           kindFilter: _kindFilter,
           missingSymbolFilter: _missingSymbolFilter,
+          missingKindFilter: _missingKindFilter,
           aspect: plotRect.width / plotRect.height,
         );
         final statusText = markers.isEmpty
@@ -6056,7 +6089,7 @@ class _RadarViewState extends State<RadarView>
             : size.width < 520
                 ? '${markers.length}개 탐지 중'
                 : '${_favoritesOnly ? '즐겨찾기 · ' : ''}${_range.label} · '
-                    '${_kindFilter?.label ?? (_missingSymbolFilter == '?' ? '추적중' : _missingSymbolFilter == '!' ? '직접 확인 필요' : '전체')} · '
+                    '${_kindFilter?.label ?? (_missingSymbolFilter != null ? '${_missingKindFilter?.shortLabel ?? ''} ${_missingSymbolFilter == '?' ? '추적중' : '직접 확인 필요'}' : '전체')} · '
                     '이벤트 ${markers.length}개 탐지 중 · 사각 마커를 눌러 상세를 보세요.';
         return Stack(
           children: [
@@ -6154,6 +6187,7 @@ class _RadarViewState extends State<RadarView>
                                         _favoritesOnly = false;
                                         _kindFilter = null;
                                         _missingSymbolFilter = null;
+                                        _missingKindFilter = null;
                                         _category = null;
                                         _selected = null;
                                       }),
@@ -6181,56 +6215,95 @@ class _RadarViewState extends State<RadarView>
                                         ),
                                       ],
                                     ),
+                                    // 종류별로 묶어 표시한다:
+                                    // 시작/마감/발표마다 날짜 있음(채움) ·
+                                    // 추적(?) · 확인 필요(!)
                                     for (final k in _RadarKind.values)
-                                      _legendToggle(
-                                        marker:
-                                            SquareDot(color: k.color, size: 11),
-                                        label: k.shortLabel,
-                                        selected: _kindFilter == k,
-                                        color: k.color,
-                                        onTap: () => setState(() {
-                                          _kindFilter =
-                                              _kindFilter == k ? null : k;
-                                          _missingSymbolFilter = null;
-                                          _selected = null;
-                                        }),
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 4,
+                                          vertical: 2,
+                                        ),
+                                        decoration: BoxDecoration(
+                                          border: Border.all(
+                                            color: k.color
+                                                .withValues(alpha: 0.45),
+                                          ),
+                                        ),
+                                        child: Row(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            _legendToggle(
+                                              marker: SquareDot(
+                                                  color: k.color, size: 11),
+                                              label: k.shortLabel,
+                                              selected: _kindFilter == k,
+                                              color: k.color,
+                                              onTap: () => setState(() {
+                                                _kindFilter =
+                                                    _kindFilter == k
+                                                        ? null
+                                                        : k;
+                                                _missingSymbolFilter = null;
+                                                _missingKindFilter = null;
+                                                _selected = null;
+                                              }),
+                                            ),
+                                            _legendToggle(
+                                              marker: SquareDot(
+                                                color: k.color,
+                                                size: 14,
+                                                symbol: '?',
+                                              ),
+                                              label: '추적',
+                                              selected:
+                                                  _missingSymbolFilter ==
+                                                          '?' &&
+                                                      _missingKindFilter == k,
+                                              color: k.color,
+                                              onTap: () => setState(() {
+                                                final same =
+                                                    _missingSymbolFilter ==
+                                                            '?' &&
+                                                        _missingKindFilter ==
+                                                            k;
+                                                _missingSymbolFilter =
+                                                    same ? null : '?';
+                                                _missingKindFilter =
+                                                    same ? null : k;
+                                                _kindFilter = null;
+                                                _selected = null;
+                                              }),
+                                            ),
+                                            _legendToggle(
+                                              marker: SquareDot(
+                                                color: k.color,
+                                                size: 14,
+                                                symbol: '!',
+                                              ),
+                                              label: '확인 필요',
+                                              selected:
+                                                  _missingSymbolFilter ==
+                                                          '!' &&
+                                                      _missingKindFilter == k,
+                                              color: k.color,
+                                              onTap: () => setState(() {
+                                                final same =
+                                                    _missingSymbolFilter ==
+                                                            '!' &&
+                                                        _missingKindFilter ==
+                                                            k;
+                                                _missingSymbolFilter =
+                                                    same ? null : '!';
+                                                _missingKindFilter =
+                                                    same ? null : k;
+                                                _kindFilter = null;
+                                                _selected = null;
+                                              }),
+                                            ),
+                                          ],
+                                        ),
                                       ),
-                                    _legendToggle(
-                                      marker: const SquareDot(
-                                        color: startColor,
-                                        size: 14,
-                                        symbol: '?',
-                                      ),
-                                      label: '추적중',
-                                      selected: _missingSymbolFilter == '?',
-                                      color: startColor,
-                                      onTap: () => setState(() {
-                                        _missingSymbolFilter =
-                                            _missingSymbolFilter == '?'
-                                                ? null
-                                                : '?';
-                                        _kindFilter = null;
-                                        _selected = null;
-                                      }),
-                                    ),
-                                    _legendToggle(
-                                      marker: const SquareDot(
-                                        color: endColor,
-                                        size: 14,
-                                        symbol: '!',
-                                      ),
-                                      label: '직접 확인 필요',
-                                      selected: _missingSymbolFilter == '!',
-                                      color: endColor,
-                                      onTap: () => setState(() {
-                                        _missingSymbolFilter =
-                                            _missingSymbolFilter == '!'
-                                                ? null
-                                                : '!';
-                                        _kindFilter = null;
-                                        _selected = null;
-                                      }),
-                                    ),
                                     // 즐겨찾기 토글
                                     Container(
                                       width: 1,
