@@ -930,7 +930,7 @@ class DropRadarApp extends StatelessWidget {
         ).copyWith(
           primary: const Color(0xFF0F0F0F),
           onPrimary: Colors.white,
-          secondary: const Color(0xFFFF0000),
+          secondary: const Color(0xFF2563EB),
           surface: Colors.white,
         ),
         useMaterial3: true,
@@ -967,7 +967,7 @@ class DropRadarApp extends StatelessWidget {
         chipTheme: const ChipThemeData(
           labelStyle: TextStyle(height: 1.35, fontFamily: 'Pretendard'),
           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
-          selectedColor: Color(0xFF0F0F0F),
+          selectedColor: Color(0xFFDBEAFE),
           backgroundColor: Color(0xFFF2F2F2),
           side: BorderSide.none,
           shape: StadiumBorder(),
@@ -1335,7 +1335,7 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.radar, size: 56, color: Color(0xFFFF0000)),
+                const Icon(Icons.radar, size: 56, color: Color(0xFF2563EB)),
                 const SizedBox(height: 16),
                 const Text('종료되었습니다.',
                     style:
@@ -1384,7 +1384,7 @@ class _HomePageState extends State<HomePage> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 4, vertical: 1),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFF0000),
+                          color: const Color(0xFF2563EB),
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(color: Colors.white, width: 1),
                         ),
