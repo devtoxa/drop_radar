@@ -999,8 +999,7 @@ class _HomePageState extends State<HomePage> {
   Set<String> _favoriteIds = {};
   List<PrizeEvent> _favoriteEvents = []; // 피드에서 사라진 만료 즐겨찾기 포함
   User? _user;
-  // 목록·캘린더가 공유하는 검색 상태. 목록 탭에서 검색·필터를 바꾸면
-  // 아래 탭의 캘린더도 같은 검색 결과 기준으로 표시된다.
+  // 목록 탭 전용 검색 상태. 캘린더는 검색과 무관하게 즐겨찾기만 표시한다.
   String _query = '';
   String? _category;
   bool _favoritesOnly = false;
@@ -1547,7 +1546,7 @@ class _HomePageState extends State<HomePage> {
             ...events,
             ..._favoriteEvents,
           ]);
-          final shared = filterSharedEvents(
+          final listFiltered = filterListEvents(
             events: searchEvents,
             feedIds: feedIds,
             favoriteIds: expandedFavoriteIds,
@@ -1561,9 +1560,9 @@ class _HomePageState extends State<HomePage> {
               SearchView(
                 key: ValueKey('search-$_resetCounter'),
                 events: searchEvents,
-                filteredEvents: shared.filtered,
-                isSimilar: shared.isSimilar,
-                recommendations: shared.recommendations,
+                filteredEvents: listFiltered.filtered,
+                isSimilar: listFiltered.isSimilar,
+                recommendations: listFiltered.recommendations,
                 query: _query,
                 category: _category,
                 favoritesOnly: _favoritesOnly,
@@ -1580,8 +1579,9 @@ class _HomePageState extends State<HomePage> {
               ),
               CalendarView(
                 key: ValueKey('calendar-$_resetCounter'),
-                // 목록 탭과 같은 검색·필터 결과를 쓴다.
-                events: shared.filtered,
+                // 목록 검색과 무관하게 전체 이벤트를 받고,
+                // 캘린더 안에서 즐겨찾기만 골라 표시한다.
+                events: searchEvents,
                 favoriteIds: expandedFavoriteIds,
               ),
               FavoritesView(
@@ -1636,11 +1636,9 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// 목록·캘린더 공통 검색·필터 결과.
-/// 목록 탭에서 정한 검색어·카테고리·즐겨찾기만 상태를 캘린더 탭도
-/// 그대로 써서, 두 탭이 같은 검색 결과 기준으로 표시된다.
+/// 목록 탭 전용 검색·필터 결과. 캘린더에는 반영되지 않는다.
 ({List<PrizeEvent> filtered, bool isSimilar, List<PrizeEvent> recommendations})
-    filterSharedEvents({
+    filterListEvents({
   required List<PrizeEvent> events,
   required Set<String> feedIds,
   required Set<String> favoriteIds,
@@ -2465,7 +2463,7 @@ class HelpPage extends StatelessWidget {
           _section('DropRadar 소개', Icons.radar, const [
             '경품 응모 이벤트 소식을 모아 보여주는 앱입니다.',
             '이벤트 정보는 RSS 피드로 수집됩니다. 이미 있는 이벤트가 다시 수집되면 새 항목을 쌓지 않고 기존 항목이 수정되는 업데이트 방식이며, 앱을 열 때마다 최신 피드를 가져와 표시합니다.',
-            '앱을 열면 목록이 메인으로 먼저 나옵니다. 하단 탭은 목록·캘린더·즐겨찾기이며, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 목록 탭 상단 검색 영역 아래에 이벤트 목록이 바로 이어지고, 아래 탭에서 캘린더로 바꾸면 같은 검색 결과 기준으로 캘린더가 표시됩니다. 상단 DropRadar 로고를 누르면 목록 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
+            '앱을 열면 목록이 메인으로 먼저 나옵니다. 하단 탭은 목록·캘린더·즐겨찾기이며, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 목록 탭 상단 검색 영역 아래에 이벤트 목록이 바로 이어지고, 아래 탭에서 캘린더로 바꾸면 목록 검색과 무관하게 즐겨찾기한 이벤트만 월간 캘린더에 표시됩니다. 상단 DropRadar 로고를 누르면 목록 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
           ]),
           _section('목록 사용법', Icons.search, const [
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색창 아래에는 관리자 봇 설정에서 켜진 수집 출처가 작은 글씨로 표시됩니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
@@ -2474,12 +2472,11 @@ class HelpPage extends StatelessWidget {
             '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 각 행 아래에는 조회수와 즐겨찾기 수가 작은 숫자로 표시됩니다. 행을 누르면 조회 1회가 기록되고 이동 확인 후 원본 이벤트 페이지가 열립니다. 기간은 모바일에서도 시작·마감·발표 세 줄로 년도까지 표시됩니다(예: 시작: 2026.12.21). 날짜가 없는 줄은 색상 칸 안의 흰색 ?/!와 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
           ]),
           _section('캘린더 사용법', Icons.calendar_month, const [
-            '캘린더 탭에서는 월간/연간으로 나눠 볼 수 있으며, 목록 탭에서 정한 검색어·카테고리·즐겨찾기 필터가 그대로 적용됩니다. 캘린더 안에 따로 검색창은 없습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 연간 표에서 이벤트가 없는 칸은 채우지 않고 옅은 테두리만 표시하며, 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다. 월간 날짜 칸에는 즐겨찾기한 이벤트의 상품명이 작은 글씨 리스트로 표시되며, 칸이 넘치면 말줄임과 +N건으로 줄여 보여줍니다. 날짜 칸을 눌러도 모달은 열리지 않고 선택 표시만 바뀝니다.',
-            '월간 날짜 칸에는 즐겨찾기 상품명 리스트와 시작(초록)·마감(빨강)·발표(파랑) 색 줄의 건수가 표시됩니다. 연간 표는 종류별 잔디 색 농도와 즐겨찾기 별로 표시됩니다.',
-            '선택한 월간/연간 탭과 월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 연간 표에서도 선택한 날짜 칸은 진한 테두리로 표시됩니다.',
-            '즐겨찾기한 이벤트가 있는 날짜는 월간 칸에 상품명 리스트와 잔디 줄 별(★), 연간 표 칸에 별(★)로 표시됩니다. 즐겨찾기 별은 지난 날짜여도 노란색 마크로 표시됩니다(지난 날짜 칸 자체는 회색). 목록이나 즐겨찾기 탭에서 즐겨찾기를 바꾸면 캘린더에도 바로 반영됩니다.',
-            '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 색상 칸 안 흰색 ?/!와 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
-            '목록 탭에서 로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 목록과 캘린더 칸에 표시됩니다.',
+            '캘린더 탭은 월간 보기만 있으며, 즐겨찾기한 이벤트만 표시됩니다. 목록 탭 검색·카테고리 필터와는 따로 동작해 검색 결과가 캘린더에 반영되지 않습니다. 캘린더 안에 따로 검색창은 없습니다. 비로그인이거나 즐겨찾기가 없으면 빈 캘린더와 안내 문구가 표시됩니다.',
+            '월간 날짜 칸에는 즐겨찾기한 이벤트의 상품명이 작은 글씨 리스트로 표시되며, 칸이 넘치면 말줄임과 +N건으로 줄여 보여줍니다. 시작(초록)·마감(빨강)·발표(파랑) 색 줄의 건수도 함께 표시되고, 칸 색이 진할수록 그날 이벤트가 많습니다. 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다.',
+            '선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 날짜 칸을 눌러도 모달은 열리지 않고 선택 표시만 바뀝니다.',
+            '즐겨찾기 별은 지난 날짜여도 노란색 마크로 표시됩니다(지난 날짜 칸 자체는 회색). 목록이나 즐겨찾기 탭에서 즐겨찾기를 바꾸면 캘린더에도 바로 반영됩니다.',
+            '캘린더에는 날짜가 있는 즐겨찾기 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
           ]),
           _dateColorSection(),
           _section('추적중·직접 확인 필요', Icons.help_outline, const [
@@ -3604,10 +3601,9 @@ class FavoritesView extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 3) 캘린더 뷰: 월간/연간 탭. 모든 보기를 잔디 형태로 통일한다.
+// 3) 캘린더 뷰: 월간 보기만. 즐겨찾기한 이벤트만 표시한다.
 //    칸 색이 진할수록 그날 이벤트가 많고, 시작/마감/발표 세 종류로 나눠 보여준다.
 // ─────────────────────────────────────────────────────────────
-enum _CalendarMode { monthly, yearly }
 
 class CalendarView extends StatefulWidget {
   const CalendarView({
@@ -3616,7 +3612,7 @@ class CalendarView extends StatefulWidget {
     required this.favoriteIds,
   });
 
-  final List<PrizeEvent> events; // 목록 탭과 공유하는 검색·필터 결과
+  final List<PrizeEvent> events; // 전체 이벤트 (캘린더 안에서 즐겨찾기만 표시)
   final Set<String> favoriteIds;
 
   @override
@@ -3625,30 +3621,18 @@ class CalendarView extends StatefulWidget {
 
 class _CalendarViewState extends State<CalendarView> {
   late DateTime _selected;
-  _CalendarMode _mode = _CalendarMode.monthly;
-
-  bool get _yearly => _mode == _CalendarMode.yearly;
-  late int _year; // 연간 보기 연도 필터
-  // 연간 잔디 표(시작/마감/발표) 가로 스크롤: 모바일에서 해당 월이
-  // 보이도록 자동 이동시키기 위해 표마다 컨트롤러를 둔다.
   final _scrollCtrl = ScrollController();
-  final Map<String, ScrollController> _grassScrollCtrls = {};
-  final Map<String, String> _grassScrolledKey = {};
 
   @override
   void initState() {
     super.initState();
     final now = DateTime.now();
     _selected = DateTime(now.year, now.month, now.day);
-    _year = now.year;
   }
 
   @override
   void dispose() {
     _scrollCtrl.dispose();
-    for (final c in _grassScrollCtrls.values) {
-      c.dispose();
-    }
     super.dispose();
   }
 
@@ -3657,12 +3641,6 @@ class _CalendarViewState extends State<CalendarView> {
 
   void _move(int dir) {
     setState(() {
-      if (_yearly) {
-        _year += dir;
-        _selected =
-            DateTime(_year, _selected.month, _selected.day.clamp(1, 28));
-        return;
-      }
       _selected = DateTime(
         _selected.year,
         _selected.month + dir,
@@ -3683,19 +3661,17 @@ class _CalendarViewState extends State<CalendarView> {
     ];
   }
 
-  String get _title {
-    if (_yearly) return '$_year년';
-    return '${_selected.year}년 ${_selected.month}월';
-  }
+  String get _title => '${_selected.year}년 ${_selected.month}월';
 
   @override
   Widget build(BuildContext context) {
     final days = _visibleDays();
-    // 목록 탭의 검색·카테고리·즐겨찾기 필터 결과를 그대로 받는다.
-    // 캘린더에는 날짜 있는 항목만 표시한다. 날짜가 하나도 없는 항목은
-    // 넣지 않고, 일부 날짜만 있는 항목은 있는 날짜로 표시한다.
-    final visibleEvents =
-        widget.events.where((e) => e.hasAnyDate).toList();
+    // 목록 검색과 무관하게, 캘린더에는 즐겨찾기한 이벤트만 표시한다.
+    // 날짜가 하나도 없는 항목은 넣지
+    // 않고, 일부 날짜만 있는 항목은 있는 날짜로 표시한다.
+    final visibleEvents = widget.events
+        .where((e) => e.hasAnyDate && widget.favoriteIds.contains(e.id))
+        .toList();
     // 날짜별 (이벤트, 날짜 종류 색) 목록을 미리 모아 셀마다 전체를 다시 훑지 않는다.
     // 월간 셀에는 즐겨찾기 상품명도 작은 글씨로 보여준다.
     final entriesByDay = <String, List<(PrizeEvent, Color)>>{};
@@ -3730,11 +3706,11 @@ class _CalendarViewState extends State<CalendarView> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                _calendarPanel(context, days, entriesByDay, visibleEvents),
+                _calendarPanel(context, days, entriesByDay),
                 const SizedBox(height: 10),
                 Text(
-                  _yearly
-                      ? '연간 칸 색이 진할수록 그날 이벤트가 많고, 노란 별은 즐겨찾기입니다.'
+                  visibleEvents.isEmpty
+                      ? '즐겨찾기한 이벤트가 없습니다. 로그인 후 목록에서 별을 눌러 즐겨찾기하면 캘린더에 표시됩니다.'
                       : '월간 칸에는 즐겨찾기 상품명이 표시되고, 색 줄 숫자는 종류별 건수입니다.',
                   style: TextStyle(
                     fontSize: 12.5,
@@ -3749,12 +3725,11 @@ class _CalendarViewState extends State<CalendarView> {
     );
   }
 
-  /// 컨트롤(제목/이동/월간·연간 탭)과 날짜 격자를 한 카드에 모은다.
+  /// 컨트롤(제목/이동)과 날짜 격자를 한 카드에 모은다.
   Widget _calendarPanel(
     BuildContext context,
     List<DateTime?> days,
     Map<String, List<(PrizeEvent, Color)>> entriesByDay,
-    List<PrizeEvent> visibleEvents,
   ) {
     final theme = Theme.of(context);
     return Card(
@@ -3768,7 +3743,7 @@ class _CalendarViewState extends State<CalendarView> {
               children: [
                 IconButton(
                   icon: const Icon(Icons.chevron_left),
-                  tooltip: _yearly ? '지난 해' : '지난 달',
+                  tooltip: '지난 달',
                   visualDensity: VisualDensity.compact,
                   onPressed: () => _move(-1),
                 ),
@@ -3783,54 +3758,13 @@ class _CalendarViewState extends State<CalendarView> {
                 ),
                 IconButton(
                   icon: const Icon(Icons.chevron_right),
-                  tooltip: _yearly ? '다음 해' : '다음 달',
+                  tooltip: '다음 달',
                   visualDensity: VisualDensity.compact,
                   onPressed: () => _move(1),
                 ),
               ],
             ),
-            const SizedBox(height: 4),
-            Wrap(
-              alignment: WrapAlignment.center,
-              crossAxisAlignment: WrapCrossAlignment.center,
-              spacing: 8,
-              runSpacing: 6,
-              children: [
-                SegmentedButton<_CalendarMode>(
-                  style: SegmentedButton.styleFrom(
-                    minimumSize: const Size(52, 34),
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                    visualDensity: VisualDensity.compact,
-                    selectedBackgroundColor: theme.colorScheme.primary,
-                    selectedForegroundColor: Colors.white,
-                    side: BorderSide(
-                      color: theme.colorScheme.primary,
-                      width: 1.6,
-                    ),
-                  ),
-                  segments: const [
-                    ButtonSegment(
-                      value: _CalendarMode.monthly,
-                      label: Text('월간', softWrap: false),
-                    ),
-                    ButtonSegment(
-                      value: _CalendarMode.yearly,
-                      label: Text('연간', softWrap: false),
-                    ),
-                  ],
-                  selected: {_mode},
-                  onSelectionChanged: (s) => setState(() {
-                    _mode = s.first;
-                    if (_yearly) _year = _selected.year;
-                  }),
-                ),
-                if (_yearly) _yearFilter(visibleEvents),
-              ],
-            ),
             const SizedBox(height: 10),
-            if (_yearly)
-              _yearlyView(visibleEvents)
-            else ...[
               Row(
                 children: [
                   for (final (i, d)
@@ -3877,14 +3811,13 @@ class _CalendarViewState extends State<CalendarView> {
                   );
                 },
               ),
-            ],
           ],
         ),
       ),
     );
   }
 
-  /// 잔디 칸 색: 건수가 많을수록 진해진다 (월간/연간 공통).
+  /// 잔디 칸 색: 건수가 많을수록 진해진다.
   /// 지난 날짜 칸은 종류 색 대신 회색 농도로 표시한다.
   Color _grassColor(
     BuildContext context,
@@ -3912,360 +3845,6 @@ class _CalendarViewState extends State<CalendarView> {
       day.month,
       day.day,
     ).isBefore(DateTime(now.year, now.month, now.day));
-  }
-
-  /// 연간 보기 연도 필터: 이벤트 날짜에 있는 연도 + 올해를 고를 수 있다.
-  Widget _yearFilter(List<PrizeEvent> visibleEvents) {
-    final years = <int>{DateTime.now().year, _year};
-    for (final e in visibleEvents) {
-      for (final d in [e.startDate, e.endDate, e.announceDate]) {
-        if (d != null) years.add(d.year);
-      }
-    }
-    final sorted = years.toList()..sort((a, b) => b.compareTo(a));
-    return Container(
-      height: 34,
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.primaryContainer,
-        border: Border.all(
-          color: Theme.of(context).colorScheme.primary,
-          width: 2,
-        ),
-        borderRadius: BorderRadius.circular(17),
-      ),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<int>(
-          value: _year,
-          isDense: true,
-          items: [
-            for (final y in sorted)
-              DropdownMenuItem(
-                value: y,
-                child: Text(
-                  '$y년',
-                  style: TextStyle(
-                    fontWeight: y == _year ? FontWeight.w900 : null,
-                  ),
-                ),
-              ),
-          ],
-          onChanged: (y) {
-            if (y == null) return;
-            setState(() {
-              _year = y;
-              _selected =
-                  DateTime(y, _selected.month, _selected.day.clamp(1, 28));
-            });
-          },
-        ),
-      ),
-    );
-  }
-
-  /// 연간 보기: GitHub 잔디 형태를 시작/마감/발표 세 표로 나눠 보여준다.
-  Widget _yearlyView(List<PrizeEvent> visibleEvents) {
-    // 종류별 날짜 → 건수. 즐겨찾기만 토글이 켜지면 visibleEvents가
-    // 이미 즐겨찾기만으로 걸러져 건수·색 농도도 즐겨찾기 기준이다.
-    final counts = <String, Map<String, int>>{
-      'start': {},
-      'end': {},
-      'announce': {},
-    };
-    final favoriteCounts = <String, Map<String, int>>{
-      'start': {},
-      'end': {},
-      'announce': {},
-    };
-    void bump(String type, DateTime? d, {required bool favorite}) {
-      if (d == null || d.year != _year) return;
-      final key = '${d.month}-${d.day}';
-      counts[type]![key] = (counts[type]![key] ?? 0) + 1;
-      if (favorite) {
-        favoriteCounts[type]![key] = (favoriteCounts[type]![key] ?? 0) + 1;
-      }
-    }
-
-    for (final e in visibleEvents) {
-      // favoriteIds는 동일 이벤트 그룹까지 확장된 집합이라
-      // 병합된 중복 항목의 날짜에도 별이 함께 표시된다.
-      final favorite = widget.favoriteIds.contains(e.id);
-      bump('start', e.startDate, favorite: favorite);
-      bump('end', e.endDate, favorite: favorite);
-      bump('announce', e.announceDate, favorite: favorite);
-    }
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _grassTable('start', '시작', startColor, counts['start']!,
-            favoriteCounts['start']!),
-        const SizedBox(height: 18),
-        _grassTable('end', '마감', endColor, counts['end']!,
-            favoriteCounts['end']!),
-        const SizedBox(height: 18),
-        _grassTable(
-          'announce',
-          '발표',
-          announceColor,
-          counts['announce']!,
-          favoriteCounts['announce']!,
-        ),
-      ],
-    );
-  }
-
-  Widget _grassTable(
-    String type,
-    String label,
-    Color color,
-    Map<String, int> counts,
-    Map<String, int> favoriteCounts,
-  ) {
-    final theme = Theme.of(context);
-    final total = counts.values.fold(0, (a, b) => a + b);
-    final jan1 = DateTime(_year, 1, 1);
-    final firstSunday = jan1.subtract(Duration(days: jan1.weekday % 7));
-    final dec31 = DateTime(_year, 12, 31);
-    final weeks = (dec31.difference(firstSunday).inDays ~/ 7) + 1;
-    // 연간 표 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를
-    // 표시한다. 이벤트가 없는 칸은 채우지 않고 옅은 테두리만 표시한다.
-    Color cellColor(int n, {bool past = false}) => n == 0
-        ? Colors.transparent
-        : _grassColor(context, color, n, past: past);
-
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        // 좁은 화면에서 제목이 한 줄을 넘으면 잘리지 않게 다음 줄로 넘긴다.
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            _typeChip(color, label),
-            Text(
-              '$_year년 $label $total건',
-              style: TextStyle(
-                fontSize: 12.5,
-                color: theme.colorScheme.onSurfaceVariant,
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 6),
-        LayoutBuilder(
-          builder: (context, c) {
-            const labelW = 30.0;
-            const gap = 2.0;
-            // 화면이 넓으면 칸을 키우고, 좁으면 최소 크기로 가로 스크롤한다.
-            final cell = ((c.maxWidth - labelW) / weeks - gap).clamp(8.0, 14.0);
-            final step = cell + gap;
-            final gridW = labelW + weeks * step;
-            // 월 라벨: 그 달 1일이 속한 주 열 위치에 표시
-            final monthCols = <int, int>{};
-            for (var m = 1; m <= 12; m++) {
-              final col =
-                  DateTime(_year, m, 1).difference(firstSunday).inDays ~/ 7;
-              monthCols[col] = m;
-            }
-            final content = SizedBox(
-              width: gridW,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  SizedBox(
-                    height: 16,
-                    child: Stack(
-                      children: [
-                        for (final entry in monthCols.entries)
-                          Positioned(
-                            left: labelW + entry.key * step,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 3,
-                              ),
-                              decoration: entry.value ==
-                                      (_year == DateTime.now().year
-                                          ? DateTime.now().month
-                                          : _selected.month)
-                                  ? BoxDecoration(
-                                      color: theme.colorScheme.primaryContainer,
-                                      border: Border.all(
-                                        color: theme.colorScheme.primary,
-                                        width: 1.4,
-                                      ),
-                                      borderRadius: BorderRadius.circular(4),
-                                    )
-                                  : null,
-                              child: Text(
-                                '${entry.value}월',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: entry.value ==
-                                          (_year == DateTime.now().year
-                                              ? DateTime.now().month
-                                              : _selected.month)
-                                      ? FontWeight.w900
-                                      : null,
-                                  color: entry.value ==
-                                          (_year == DateTime.now().year
-                                              ? DateTime.now().month
-                                              : _selected.month)
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.onSurfaceVariant,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  for (var row = 0; row < 7; row++)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: gap),
-                      child: Row(
-                        children: [
-                          SizedBox(
-                            width: labelW,
-                            child: Text(
-                              row == 1
-                                  ? '월'
-                                  : row == 3
-                                      ? '수'
-                                      : row == 5
-                                          ? '금'
-                                          : '',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ),
-                          for (var col = 0; col < weeks; col++)
-                            Builder(
-                              builder: (_) {
-                                final day = firstSunday.add(
-                                  Duration(days: col * 7 + row),
-                                );
-                                if (day.year != _year) {
-                                  return SizedBox(width: step, height: cell);
-                                }
-                                final n =
-                                    counts['${day.month}-${day.day}'] ?? 0;
-                                final favoriteN =
-                                    favoriteCounts['${day.month}-${day.day}'] ??
-                                        0;
-                                final pastDay = _isPastDay(day);
-                                final isToday = _sameDay(day, DateTime.now());
-                                final isSelectedDay = _sameDay(day, _selected);
-                                return Padding(
-                                  padding: const EdgeInsets.only(right: gap),
-                                  child: Tooltip(
-                                    message:
-                                        '${day.month}월 ${day.day}일 $label $n건'
-                                        '${favoriteN > 0 ? ' · 즐겨찾기 $favoriteN건' : ''}',
-                                    child: InkWell(
-                                      onTap: () =>
-                                          setState(() => _selected = day),
-                                      child: Container(
-                                        width: cell,
-                                        height: cell,
-                                        decoration: BoxDecoration(
-                                          color: cellColor(n, past: pastDay),
-                                          borderRadius:
-                                              BorderRadius.circular(2),
-                                          border: isSelectedDay
-                                              ? Border.all(
-                                                  color:
-                                                      theme.colorScheme.primary,
-                                                  width: 2.2,
-                                                )
-                                              : isToday
-                                                  ? Border.all(
-                                                      color: theme.colorScheme
-                                                          .onSurface,
-                                                      width: 1.2,
-                                                    )
-                                                  : n == 0
-                                                      ? Border.all(
-                                                          color: Colors
-                                                              .grey.shade300,
-                                                        )
-                                                      : null,
-                                        ),
-                                        alignment: Alignment.center,
-                                        child: favoriteN > 0
-                                            ? Icon(
-                                                Icons.star,
-                                                size: cell,
-                                                // 즐겨찾기 별은 지난 날짜여도
-                                                // 노란색 마크로 구분한다.
-                                                color: favoriteStarColor,
-                                                shadows: const [
-                                                  Shadow(
-                                                    color: Color(0xFF5D4037),
-                                                    blurRadius: 2,
-                                                  ),
-                                                ],
-                                              )
-                                            : null,
-                                      ),
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                        ],
-                      ),
-                    ),
-                ],
-              ),
-            );
-            if (gridW <= c.maxWidth) return content;
-            // 모바일처럼 표가 화면보다 넓으면, 올해는 이번 달,
-            // 다른 해는 선택한 달이 보이도록 가로 스크롤을 맞춘다.
-            // 연도/달/화면 너비가 바뀔 때만 이동하고, 사용자가 직접
-            // 스크롤한 뒤의 재빌드에서는 위치를 되돌리지 않는다.
-            final now = DateTime.now();
-            final targetMonth = _year == now.year ? now.month : _selected.month;
-            final targetCol = DateTime(_year, targetMonth, 1)
-                    .difference(firstSunday)
-                    .inDays ~/
-                7;
-            final ctrl = _grassScrollCtrls.putIfAbsent(
-              type,
-              () => ScrollController(),
-            );
-            final scrollKey = '$_year|$targetMonth|${c.maxWidth.round()}';
-            if (_grassScrolledKey[type] != scrollKey) {
-              _grassScrolledKey[type] = scrollKey;
-              final maxOffset = gridW - c.maxWidth;
-              final offset = (labelW + targetCol * step - c.maxWidth * 0.35)
-                  .clamp(0.0, maxOffset);
-              WidgetsBinding.instance.addPostFrameCallback((_) {
-                if (!mounted || !ctrl.hasClients) return;
-                if (_grassScrolledKey[type] != scrollKey) return;
-                ctrl.jumpTo(offset.clamp(0.0, ctrl.position.maxScrollExtent));
-              });
-            }
-            // 표가 화면보다 넓으면 스크롤바를 항상 보여 옆으로 넘겨 볼 수 있게 한다.
-            return Scrollbar(
-              controller: ctrl,
-              thumbVisibility: true,
-              child: SingleChildScrollView(
-                controller: ctrl,
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.only(bottom: 12),
-                child: content,
-              ),
-            );
-          },
-        ),
-      ],
-    );
   }
 
   Widget _dayCell(
@@ -4457,32 +4036,4 @@ class _CalendarViewState extends State<CalendarView> {
     );
   }
 
-  Widget _typeChip(Color c, String label) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-      decoration: BoxDecoration(
-        color: c.withValues(alpha: 0.12),
-        border: Border.all(color: c.withValues(alpha: 0.5)),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          SquareDot(color: c, size: 8),
-          const SizedBox(width: 5),
-          Flexible(
-            child: Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: c,
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
