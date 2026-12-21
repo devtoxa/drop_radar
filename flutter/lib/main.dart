@@ -90,11 +90,17 @@ class PrizeEvent {
   final String? description;
   final List<String> searchTags; // 사전 분석 태그 (없으면 빈 목록)
   // 상태는 status 하나로만 받는다.
-  // tracking(추적중)/robots_blocked(직접 확인 필요)/unverified(미확인)/complete
-  // 앱 화면에는 ?/! 기호를 표시하지 않는다.
+  // tracking/robots_blocked/unverified/complete
+  // 앱 화면의 날짜 누락 문구는 추적중/직접 확인 필요 두 값만 쓴다.
   final String? status;
   bool get robotsBlocked => status == 'robots_blocked';
   bool get isUnverified => status == 'unverified';
+
+  /// 날짜가 없을 때 기간 줄에 넣는 문구.
+  /// robots 차단과 근거 부족(unverified)은 직접 확인 필요,
+  /// 그 밖의 추적 중인 항목은 추적중으로 표시한다.
+  String get missingDateText =>
+      (robotsBlocked || isUnverified) ? '직접 확인 필요' : '추적중';
   bool get isTrackingOrBlocked =>
       status == 'tracking' || robotsBlocked || isUnverified;
   /// 알려진 날짜가 하나라도 있는지. 캘린더에는 날짜 있는 항목만 넣는다.
@@ -521,25 +527,30 @@ class ExpiredBadge extends StatelessWidget {
 bool isCompactWidth(BuildContext context) =>
     MediaQuery.sizeOf(context).width < 520;
 
-/// 모바일 기간 칸용 짧은 날짜: 올해면 MM.DD, 다른 해면 YY.MM.DD.
-/// 날짜 종류는 색 범례(■ 시작 ■ 마감 ■ 발표)로 구분한다.
-String fmtDateShort(DateTime? d, {bool robotsBlocked = false}) {
-  if (d == null) return robotsBlocked ? '직접 확인 필요' : '추적중';
-  final mm = d.month.toString().padLeft(2, '0');
-  final dd = d.day.toString().padLeft(2, '0');
-  return d.year == DateTime.now().year ? '$mm.$dd' : '${d.year % 100}.$mm.$dd';
-}
-
 /// 사각형 점 마커 (범례·기간·캘린더·레이더 공용)
 class SquareDot extends StatelessWidget {
-  const SquareDot({super.key, required this.color, this.size = 9});
+  const SquareDot({
+    super.key,
+    required this.color,
+    this.size = 9,
+    this.filled = true,
+  });
 
   final Color color;
   final double size;
 
+  /// false면 날짜 없음 표시인 빈 사각형(□)으로 그린다.
+  final bool filled;
+
   @override
-  Widget build(BuildContext context) =>
-      Container(width: size, height: size, color: color);
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          color: filled ? color : Colors.transparent,
+          border: filled ? null : Border.all(color: color, width: 1.4),
+        ),
+      );
 }
 
 /// ■ 시작일 ■ 마감일 ■ 발표일 ■ 지난 범례 (전부 사각형)
@@ -626,42 +637,31 @@ class PeriodLines extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 모바일에서는 "시작: 2026.12.18" 대신 범례 색 + "12.18"로 줄인다.
+    // 모바일에서도 년도까지 포함한 기존 세 줄 형식을 유지한다.
     final compact = isCompactWidth(context);
     Widget line(Color c, String label, DateTime? d) {
       final past = dimmed || isPastDate(d);
       final missing = d == null;
       final missingColor = const Color(0xFF757575);
-      final missingText = event.isUnverified
-          ? '미확인'
-          : event.robotsBlocked
-              ? '직접 확인 필요'
-              : '추적중';
+      final missingText = event.missingDateText;
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 1.5),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             SquareDot(
-              color: past
-                  ? Colors.grey.shade400
-                  : missing
-                      ? missingColor
-                      : c,
+              color: past ? Colors.grey.shade400 : c,
               size: 8,
+              filled: !missing,
             ),
             const SizedBox(width: 5),
             Flexible(
               child: Text(
-                missing
-                    ? (compact ? missingText : '$label: $missingText')
-                    : compact
-                        ? fmtDateShort(d)
-                        : '$label: ${fmtDate(d)}',
+                missing ? '$label: $missingText' : '$label: ${fmtDate(d)}',
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
-                  fontSize: fontSize,
+                  fontSize: compact && fontSize > 12 ? 12 : fontSize,
                   height: 1.3,
                   fontWeight: missing && !past ? FontWeight.w700 : null,
                   color: past
@@ -2139,14 +2139,14 @@ class HelpPage extends StatelessWidget {
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
             '타이핑하는 동안에는 목록이 바뀌지 않습니다. 엔터를 치거나 검색 버튼을 누르면 그때 검색 결과로 넘어갑니다. 검색은 먼저 키워드가 경품명·이벤트명 등에 정확히 일치하는 항목을 찾습니다. 정확히 일치하는 결과가 없으면 검색 태그·동의어·초성·글자 유사도로 비슷한 항목을 찾아 "비슷한 검색 결과"라고 표시해 보여줍니다. 단, 카테고리나 즐겨찾기 필터가 걸린 상태에서는 비슷한 결과를 띄우지 않습니다. 초성(ㅇㅇㅍㄷ)으로 검색해도 아이패드 같은 단어가 걸립니다. "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
-            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 행을 누르면 이동 확인 후 원본 이벤트 페이지가 열립니다. 모바일에서는 기간이 범례 색(■ 시작 ■ 마감 ■ 발표)과 짧은 날짜(예: 12.18)로 표시됩니다.',
+            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 행을 누르면 이동 확인 후 원본 이벤트 페이지가 열립니다. 기간은 모바일에서도 시작·마감·발표 세 줄로 년도까지 표시됩니다(예: 시작: 2026.12.21). 날짜가 없는 줄은 빈 사각형과 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
           ]),
           _section('캘린더 사용법', Icons.calendar_month, const [
             '상단 탭에서 오늘/주간/월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 오늘 탭은 시작/마감/발표 내부 탭을 눌러 아래 목록을 종류별로 바꿔 보고 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 오늘 탭 목록 행을 누르면 모달 없이 이동 확인 후 이벤트 페이지로 이동하고, 주간/월간/연간 칸을 누르면 그날 이벤트 모달이 해당 종류 필터로 열립니다.',
             '날짜 칸 안에는 이벤트명 글자 없이 색 아이콘만 표시됩니다. 초록은 시작, 빨강은 마감, 파랑은 발표이고, 아이콘이 많으면 "+N건"으로 축약됩니다. 어떤 이벤트인지는 날짜를 눌러 모달에서 확인하세요.',
             '선택한 오늘/주간/월간/연간 탭, 오늘 탭의 전체/시작/마감/발표 칸, 날짜 모달의 종류 칩, 주간/월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 오늘 탭에서는 선택한 종류와 날짜(예: 마감 2026.12.21)가 칸과 목록 제목에 함께 표시됩니다.',
             '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다.',
-            '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 빈 사각형과 추적중/미확인/직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
+            '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 빈 사각형과 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
           _section('레이더 사용법', Icons.radar, const [
@@ -2157,10 +2157,10 @@ class HelpPage extends StatelessWidget {
             '점을 누르면 모달로 이벤트 상세가 열립니다. 모달 아래 이전/다음 버튼으로 탐지된 이벤트를 페이징해 넘겨 볼 수 있습니다. 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있고, 모달에서 즐겨찾기와 이벤트 페이지 이동도 할 수 있습니다.',
           ]),
           _dateColorSection(),
-          _section('추적중·미확인·직접 확인 필요', Icons.help_outline, const [
-            '실제 경품명이 확인된 이벤트와 함께, 추적중·미확인·직접 확인 필요 항목도 Search 검색 결과에 함께 나옵니다. 날짜가 없는 칸은 빈 사각형으로 표시됩니다.',
-            '경품명은 확인됐지만 날짜를 robots.txt 제한으로 확인하지 못한 항목은 "직접 확인 필요"로 표시됩니다. 링크를 눌러 직접 확인하세요.',
-            '의미분석 후에도 응모 방법·기간·경품 근거가 부족한 항목은 "미확인"으로 표시됩니다. 실제 응모가 가능한지 링크에서 직접 확인하세요.',
+          _section('추적중·직접 확인 필요', Icons.help_outline, const [
+            '실제 경품명이 확인된 이벤트와 함께, 날짜를 아직 확인 중인 항목도 Search 검색 결과에 함께 나옵니다. 날짜가 없는 줄은 빈 사각형과 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
+            '날짜를 아직 찾지 못해 수집·의미분석으로 계속 확인 중인 항목은 "추적중"으로 표시됩니다.',
+            'robots.txt 제한으로 날짜를 확인하지 못했거나, 의미분석 후에도 응모 방법·기간·경품 근거가 부족한 항목은 "직접 확인 필요"로 표시됩니다. 링크를 눌러 직접 확인하세요.',
             '날짜가 하나도 없는 이벤트는 레이더와 캘린더에 표시하지 않고, Search·즐겨찾기 목록에서는 빈 사각형 3칸으로 보입니다.',
             '의미분석이 주기적으로 원본을 읽어 빈 날짜·상품명을 채워 나갑니다.',
           ]),
@@ -4816,9 +4816,7 @@ class _CalendarViewState extends State<CalendarView> {
                                 expired
                                     ? expiredColor
                                     : const Color(0xFF757575),
-                                e.isUnverified
-                                    ? '미확인 · ${e.missingDateLabels.join('·')} 누락'
-                                    : '${e.missingDateLabels.join('·')} 누락',
+                                '${e.missingDateText} · ${e.missingDateLabels.join('·')} 누락',
                               ),
                           ],
                         ),
@@ -5047,11 +5045,7 @@ class _RadarMarker {
         _RadarKind.start => '시작일',
         _RadarKind.end => '마감일',
         _RadarKind.announce => '발표일',
-        null => event.isUnverified
-            ? '미확인'
-            : event.robotsBlocked
-                ? '직접 확인 필요'
-                : '추적중',
+        null => event.missingDateText,
       };
 
   /// 점이 찍히는 직사각형 영역 안에서의 위치.
