@@ -287,7 +287,7 @@ flowchart LR
 
 ## 데이터베이스 구조 (Supabase)
 
-서울 리전(ap-northeast-2) 프로젝트의 public 테이블 5개와 관계입니다
+서울 리전(ap-northeast-2) 프로젝트의 public 테이블 6개와 관계입니다
 (Supabase Schema Visualizer, 2026-12-21).
 
 ![Supabase 데이터베이스 구조](docs/images/supabase-schema.svg)
@@ -297,6 +297,7 @@ flowchart LR
 - `prize_favorites`: 회원↔이벤트 연결만, `user_id` → `auth.users.id`, `event_id` → `prize_events.id`
 - `bot_settings`: 관리자 봇 on/off(관계선 없음, 관리자 이메일만 쓰기)
 - `app_visits`: 앱 방문 시각만 기록(개인 식별 정보 없음, 관리자 통계용)
+- `event_views`: 이벤트 조회 기록(event_id·시각만, Search 조회수 표시용)
 
 ### Supabase 테이블·컬럼 설명 (DESC)
 
@@ -350,6 +351,19 @@ flowchart LR
 | `id` | bigint, identity PK | 방문 기록 번호(자동 증가) |
 | `visited_at` | timestamptz, default now() | 방문 시각(이메일·IP 등 개인 식별 정보 없음) |
 
+
+**`event_views`** — 이벤트 조회 기록(Search 조회수 표시용, 관계선 없음)
+
+| 컬럼 | 타입 | 뜻 |
+|---|---|---|
+| `id` | bigint, identity PK | 조회 기록 번호(자동 증가) |
+| `event_id` | text, not null | 이벤트 guid |
+| `viewed_at` | timestamptz, default now() | 조회 시각(개인 식별 정보 없음) |
+
+Search 목록의 조회수·즐겨찾기 수는 RPC `event_popularity_counts()`가
+`event_views`와 `prize_favorites`를 이벤트별로 집계해 개수만 반환합니다.
+누가 조회/즐겨찾기했는지는 노출하지 않습니다.
+
 회원수·방문수 조회는 관리자 이메일만 호출할 수 있는 RPC
 `admin_member_count()`·`admin_visit_stats()`로 합니다. 방문 기록
 insert는 누구나 가능하고, 조회는 관리자 이메일만 가능합니다.
@@ -397,7 +411,9 @@ RSS를 가져와 Flutter 안에서 JSON 구조로 변환해 표시합니다. 하
   정확히 일치하는 결과가 없으면 검색 태그·동의어·유사도로 찾은
   "비슷한 검색 결과"를 표시합니다. 단, 카테고리·즐겨찾기 필터가 걸린
   상태에서는 비슷한 결과도 띄우지 않고 0건으로만 표시되며, "전체"에서
-  비슷한 결과도 없을 때만 다른 경품을 추천합니다
+  비슷한 결과도 없을 때만 다른 경품을 추천합니다. 각 행 아래에는
+  조회수와 즐겨찾기 수가 작은 숫자로 표시되며, 행을 누르면 조회
+  1회가 기록되고 이동 확인 모달이 열립니다.
 - **캘린더**: 오늘/주간/월간/연간 잔디 뷰. 날짜·칸 클릭 시 표 형태
   모달(종류 필터+페이징, 모바일 페이지당 5개), 즐겨찾기만 필터. 선택한 영역은 진한 테두리·배경색·체크 표시로 강조되고, 목록 표 안에서도 선택한 시작/마감/발표 날짜 줄만 종류 색 배경·왼쪽 색 막대·굵은 글자와 사각형 칸 테두리로 강조됩니다(전체 선택 시 강조 없음).
   연간 표는 모바일에서 올해는 이번 달, 다른 해는 선택한 달 위치로
@@ -424,7 +440,8 @@ RSS를 가져와 Flutter 안에서 JSON 구조로 변환해 표시합니다. 하
   리전(ap-northeast-2, ref `vsnxiflwjdhrkofzvejc`) 프로젝트 사용,
   테이블은 `event_categories`·`prize_events`(RSS guid PK)·
   `prize_favorites`(`auth.users` 연결만)·`bot_settings`(관리자 봇
-  on/off)·`app_visits`(방문 시각만) 정규화 구조에 RLS 적용
+  on/off)·`app_visits`(방문 시각만)·`event_views`(조회 기록)
+  정규화 구조에 RLS 적용
 - 소개 영상(유튜브 일부공개): https://youtu.be/2h_cSDLRL5Y
 - 네이버 블로그 소개 글: https://blog.naver.com/dev_toxa/224523871785
 - 로컬 실행: `flutter run -d chrome --web-port=8080` (포트 8080 고정)

@@ -251,3 +251,52 @@ revoke all on function public.admin_member_count() from public;
 revoke all on function public.admin_visit_stats() from public;
 grant execute on function public.admin_member_count() to authenticated;
 grant execute on function public.admin_visit_stats() to authenticated;
+
+-- ─────────────────────────────────────────────
+-- 8) 이벤트 조회수·즐겨찾기 수 (Search 목록 표시)
+--    조회 기록은 event_id와 시각만 남긴다(개인 식별 정보 없음).
+--    집계 RPC는 개수만 반환하며 누가 조회/즐겨찾기했는지는 노출하지 않는다.
+-- ─────────────────────────────────────────────
+create table if not exists public.event_views (
+  id bigint generated always as identity primary key,
+  event_id text not null,
+  viewed_at timestamptz not null default now()
+);
+
+create index if not exists event_views_event_idx
+  on public.event_views (event_id);
+
+alter table public.event_views enable row level security;
+
+drop policy if exists "event_views_insert" on public.event_views;
+create policy "event_views_insert" on public.event_views
+  for insert to anon, authenticated with check (true);
+
+grant insert on public.event_views to anon, authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+create or replace function public.event_popularity_counts()
+returns table (event_id text, view_count bigint, favorite_count bigint)
+language sql
+security definer
+set search_path = public
+as $$
+  select
+    coalesce(v.event_id, f.event_id) as event_id,
+    coalesce(v.view_count, 0) as view_count,
+    coalesce(f.favorite_count, 0) as favorite_count
+  from (
+    select event_id, count(*) as view_count
+    from public.event_views
+    group by event_id
+  ) v
+  full outer join (
+    select event_id, count(*) as favorite_count
+    from public.prize_favorites
+    group by event_id
+  ) f on f.event_id = v.event_id;
+$$;
+
+revoke all on function public.event_popularity_counts() from public;
+grant execute on function public.event_popularity_counts()
+  to anon, authenticated;

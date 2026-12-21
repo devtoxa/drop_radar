@@ -2395,7 +2395,7 @@ class HelpPage extends StatelessWidget {
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
             '타이핑하는 동안에는 목록이 바뀌지 않습니다. 엔터를 치거나 검색 버튼을 누르면 그때 검색 결과로 넘어갑니다. 검색은 먼저 키워드가 경품명·이벤트명 등에 정확히 일치하는 항목을 찾습니다. 정확히 일치하는 결과가 없으면 검색 태그·동의어·글자 유사도로 비슷한 항목을 찾아 "비슷한 검색 결과"라고 표시해 보여줍니다. 단, 카테고리나 즐겨찾기 필터가 걸린 상태에서는 비슷한 결과를 띄우지 않습니다. "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
-            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 행을 누르면 이동 확인 후 원본 이벤트 페이지가 열립니다. 기간은 모바일에서도 시작·마감·발표 세 줄로 년도까지 표시됩니다(예: 시작: 2026.12.21). 날짜가 없는 줄은 색상 칸 안의 흰색 ?/!와 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
+            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 각 행 아래에는 조회수와 즐겨찾기 수가 작은 숫자로 표시됩니다. 행을 누르면 조회 1회가 기록되고 이동 확인 후 원본 이벤트 페이지가 열립니다. 기간은 모바일에서도 시작·마감·발표 세 줄로 년도까지 표시됩니다(예: 시작: 2026.12.21). 날짜가 없는 줄은 색상 칸 안의 흰색 ?/!와 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
           ]),
           _section('캘린더 사용법', Icons.calendar_month, const [
             '상단 탭에서 오늘/주간/월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 오늘 탭은 시작/마감/발표 내부 탭을 눌러 아래 목록을 종류별로 바꿔 보고 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 연간 표에서 이벤트가 없는 칸은 채우지 않고 옅은 테두리만 표시하며, 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다. 오늘 탭 목록 행을 누르면 모달 없이 이동 확인 후 이벤트 페이지로 이동하고, 주간/월간/연간 칸을 누르면 그날 이벤트 모달이 해당 종류 필터로 열립니다.',
@@ -2521,11 +2521,72 @@ class SearchView extends StatefulWidget {
 class _SearchViewState extends State<SearchView> {
   static const _pageSize = 8;
 
+  // 이벤트별 조회수·즐겨찾기 수 (event_id 기준). RPC 집계 결과만 받으며
+  // 누가 조회/즐겨찾기했는지는 노출하지 않는다. null이면 아직 못 불러온 상태.
+  Map<String, int>? _viewCounts;
+  Map<String, int>? _favoriteCounts;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCounts();
+  }
+
   @override
   void didUpdateWidget(SearchView oldWidget) {
     super.didUpdateWidget(oldWidget);
     // 로그아웃하면 숨겨지는 "즐겨찾기만" 필터도 함께 끈다.
     if (!widget.isLoggedIn && _favoritesOnly) _favoritesOnly = false;
+    // 즐겨찾기를 바꾸면 즐겨찾기 수도 다시 집계한다.
+    if (oldWidget.favoriteIds.length != widget.favoriteIds.length ||
+        !oldWidget.favoriteIds.containsAll(widget.favoriteIds)) {
+      _loadCounts();
+    }
+  }
+
+  Future<void> _loadCounts() async {
+    if (!supabaseConfigured) return;
+    try {
+      await ensureSupabase();
+      final rows = await supabase.rpc('event_popularity_counts');
+      if (!mounted || rows is! List) return;
+      final views = <String, int>{};
+      final favorites = <String, int>{};
+      for (final row in rows) {
+        if (row is! Map) continue;
+        final id = row['event_id']?.toString();
+        if (id == null || id.isEmpty) continue;
+        views[id] = (row['view_count'] as num?)?.toInt() ?? 0;
+        favorites[id] = (row['favorite_count'] as num?)?.toInt() ?? 0;
+      }
+      setState(() {
+        _viewCounts = views;
+        _favoriteCounts = favorites;
+      });
+    } catch (_) {
+      // SQL 적용 전이거나 네트워크 오류면 숫자 자리에 –만 표시한다.
+    }
+  }
+
+  int? _groupCount(Map<String, int>? counts, PrizeEvent e) {
+    if (counts == null) return null;
+    var total = 0;
+    for (final id in favoriteGroupIds(e, widget.events)) {
+      total += counts[id] ?? 0;
+    }
+    return total;
+  }
+
+  Future<void> _recordView(PrizeEvent e) async {
+    if (!supabaseConfigured) return;
+    try {
+      await ensureSupabase();
+      await supabase.from('event_views').insert({'event_id': e.id});
+      if (!mounted || _viewCounts == null) return;
+      setState(() => _viewCounts![e.id] = (_viewCounts![e.id] ?? 0) + 1);
+    } catch (_) {
+      // 조회 기록 실패가 이동 확인을 막지 않게 조용히 무시한다.
+    }
   }
 
   final _searchCtrl = TextEditingController();
@@ -2927,7 +2988,10 @@ class _SearchViewState extends State<SearchView> {
           ),
         ),
         child: InkWell(
-          onTap: () => openEventLink(context, e),
+          onTap: () {
+            _recordView(e);
+            openEventLink(context, e);
+          },
           child: IntrinsicHeight(
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3002,6 +3066,23 @@ class _SearchViewState extends State<SearchView> {
                                 pastRow ? TextDecoration.lineThrough : null,
                           ),
                         ),
+                        const SizedBox(height: 5),
+                        Wrap(
+                          spacing: 10,
+                          runSpacing: 2,
+                          children: [
+                            _countLabel(
+                              Icons.visibility_outlined,
+                              '조회',
+                              _groupCount(_viewCounts, e),
+                            ),
+                            _countLabel(
+                              Icons.star_border,
+                              '즐겨찾기',
+                              _groupCount(_favoriteCounts, e),
+                            ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
@@ -3021,6 +3102,20 @@ class _SearchViewState extends State<SearchView> {
           ),
         ),
       ),
+    );
+  }
+
+  Widget _countLabel(IconData icon, String label, int? count) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 14, color: Colors.grey.shade600),
+        const SizedBox(width: 3),
+        Text(
+          '$label ${count ?? '–'}',
+          style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
+        ),
+      ],
     );
   }
 
