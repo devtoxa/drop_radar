@@ -338,7 +338,7 @@ class ColumnTest(unittest.TestCase):
         ns = {"dropradar": crawler.DROPRADAR_NS}
         node = root.find("./channel/item")
         self.assertEqual(node.findtext("dropradar:eventName", namespaces=ns), "테스트 이벤트")
-        self.assertEqual(node.findtext("dropradar:startDate", namespaces=ns), "추적중")
+        self.assertIn(node.findtext("dropradar:startDate", namespaces=ns), (None, ""))
         self.assertEqual(node.findtext("dropradar:prizeName", namespaces=ns), "상품권")
 
     def test_prune_disabled_sources(self):

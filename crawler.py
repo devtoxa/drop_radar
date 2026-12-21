@@ -2148,9 +2148,9 @@ def build_rss(items: list[dict], title: str, link: str, description: str, now: d
         ET.SubElement(node, "category").text = CATEGORIES.get(item.get("category", "etc"), "기타")
         ET.SubElement(node, f"{{{DROPRADAR_NS}}}eventName").text = (
             item.get("event_name") or item.get("title") or empty_display(item))
-        ET.SubElement(node, f"{{{DROPRADAR_NS}}}startDate").text = item.get("start_date") or empty_display(item)
-        ET.SubElement(node, f"{{{DROPRADAR_NS}}}endDate").text = item.get("end_date") or empty_display(item)
-        ET.SubElement(node, f"{{{DROPRADAR_NS}}}announceDate").text = item.get("announce_date") or empty_display(item)
+        ET.SubElement(node, f"{{{DROPRADAR_NS}}}startDate").text = item.get("start_date") or ""  # 날짜 필드는 날짜 또는 빈 값, 상태는 status로 구분
+        ET.SubElement(node, f"{{{DROPRADAR_NS}}}endDate").text = item.get("end_date") or ""  # 날짜 필드는 날짜 또는 빈 값, 상태는 status로 구분
+        ET.SubElement(node, f"{{{DROPRADAR_NS}}}announceDate").text = item.get("announce_date") or ""  # 날짜 필드는 날짜 또는 빈 값, 상태는 status로 구분
         ET.SubElement(node, f"{{{DROPRADAR_NS}}}prizeName").text = (
             item.get("prize_name") or item.get("prize") or empty_display(item))
         ET.SubElement(node, f"{{{DROPRADAR_NS}}}searchTags").text = (

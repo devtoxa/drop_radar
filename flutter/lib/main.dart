@@ -5509,15 +5509,19 @@ List<_RadarMarker> buildRadarMarkers(
           missingKindFilter.dateOf(e) != null) {
         continue;
       }
-      // 다른 날짜가 있으면 그 날짜 위치에, 하나도 없으면 바깥 구간에 찍는다.
+      // 다른 날짜가 있으면 그 날짜 위치에 찍는다. 날짜가 하나도 없으면
+      // 한달↑ 구간을 선택했을 때만 바깥 구간에 찍는다.
       if (e.hasAnyDate) {
         if (bestDays == null) continue;
         if (!includesDays(bestDays)) continue;
+      } else if (!includesDays(null)) {
+        continue;
       }
     } else if (!e.hasAnyDate) {
-      // 날짜가 하나도 없는 항목은 [?]/[!] 마커로 바깥 구간에 표시한다.
-      // 날짜 종류 필터가 걸려 있으면 그 날짜가 있는 항목만 남긴다.
+      // 날짜가 하나도 없는 항목은 오늘/내일/이번주/한달 구간에 넣지
+      // 않는다. 한달↑를 선택했을 때만 [?]/[!] 마커로 바깥 구간에 표시한다.
       if (kindFilters.isNotEmpty) continue;
+      if (!includesDays(null)) continue;
     } else {
       if (bestDays == null) continue;
       if (!includesDays(bestDays)) continue;

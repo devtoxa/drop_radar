@@ -106,9 +106,9 @@ guid 단위로 병합(`crawler.py --merge-archives`)해 출력물을 재생성�
 | `description` | 사람이 읽는 요약(이벤트명·시작일·종료일·발표일·경품명·출처·태그·원본 주소) | 줄바꿈 문자열 | 날짜·경품이 없으면 그 줄에 `추적중`/`직접 확인 필요` |
 | `category` | 카테고리 표시명 | PC/IT·가전·디지털·생활·식품·여행·숙박·자동차·모빌리티·문화·티켓·뷰티·패션·기타 | 미분류면 `기타` |
 | `dropradar:eventName` | 이벤트명 | 문자열 | 없으면 제목, 그래도 없으면 `추적중`/`직접 확인 필요` |
-| `dropradar:startDate` | 이벤트 시작일 | `YYYY-MM-DD` | `추적중`(확인 중) 또는 `직접 확인 필요`(robots 차단) |
-| `dropradar:endDate` | 응모 마감일 | `YYYY-MM-DD` | 위와 같음 |
-| `dropradar:announceDate` | 당첨 발표일 | `YYYY-MM-DD` | 위와 같음 |
+| `dropradar:startDate` | 이벤트 시작일 | `YYYY-MM-DD` | 빈 값(상태는 `status`로 구분: 추적중/직접 확인 필요) |
+| `dropradar:endDate` | 응모 마감일 | `YYYY-MM-DD` | 빈 값(위와 같음) |
+| `dropradar:announceDate` | 당첨 발표일 | `YYYY-MM-DD` | 빈 값(위와 같음) |
 | `dropradar:prizeName` | 실제 경품명(메인 상품 최대 3개) | 문자열 | `추적중`/`직접 확인 필요` (앱에서는 추적중·직접 확인 필요 항목만 예외 표시) |
 | `dropradar:searchTags` | 의미분석이 뽑은 검색 키워드 | 쉼표 구분, 최대 8개 | 빈 문자열 = 아직 의미분석 전이거나 태그 없음 |
 | `dropradar:status` | 항목 상태(아래 표) | 열거값 | 비지 않음 |
