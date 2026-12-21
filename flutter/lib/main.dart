@@ -292,6 +292,7 @@ List<PrizeEvent> dedupeSameEvents(
   List<PrizeEvent> pool,
 ) {
   final groups = sameEventGroups(pool);
+  final seen = <String>{};
   return [
     for (final e in events)
       if (!(groups[e.id] ?? {e.id}).any(seen.contains))
