@@ -2206,6 +2206,7 @@ class HelpPage extends StatelessWidget {
             '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 전체 필터에서는 이벤트마다 시작·마감·발표 마커가 찍혀 점선으로 이어지고, 종류 필터에서는 그 종류 마커만 찍힙니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 중심 쪽 사각형 테두리 구역은 오늘 영역으로, 가장 가까운 날짜가 오늘인 이벤트는 이 안에 찍힙니다. 왼쪽 위 범례는 전체·오늘 영역 뒤에 시작·마감·발표 종류별로 묶여 있고, 각 종류마다 날짜 있음(채움)·추적(?)·확인 필요(!)를 고를 수 있습니다. 날짜가 하나도 없는 이벤트는 바깥쪽 구간에 [?] 또는 [!] 사각 마커로 표시됩니다. 전체 필터에서는 같은 이벤트의 시작·마감·발표 마커를 가까운 위치에 찍어 점선으로 이어 그래프처럼 연결하고, 종류를 하나만 고르면 그 마커만 표시하며 연결선은 없습니다.',
             '레이더 배경은 검은색이고, 마커는 전부 사각형입니다. 날짜가 있는 이벤트는 가장 가까운 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)으로 꽉 채우고, 날짜가 하나도 없는 이벤트는 초록 칸에 흰색 ?(추적중) 또는 빨강 칸에 흰색 !(직접 확인 필요)를 넣습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 상품명·이벤트명은 마커를 눌렀을 때 모달에서 확인하세요.',
             '레이더는 검은 배경에 녹색 스캔이 돕니다. 왼쪽 범례는 전체·오늘 영역 뒤에 시작·마감·발표 종류별로 묶여 있고, 각 종류의 날짜 있음·추적(?)·확인 필요(!)를 누르면 해당 항목만 걸러 보고 다시 누르면 해제됩니다. 지난 이벤트는 레이더에 표시하지 않습니다. 범례 맨 앞 전체를 누르면 날짜 종류·추적중/직접 확인 필요·즐겨찾기 필터가 모두 해제되어 전체 상태로 돌아갑니다(기간 필터는 유지). 즐겨찾기를 누르면 즐겨찾기한 이벤트만 볼 수 있습니다(로그인 필요). 왼쪽 위 토글 버튼으로 필터 그룹 패널 전체를 접어 레이더를 넓게 볼 수 있고, 접힌 상태에서는 적용 중 필터 개수가 배지로 표시됩니다.',
+            '오른쪽 아래 기간 선택은 0(오늘만)·1(1일 이내)·7(7일 이내, 기본값)·한달(한달 이내)·한달↑(한달 이상 날짜와 날짜 없는 항목)입니다.',
             '핀치·마우스 휠로 확대/축소하고 드래그로 이동할 수 있습니다. 확대·이동 중에도 패널 배경색이 화면 전체를 채워 흰 여백이 드러나지 않습니다.',
             '사각 마커를 누르면 모달로 이벤트 상세가 열립니다. 모달 아래 이전/다음 버튼으로 탐지된 이벤트를 페이징해 넘겨 볼 수 있습니다. 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있고, 모달에서 즐겨찾기와 이벤트 페이지 이동도 할 수 있습니다.',
           ]),
@@ -5116,17 +5117,31 @@ extension _RadarKindX on _RadarKind {
       };
 }
 
-/// 레이더 날짜 범위 필터
+/// 레이더 날짜 범위 필터: 0(오늘만)·1(1일 이내)·7(7일 이내)·
+/// 한달(한달 이내)·한달↑(한달 이상). 기본값은 7일.
 enum _RadarRange {
-  week('7일'),
+  today('0'),
+  day1('1'),
+  week('7'),
   month('한달'),
-  all('전체');
+  overMonth('한달↑');
 
   const _RadarRange(this.label);
   final String label;
 
+  /// 상태 문구용 설명 (레이블과 실제 동작 일치).
+  String get description => switch (this) {
+        _RadarRange.today => '오늘',
+        _RadarRange.day1 => '1일 이내',
+        _RadarRange.week => '7일 이내',
+        _RadarRange.month => '한달 이내',
+        _RadarRange.overMonth => '한달 이상',
+      };
+
   /// 범위별 링 (비율, 라벨). 구간 배치(bandFor)와 같은 경계를 쓴다.
   List<(double, String)> get rings => switch (this) {
+        _RadarRange.today => const [(0.95, '오늘')],
+        _RadarRange.day1 => const [(0.55, '오늘'), (0.95, '1일')],
         _RadarRange.week => const [
             (0.34, '1일'),
             (0.52, '3일'),
@@ -5138,7 +5153,11 @@ enum _RadarRange {
             (0.58, '15일'),
             (0.95, '한달'),
           ],
-        _RadarRange.all => const [(0.45, '7일'), (0.70, '한달'), (0.95, '전체')],
+        _RadarRange.overMonth => const [
+            (0.45, '한달↑'),
+            (0.70, '두달'),
+            (0.95, '세달↑'),
+          ],
       };
 
   /// 남은 일수가 속한 날짜 링 구간.
@@ -5149,16 +5168,19 @@ enum _RadarRange {
   /// 날짜가 먼 경향을 약하게 남기는 데만 쓴다.
   (int, double, double, double) bandFor(int? days) {
     if (days == null) {
-      // 날짜 없는 항목은 바깥쪽 구간에 [?]/[!] 사각 마커로 표시한다.
-      return switch (this) {
-        _RadarRange.week => (3, 0.72, 0.95, 0.5),
-        _RadarRange.month => (2, 0.58, 0.95, 0.5),
-        _RadarRange.all => (2, 0.70, 0.95, 0.5),
-      };
+      // 날짜 없는 항목은 한달↑ 범위의 바깥쪽 구간에 [?]/[!]로 표시한다.
+      return (2, 0.70, 0.95, 0.5);
     }
     // 오늘(D-0)은 중심 쪽 사각형 오늘 영역 안에 따로 찍는다.
-    if (days == 0) return (99, 0.06, 0.26, 0.5);
+    // 0 범위에서는 오늘 영역을 넓게 써서 마커가 겹치지 않게 한다.
+    if (days == 0) {
+      return this == _RadarRange.today
+          ? (99, 0.06, 0.90, 0.5)
+          : (99, 0.06, 0.26, 0.5);
+    }
     return switch (this) {
+      _RadarRange.today => (99, 0.06, 0.90, 0.5),
+      _RadarRange.day1 => (0, 0.34, 0.95, 0.5),
       _RadarRange.week => days <= 1
           ? (0, 0.28, 0.34, 0.5)
           : days <= 3
@@ -5171,24 +5193,21 @@ enum _RadarRange {
           : days <= 15
               ? (1, 0.38, 0.58, (days - 8 + 0.5) / 8)
               : (2, 0.58, 0.95, (days - 16 + 0.5) / 15),
-      _RadarRange.all => days <= 7
-          ? (0, 0.28, 0.45, days / 8)
-          : days <= 30
-              ? (1, 0.40, 0.70, (days - 8 + 0.5) / 23)
-              : (
-                  2,
-                  0.70,
-                  0.95,
-                  0.1 + math.min((days - 31) / 60, 1.0) * 0.8,
-                ),
+      _RadarRange.overMonth => days <= 60
+          ? (0, 0.28, 0.45, (days - 31) / 30)
+          : days <= 90
+              ? (1, 0.45, 0.70, (days - 61) / 30)
+              : (2, 0.70, 0.95, 0.1 + math.min((days - 91) / 90, 1.0) * 0.8),
     };
   }
 
   bool includes(int? days) => switch (this) {
+        _RadarRange.today => days == 0,
+        _RadarRange.day1 => days != null && days <= 1,
         _RadarRange.week => days != null && days <= 7,
         _RadarRange.month => days != null && days <= 30,
-        // 전체: 30일 초과까지 전부 (날짜 없는 항목은 바깥 구간에 표시)
-        _RadarRange.all => true,
+        // 한달↑: 한달(30일) 초과 날짜와 날짜 없는 항목([?]/[!])
+        _RadarRange.overMonth => days == null || days > 30,
       };
 }
 
@@ -5555,7 +5574,8 @@ List<_RadarMarker> buildRadarMarkers(
       math.sqrt(count * math.max(0.6, math.min(1.8, aspect))).ceil(),
     );
     final rows = (count / cols).ceil();
-    const extent = 0.20; // 오늘 영역(0.26) 안쪽 여백
+    // 0 범위에서는 오늘 영역이 넓어 격자도 넓게 펼친다.
+    final extent = todayPlacements.first.candidate.outer > 0.5 ? 0.78 : 0.20;
     for (var i = 0; i < count; i++) {
       final col = i % cols;
       final row = i ~/ cols;
@@ -6085,11 +6105,11 @@ class _RadarViewState extends State<RadarView>
         );
         final statusText = markers.isEmpty
             ? (_favoritesOnly
-                ? '${_range.label} 범위 즐겨찾기 이벤트가 없습니다.'
-                : '${_range.label} 범위 탐지된 이벤트가 없습니다.')
+                ? '${_range.description} 범위 즐겨찾기 이벤트가 없습니다.'
+                : '${_range.description} 범위 탐지된 이벤트가 없습니다.')
             : size.width < 520
                 ? '${markers.map((m) => m.event.id).toSet().length}개 탐지 중'
-                : '${_favoritesOnly ? '즐겨찾기 · ' : ''}${_range.label} · '
+                : '${_favoritesOnly ? '즐겨찾기 · ' : ''}${_range.description} · '
                     '${_kindFilter?.label ?? (_missingSymbolFilter != null ? '${_missingKindFilter?.shortLabel ?? ''} ${_missingSymbolFilter == '?' ? '추적중' : '직접 확인 필요'}' : '전체')} · '
                     '이벤트 ${markers.map((m) => m.event.id).toSet().length}개 탐지 중 · 사각 마커를 눌러 상세를 보세요.';
         return Stack(
@@ -6134,6 +6154,8 @@ class _RadarViewState extends State<RadarView>
                         sweepAngle: _scan.value * 2 * math.pi - math.pi / 2,
                         showGroupLines:
                             _kindFilter == null && _missingSymbolFilter == null,
+                        todayFraction:
+                            _range == _RadarRange.today ? 0.90 : 0.26,
                       ),
                     ),
                   ),
@@ -6180,7 +6202,7 @@ class _RadarViewState extends State<RadarView>
                                       label: '전체',
                                       // 전체는 종류·상태·즐겨찾기 필터가
                                       // 모두 해제된 상태일 때만 선택 표시.
-                                      // 기간 필터(7일/한달/전체)는 유지한다.
+                                      // 기간 필터(0/1/7/한달/한달↑)는 유지한다.
                                       selected: !_favoritesOnly &&
                                           _kindFilter == null &&
                                           _missingSymbolFilter == null &&
@@ -6448,6 +6470,7 @@ class _RadarPainter extends CustomPainter {
     required this.plotRect,
     required this.sweepAngle,
     this.showGroupLines = false,
+    this.todayFraction = 0.26,
   });
 
   final List<_RadarMarker> markers;
@@ -6461,6 +6484,9 @@ class _RadarPainter extends CustomPainter {
 
   /// 전체 필터에서 같은 이벤트의 시작·마감·발표 마커를 점선으로 잇는다.
   final bool showGroupLines;
+
+  /// 오늘 영역 크기 비율 (0 범위에서는 넓게).
+  final double todayFraction;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -6517,8 +6543,8 @@ class _RadarPainter extends CustomPainter {
     // 오늘 날짜 이벤트 마커는 이 영역 안에 찍힌다.
     final todayRect = Rect.fromCenter(
       center: center,
-      width: plotRect.width * 0.26,
-      height: plotRect.height * 0.26,
+      width: plotRect.width * todayFraction,
+      height: plotRect.height * todayFraction,
     );
     canvas.drawRect(
       todayRect,
@@ -6544,9 +6570,12 @@ class _RadarPainter extends CustomPainter {
       textDirection: TextDirection.ltr,
     )..layout();
     // 레이블은 오늘 영역 밖에 두어 마커와 겹치지 않게 한다.
+    // 0 범위처럼 영역이 넓으면 안쪽 왼쪽 위에 둔다.
     todayTp.paint(
       canvas,
-      Offset(todayRect.left, todayRect.top - todayTp.height - 3),
+      todayFraction > 0.5
+          ? Offset(todayRect.left + 4, todayRect.top + 3)
+          : Offset(todayRect.left, todayRect.top - todayTp.height - 3),
     );
 
     // 스캐너: 회전하는 빛줄기 + 잔상 부채꼴
