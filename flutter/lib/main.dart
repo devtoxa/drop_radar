@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:typed_data' show ByteData;
 import 'dart:math' as math;
 
-import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/foundation.dart' show kIsWeb, visibleForTesting;
 import 'package:flutter/services.dart'
     show
         FontLoader,
@@ -39,6 +39,10 @@ bool get supabaseConfigured =>
     !supabasePublishableKey.startsWith('YOUR_');
 
 bool _supabaseReady = false;
+
+/// 위젯 테스트에서 Supabase 네트워크·자동 갱신 타이머를 만들지 않게 끈다.
+@visibleForTesting
+bool debugDisableSupabaseLoads = false;
 
 /// Supabase 초기화 (한 번만). 키를 넣고 핫 리로드만 한 경우에도
 /// 로그인 시점에 초기화가 보장되도록 따로 분리해 둠.
@@ -797,9 +801,9 @@ class PeriodSquares extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         cell(startColor, '시작', event.startDate),
-        const SizedBox(width: 8),
+        const SizedBox(width: 6),
         cell(endColor, '마감', event.endDate),
-        const SizedBox(width: 8),
+        const SizedBox(width: 6),
         cell(announceColor, '발표', event.announceDate),
       ],
     );
@@ -3047,7 +3051,7 @@ class _SearchViewState extends State<SearchView> {
   }
 
   Future<void> _loadSources() async {
-    if (!supabaseConfigured) return;
+    if (!supabaseConfigured || debugDisableSupabaseLoads) return;
     try {
       await ensureSupabase();
       final rows = await supabase.from('bot_settings').select('key,value');
@@ -3083,7 +3087,7 @@ class _SearchViewState extends State<SearchView> {
   }
 
   Future<void> _loadCounts() async {
-    if (!supabaseConfigured) return;
+    if (!supabaseConfigured || debugDisableSupabaseLoads) return;
     try {
       await ensureSupabase();
       final rows = await supabase.rpc('event_popularity_counts');
@@ -3384,20 +3388,21 @@ class _SearchViewState extends State<SearchView> {
     );
   }
 
-  Widget _headerCell(String text, {int flex = 1, bool center = false}) {
-    return Expanded(
-      flex: flex,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        decoration: const BoxDecoration(
-          color: headerGreen,
-          border: Border(right: BorderSide(color: Color(0xFFBFE6CF))),
-        ),
-        child: Text(
-          text,
-          textAlign: center ? TextAlign.center : TextAlign.left,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
-        ),
+  // Expanded를 여기서 반환하면 SizedBox(width:...) 안에 넣는 고정 너비
+  // 셀(조회·즐겨찾기·상태)에서 ParentData 오류가 나 화면이 회색으로 덮인다.
+  // 셀 자체만 반환하고, 늘어나는 이벤트명 셀은 호출 쪽에서 Expanded로 감싼다.
+  Widget _headerCell(String text, {bool center = false}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: const BoxDecoration(
+        color: headerGreen,
+        border: Border(right: BorderSide(color: Color(0xFFBFE6CF))),
+      ),
+      child: Text(
+        text,
+        textAlign: center ? TextAlign.center : TextAlign.left,
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
       ),
     );
   }
@@ -3422,7 +3427,7 @@ class _SearchViewState extends State<SearchView> {
               child: const Icon(Icons.star, size: 17, color: favoriteStarColor),
             ),
           ),
-          _headerCell('이벤트명', flex: 6),
+          Expanded(flex: 6, child: _headerCell('이벤트명')),
           SizedBox(width: compact ? 42 : 54, child: _headerCell('조회', center: true)),
           SizedBox(
               width: compact ? 48 : 72,
@@ -3826,20 +3831,21 @@ class FavoritesView extends StatelessWidget {
     );
   }
 
-  Widget _headerCell(String text, {int flex = 1, bool center = false}) {
-    return Expanded(
-      flex: flex,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
-        decoration: const BoxDecoration(
-          color: headerGreen,
-          border: Border(right: BorderSide(color: Color(0xFFBFE6CF))),
-        ),
-        child: Text(
-          text,
-          textAlign: center ? TextAlign.center : TextAlign.left,
-          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
-        ),
+  // Expanded를 여기서 반환하면 SizedBox(width:...) 안에 넣는 고정 너비
+  // 셀(조회·즐겨찾기·상태)에서 ParentData 오류가 나 화면이 회색으로 덮인다.
+  // 셀 자체만 반환하고, 늘어나는 이벤트명 셀은 호출 쪽에서 Expanded로 감싼다.
+  Widget _headerCell(String text, {bool center = false}) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+      decoration: const BoxDecoration(
+        color: headerGreen,
+        border: Border(right: BorderSide(color: Color(0xFFBFE6CF))),
+      ),
+      child: Text(
+        text,
+        textAlign: center ? TextAlign.center : TextAlign.left,
+        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
       ),
     );
   }
@@ -3864,7 +3870,7 @@ class FavoritesView extends StatelessWidget {
               child: const Icon(Icons.star, size: 17, color: favoriteStarColor),
             ),
           ),
-          _headerCell('이벤트명', flex: 6),
+          Expanded(flex: 6, child: _headerCell('이벤트명')),
           SizedBox(width: compact ? 88 : 96, child: _headerCell('상태', center: true)),
         ],
       ),
