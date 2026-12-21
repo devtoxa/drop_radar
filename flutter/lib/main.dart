@@ -507,6 +507,7 @@ String fmtDate(DateTime? d, {bool robotsBlocked = false}) => d == null
 const startColor = Color(0xFF03C75A); // 시작일 초록
 const endColor = Color(0xFFE5484D); // 마감일 빨강
 const announceColor = Color(0xFF2F6FED); // 발표일 파랑
+const favoriteStarColor = Color(0xFFFFC107); // 즐겨찾기 별 노란색 (앱 전체 공통)
 const headerGreen = Color(0xFFF2F2F2); // 표 헤더 연회색
 const expiredColor = Color(0xFF9AA0A6); // 지난 이벤트 회색 (Search·캘린더·즐겨찾기)
 
@@ -606,7 +607,7 @@ class SquareDot extends StatelessWidget {
                   color: Colors.white,
                   fontSize: size * 0.72,
                   height: 1,
-                  fontWeight: FontWeight.w900,
+                  fontWeight: FontWeight.w600,
                 ),
               ),
       );
@@ -665,26 +666,15 @@ class DateLegend extends StatelessWidget {
         kindGroup(endColor, compact ? '마감' : '마감일'),
         kindGroup(announceColor, compact ? '발표' : '발표일'),
         item(expiredColor, '지난'),
-        if (showFavoriteLegend) ...[
+        if (showFavoriteLegend)
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.star, size: 13, color: startColor),
-              const Icon(Icons.star, size: 13, color: endColor),
-              const Icon(Icons.star, size: 13, color: announceColor),
+              const Icon(Icons.star, size: 14, color: Color(0xFFFFC107)),
               const SizedBox(width: 4),
               Text('즐겨찾기', style: TextStyle(fontSize: compact ? 12 : 13)),
             ],
           ),
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.star, size: 13, color: Colors.grey.shade500),
-              const SizedBox(width: 4),
-              Text('지난 즐겨찾기', style: TextStyle(fontSize: compact ? 12 : 13)),
-            ],
-          ),
-        ],
       ],
     );
   }
@@ -1484,7 +1474,7 @@ class _HomePageState extends State<HomePage> {
                   value: 'favorites',
                   child: Row(
                     children: [
-                      Icon(Icons.star, size: 18, color: Colors.amber),
+                      Icon(Icons.star, size: 18, color: favoriteStarColor),
                       SizedBox(width: 8),
                       Text('즐겨찾기 관리'),
                     ],
@@ -1636,7 +1626,9 @@ class _HomePageState extends State<HomePage> {
             ),
             selectedIcon: Icon(
               Icons.star,
-              color: _user == null ? Colors.grey.withValues(alpha: 0.4) : null,
+              color: _user == null
+                  ? Colors.grey.withValues(alpha: 0.4)
+                  : favoriteStarColor,
             ),
             label: '즐겨찾기',
           ),
@@ -2193,7 +2185,7 @@ class _AdminPageState extends State<AdminPage> {
               children: [
                 if (_error != null)
                   Card(
-                    color: Colors.amber.shade50,
+                    color: const Color(0xFFFFF8E1),
                     child: Padding(
                       padding: const EdgeInsets.all(12),
                       child: Text(_error!),
@@ -2302,7 +2294,7 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '범례는 앱 전체에서 같은 체계입니다. 시작(초록)·마감(빨강)·발표(파랑)마다 날짜 있음(꽉 찬 사각형)·추적(종류 색 배경 흰 ?)·확인 필요(종류 색 배경 흰 !)를 묶어 표시하고, 지난 날짜는 회색 사각형·회색 글자입니다. 캘린더 별 표기는 안 지났으면 종류 색 별, 지났으면 회색 별이며, 레이더 중심 쪽 사각형 테두리는 오늘 영역입니다.',
+                  '범례는 앱 전체에서 같은 체계입니다. 시작(초록)·마감(빨강)·발표(파랑)마다 날짜 있음(꽉 찬 사각형)·추적(종류 색 배경 흰 ?)·확인 필요(종류 색 배경 흰 !)를 묶어 표시하고, 지난 날짜는 회색 사각형·회색 글자입니다. 캘린더 즐겨찾기 별은 지난 날짜여도 노란색 마크이며, 레이더 중심 쪽 사각형 테두리는 오늘 영역입니다.',
                   style: TextStyle(height: 1.45)),
             ),
             const Padding(
@@ -2346,7 +2338,7 @@ class HelpPage extends StatelessWidget {
             '상단 탭에서 오늘/주간/월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 오늘 탭은 시작/마감/발표 내부 탭을 눌러 아래 목록을 종류별로 바꿔 보고 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 연간 표에서 이벤트가 없는 칸은 채우지 않고 옅은 테두리만 표시하며, 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다. 오늘 탭 목록 행을 누르면 모달 없이 이동 확인 후 이벤트 페이지로 이동하고, 주간/월간/연간 칸을 누르면 그날 이벤트 모달이 해당 종류 필터로 열립니다.',
             '날짜 칸 안에는 이벤트명 글자 없이 색 아이콘만 표시됩니다. 초록은 시작, 빨강은 마감, 파랑은 발표이고, 아이콘이 많으면 "+N건"으로 축약됩니다. 어떤 이벤트인지는 날짜를 눌러 모달에서 확인하세요.',
             '선택한 오늘/주간/월간/연간 탭, 오늘 탭의 전체/시작/마감/발표 칸, 날짜 모달의 종류 칩, 주간/월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 오늘 탭에서는 선택한 종류와 날짜(예: 마감 2026.12.21)가 칸과 목록 제목에 함께 표시됩니다. 목록 표 안에서도 선택한 종류의 날짜 줄만 종류 색 배경·왼쪽 색 막대·굵은 글자로 강조됩니다. 전체를 선택하면 어느 날짜 줄도 특별히 강조하지 않습니다.',
-            '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다. 즐겨찾기한 이벤트가 있는 날짜는 주간·월간 잔디 줄과 연간 표 칸에 별(★)로 표시됩니다. 아직 안 지난 날짜는 종류 색상 별(시작 초록·마감 빨강·발표 파랑), 지난 날짜는 회색 별입니다. 모달에서 즐겨찾기를 바꾸면 연간 표에도 바로 반영됩니다.',
+            '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다. 즐겨찾기한 이벤트가 있는 날짜는 주간·월간 잔디 줄과 연간 표 칸에 별(★)로 표시됩니다. 즐겨찾기 별은 지난 날짜여도 노란색 마크로 표시됩니다(지난 날짜 칸 자체는 회색). 모달에서 즐겨찾기를 바꾸면 연간 표에도 바로 반영됩니다.',
             '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 색상 칸 안 흰색 ?/!와 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
@@ -2865,7 +2857,7 @@ class _SearchViewState extends State<SearchView> {
                 color: headerGreen,
                 border: Border(right: BorderSide(color: Color(0xFFBFE6CF))),
               ),
-              child: const Icon(Icons.star, size: 17, color: Color(0xFF0B7A3E)),
+              child: const Icon(Icons.star, size: 17, color: favoriteStarColor),
             ),
           ),
           _headerCell(compact ? '경품/이벤트' : '경품명 / 이벤트명', flex: 6),
@@ -2912,11 +2904,7 @@ class _SearchViewState extends State<SearchView> {
                     child: IconButton(
                       icon: Icon(
                         isFav ? Icons.star : Icons.star_border,
-                        color: pastRow
-                            ? Colors.grey.shade400
-                            : isFav
-                                ? Colors.amber
-                                : Colors.grey,
+                        color: isFav ? favoriteStarColor : Colors.grey,
                       ),
                       tooltip: isFav ? '즐겨찾기 삭제' : '즐겨찾기 추가',
                       onPressed: () => widget.onToggleFavorite(e),
@@ -3174,7 +3162,7 @@ class FavoritesView extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 4,
                 children: [
-                  const Icon(Icons.star, color: Colors.amber, size: 22),
+                  const Icon(Icons.star, color: favoriteStarColor, size: 22),
                   const Text(
                     '즐겨찾기 관리',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
@@ -3265,7 +3253,7 @@ class FavoritesView extends StatelessWidget {
                 color: headerGreen,
                 border: Border(right: BorderSide(color: Color(0xFFBFE6CF))),
               ),
-              child: const Icon(Icons.star, size: 17, color: Color(0xFF0B7A3E)),
+              child: const Icon(Icons.star, size: 17, color: favoriteStarColor),
             ),
           ),
           _headerCell(compact ? '경품/이벤트' : '경품명 / 이벤트명', flex: 6),
@@ -3317,7 +3305,7 @@ class FavoritesView extends StatelessWidget {
                   child: IconButton(
                     icon: Icon(
                       Icons.star,
-                      color: past ? Colors.grey.shade400 : Colors.amber,
+                      color: favoriteStarColor,
                     ),
                     tooltip: '즐겨찾기 해제',
                     onPressed: () => onToggleFavorite(e),
@@ -4051,12 +4039,12 @@ class _CalendarViewState extends State<CalendarView> {
                                             ? Icon(
                                                 Icons.star,
                                                 size: cell,
-                                                color: pastDay
-                                                    ? Colors.grey.shade600
-                                                    : color,
+                                                // 즐겨찾기 별은 지난 날짜여도
+                                                // 노란색 마크로 구분한다.
+                                                color: favoriteStarColor,
                                                 shadows: const [
                                                   Shadow(
-                                                    color: Colors.white,
+                                                    color: Color(0xFF5D4037),
                                                     blurRadius: 2,
                                                   ),
                                                 ],
@@ -4307,7 +4295,7 @@ class _CalendarViewState extends State<CalendarView> {
                 ],
               ),
             ),
-            if (_favoritesOnly) _typeChip(Colors.amber.shade700, '즐겨찾기만'),
+            if (_favoritesOnly) _typeChip(const Color(0xFFF57F17), '즐겨찾기만'),
             Text(
               '행을 누르면 원본으로 이동',
               style: TextStyle(
@@ -4626,9 +4614,10 @@ class _CalendarViewState extends State<CalendarView> {
                           Icon(
                             Icons.star,
                             size: stripH - 2,
-                            color: pastDay ? Colors.grey.shade600 : color,
+                            color: favoriteStarColor,
                             shadows: const [
-                              Shadow(color: Colors.white, blurRadius: 2),
+                              Shadow(
+                                  color: Color(0xFF5D4037), blurRadius: 2),
                             ],
                           ),
                         const Spacer(),
@@ -4835,7 +4824,7 @@ class _CalendarViewState extends State<CalendarView> {
                 filterChip('start', startColor, '시작', startCount),
                 filterChip('end', endColor, '마감', endCount),
                 filterChip('announce', announceColor, '발표', announceCount),
-                if (_favoritesOnly) _typeChip(Colors.amber.shade700, '즐겨찾기만'),
+                if (_favoritesOnly) _typeChip(const Color(0xFFF57F17), '즐겨찾기만'),
               ],
             ),
           ),
@@ -4952,7 +4941,7 @@ class _CalendarViewState extends State<CalendarView> {
         children: [
           SizedBox(
             width: compact ? 40 : 46,
-            child: const Icon(Icons.star, size: 17, color: Color(0xFF0B7A3E)),
+            child: const Icon(Icons.star, size: 17, color: favoriteStarColor),
           ),
           cell(compact ? '경품/이벤트' : '경품명 / 이벤트명', 6),
           cell('기간', 3),
@@ -4997,18 +4986,7 @@ class _CalendarViewState extends State<CalendarView> {
                   child: IconButton(
                     icon: Icon(
                       isFav ? Icons.star : Icons.star_border,
-                      color: pastDay
-                          ? Colors.grey.shade400
-                          : isFav
-                              ? (highlightTypes.length == 1
-                                  ? switch (highlightTypes.first) {
-                                      'start' => startColor,
-                                      'end' => endColor,
-                                      'announce' => announceColor,
-                                      _ => Colors.amber,
-                                    }
-                                  : Colors.amber)
-                              : Colors.grey,
+                      color: isFav ? favoriteStarColor : Colors.grey,
                     ),
                     tooltip: isFav ? '즐겨찾기 삭제' : '즐겨찾기 추가',
                     onPressed: () {
@@ -6134,7 +6112,7 @@ class _RadarViewState extends State<RadarView>
                             IconButton(
                               icon: Icon(
                                 isFavorite ? Icons.star : Icons.star_border,
-                                color: isFavorite ? Colors.amber : Colors.grey,
+                                color: isFavorite ? favoriteStarColor : Colors.grey,
                               ),
                               tooltip: isFavorite ? '즐겨찾기 삭제' : '즐겨찾기 추가',
                               onPressed: () {
@@ -6693,7 +6671,7 @@ class _RadarViewState extends State<RadarView>
                                           style: TextStyle(
                                               color: Color(0xFFD9F7E5),
                                               fontSize: 14,
-                                              fontWeight: FontWeight.w900)),
+                                              fontWeight: FontWeight.w600)),
                                       label: '추적중',
                                       selected: _missingSymbolFilter == '?',
                                       color: const Color(0xFF4DFF9D),
@@ -6712,7 +6690,7 @@ class _RadarViewState extends State<RadarView>
                                           style: TextStyle(
                                               color: Color(0xFFD9F7E5),
                                               fontSize: 14,
-                                              fontWeight: FontWeight.w900)),
+                                              fontWeight: FontWeight.w600)),
                                       label: '확인 필요',
                                       selected: _missingSymbolFilter == '!',
                                       color: const Color(0xFFE5484D),
@@ -6734,10 +6712,10 @@ class _RadarViewState extends State<RadarView>
                                     ),
                                     _legendToggle(
                                       marker: const Icon(Icons.star,
-                                          size: 13, color: Colors.amber),
+                                          size: 13, color: favoriteStarColor),
                                       label: '즐겨찾기',
                                       selected: _favoritesOnly,
-                                      color: Colors.amber,
+                                      color: favoriteStarColor,
                                       onTap: () {
                                         if (!widget.isLoggedIn) {
                                           widget.onLogin();
@@ -7156,7 +7134,7 @@ class _RadarPainter extends CustomPainter {
         markerRect,
         Paint()..color = m.color.withValues(alpha: alpha),
       );
-      // 기호는 전부 마커 사각형 안에 넣는다: 즐겨찾기는 흰 별,
+      // 기호는 전부 마커 사각형 안에 넣는다: 즐겨찾기는 노란 별,
       // 날짜 없음은 흰 ?(추적중)/!(확인 필요).
       final symbol = favoriteIds.contains(m.event.id)
           ? '★'
@@ -7168,10 +7146,14 @@ class _RadarPainter extends CustomPainter {
           text: TextSpan(
             text: symbol,
             style: TextStyle(
-              color: Colors.white.withValues(alpha: alpha),
+              color: (symbol == '★' ? favoriteStarColor : Colors.white)
+                  .withValues(alpha: alpha),
               fontSize: markerSize * 0.72,
+              shadows: symbol == '★'
+                  ? const [Shadow(color: Color(0xFF5D4037), blurRadius: 2)]
+                  : null,
               height: 1,
-              fontWeight: FontWeight.w900,
+              fontWeight: FontWeight.w600,
             ),
           ),
           textDirection: TextDirection.ltr,
