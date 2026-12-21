@@ -64,6 +64,7 @@ Future<void> loadAdminUsers() async {
     // admin_users 적용 전이면 기존 관리자 이메일 기준을 유지한다.
   }
 }
+
 const supabasePublishableKey = 'sb_publishable_GBqSRLqtw5Wp_6wTE1GFNQ_JZ6Uz0VX';
 
 const rssUrl = 'https://devtoxa.github.io/drop_radar/rss.xml';
@@ -113,12 +114,65 @@ Future<void> markVisitedEventIds(Iterable<String> ids) async {
 Color? visitedTitleColor(PrizeEvent e) =>
     visitedEventIds.contains(e.id) ? Colors.grey.shade400 : null;
 
-
 /// 참여함 체크 상태. 로그인 회원별로 Supabase DB
 /// (event_participations)에 저장한다. 같은 이벤트 그룹은 함께 체크된다.
 final Set<String> participatedEventIds = {};
 final ValueNotifier<int> participationVersion = ValueNotifier<int>(0);
 const _participatedKey = 'participated_event_ids';
+
+/// 이벤트별 참여 수 (event_id 기준, 개수만). 목록·즐겨찾기 표와
+/// 상세페이지가 함께 쓰며, 참여 체크 시 즉시 ±1 반영된다.
+Map<String, int> participationCounts = {};
+bool participationCountsLoaded = false;
+final ValueNotifier<int> participationCountVersion = ValueNotifier<int>(0);
+
+void adjustParticipationCounts(Iterable<String> ids, int delta) {
+  if (!participationCountsLoaded) return;
+  final counts = {...participationCounts};
+  for (final id in ids) {
+    final next = (counts[id] ?? 0) + delta;
+    counts[id] = next < 0 ? 0 : next;
+  }
+  participationCounts = counts;
+  participationCountVersion.value++;
+}
+
+int participationGroupCount(PrizeEvent e, List<PrizeEvent> pool) {
+  var total = 0;
+  for (final id in favoriteGroupIds(e, pool)) {
+    total += participationCounts[id] ?? 0;
+  }
+  return total;
+}
+
+/// 조회·즐겨찾기·참여 수 집계 RPC를 불러온다. 개수만 받으며
+/// 누가 조회/즐겨찾기/참여했는지는 노출하지 않는다.
+Future<
+    ({
+      Map<String, int> views,
+      Map<String, int> favorites,
+      Map<String, int> participations,
+    })?> loadPopularityCounts() async {
+  if (!supabaseConfigured || debugDisableSupabaseLoads) return null;
+  await ensureSupabase();
+  final rows = await supabase.rpc('event_popularity_counts');
+  if (rows is! List) return null;
+  final views = <String, int>{};
+  final favorites = <String, int>{};
+  final participations = <String, int>{};
+  for (final row in rows) {
+    if (row is! Map) continue;
+    final id = row['event_id']?.toString();
+    if (id == null || id.isEmpty) continue;
+    views[id] = (row['view_count'] as num?)?.toInt() ?? 0;
+    favorites[id] = (row['favorite_count'] as num?)?.toInt() ?? 0;
+    participations[id] = (row['participation_count'] as num?)?.toInt() ?? 0;
+  }
+  participationCounts = participations;
+  participationCountsLoaded = true;
+  participationCountVersion.value++;
+  return (views: views, favorites: favorites, participations: participations);
+}
 
 Future<void> loadParticipatedEventIds() async {
   if (!supabaseConfigured || debugDisableSupabaseLoads) return;
@@ -138,21 +192,18 @@ Future<void> loadParticipatedEventIds() async {
       ..clear()
       ..addAll([
         for (final row in rows as List)
-          if (row is Map && row['event_id'] != null)
-            row['event_id'].toString(),
+          if (row is Map && row['event_id'] != null) row['event_id'].toString(),
       ]);
     // 예전 기기 로컬 체크가 남아 있으면 DB로 옮긴다.
     try {
       final prefs = await SharedPreferences.getInstance();
       final local = prefs.getStringList(_participatedKey) ?? [];
-      final missing = local
-          .where((id) => !participatedEventIds.contains(id))
-          .toList();
+      final missing =
+          local.where((id) => !participatedEventIds.contains(id)).toList();
       if (missing.isNotEmpty) {
         await supabase.from('event_participations').upsert(
           [
-            for (final id in missing)
-              {'user_id': user.id, 'event_id': id},
+            for (final id in missing) {'user_id': user.id, 'event_id': id},
           ],
           onConflict: 'user_id,event_id',
           ignoreDuplicates: true,
@@ -178,6 +229,8 @@ Future<bool> setParticipatedEventIds(
     participatedEventIds.removeAll(idList);
   }
   participationVersion.value++;
+  adjustParticipationCounts(idList, participated ? 1 : -1);
+  if (debugDisableSupabaseLoads) return true;
   try {
     await ensureSupabase();
     final user = supabase.auth.currentUser;
@@ -205,6 +258,7 @@ Future<bool> setParticipatedEventIds(
       participatedEventIds.addAll(idList);
     }
     participationVersion.value++;
+    adjustParticipationCounts(idList, participated ? -1 : 1);
     return false;
   }
 }
@@ -553,7 +607,9 @@ Map<String, Set<String>> sameEventGroups(List<PrizeEvent> pool) {
 /// 즐겨찾기 guid들을 동일 이벤트 그룹 전체로 확장한다.
 /// 그룹 중 하나라도 즐겨찾기면 전부 즐겨찾기로 보이게 하기 위함.
 Set<String> expandFavoriteIds(Set<String> favoriteIds, List<PrizeEvent> pool) {
-  if (favoriteIds.isEmpty) return favoriteIds;
+  // 원본 집합을 그대로 반환하면 제자리 변경이 이전 위젯 값까지 바꿔
+  // 즐겨찾기 변경 감지(didUpdateWidget)가 동작하지 않는다. 항상 복사본 반환.
+  if (favoriteIds.isEmpty) return {...favoriteIds};
   final groups = sameEventGroups(pool);
   final expanded = {...favoriteIds};
   for (final id in favoriteIds) {
@@ -1063,7 +1119,6 @@ String sourceLabelOf(PrizeEvent e) {
   };
 }
 
-
 /// 이벤트 게시글 댓글. 지난 이벤트 댓글도 삭제하지 않고 남긴다.
 class EventComment {
   const EventComment({
@@ -1157,6 +1212,7 @@ class EventDetailPage extends StatefulWidget {
     required this.onToggleFavorite,
     this.initialViewCount = 0,
     this.initialFavoriteCount = 0,
+    this.initialParticipationCount = 0,
   });
 
   final PrizeEvent event;
@@ -1165,6 +1221,7 @@ class EventDetailPage extends StatefulWidget {
   final void Function(PrizeEvent) onToggleFavorite;
   final int initialViewCount;
   final int initialFavoriteCount;
+  final int initialParticipationCount;
 
   @override
   State<EventDetailPage> createState() => _EventDetailPageState();
@@ -1174,6 +1231,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
   late bool _isFavorite;
   late int _viewCount;
   late int _favoriteCount;
+  late int _participationCount;
   final _commentController = TextEditingController();
   List<EventComment> _comments = [];
   bool _commentsLoading = true;
@@ -1188,6 +1246,8 @@ class _EventDetailPageState extends State<EventDetailPage> {
     _isFavorite = widget.isFavorite;
     _viewCount = widget.initialViewCount;
     _favoriteCount = widget.initialFavoriteCount;
+    _participationCount = widget.initialParticipationCount;
+    participationCountVersion.addListener(_syncParticipationCount);
     markVisitedEventIds(favoriteGroupIds(widget.event, widget.allEvents));
     _recordViewAndLoadCounts();
     _loadComments();
@@ -1199,8 +1259,17 @@ class _EventDetailPageState extends State<EventDetailPage> {
     }
   }
 
+  void _syncParticipationCount() {
+    if (!mounted || !participationCountsLoaded) return;
+    setState(() {
+      _participationCount =
+          participationGroupCount(widget.event, widget.allEvents);
+    });
+  }
+
   @override
   void dispose() {
+    participationCountVersion.removeListener(_syncParticipationCount);
     _authSub?.cancel();
     _commentController.dispose();
     super.dispose();
@@ -1423,7 +1492,8 @@ class _EventDetailPageState extends State<EventDetailPage> {
                             isAdminEmail(user.email)))
                       IconButton(
                         icon: const Icon(Icons.delete_outline, size: 20),
-                        tooltip: isAdminEmail(user.email) && user.id != _comments[i].userId
+                        tooltip: isAdminEmail(user.email) &&
+                                user.id != _comments[i].userId
                             ? '관리자 댓글 삭제'
                             : '내 댓글 삭제',
                         onPressed: () => _deleteComment(_comments[i]),
@@ -1475,21 +1545,15 @@ class _EventDetailPageState extends State<EventDetailPage> {
     try {
       await ensureSupabase();
       await supabase.from('event_views').insert({'event_id': widget.event.id});
-      final rows = await supabase.rpc('event_popularity_counts');
-      if (!mounted || rows is! List) return;
+      final counts = await loadPopularityCounts();
+      if (!mounted || counts == null) return;
       final groupIds = favoriteGroupIds(widget.event, widget.allEvents);
-      var views = 0;
-      var favorites = 0;
-      for (final row in rows) {
-        if (row is! Map) continue;
-        final id = row['event_id']?.toString();
-        if (id == null || !groupIds.contains(id)) continue;
-        views += (row['view_count'] as num?)?.toInt() ?? 0;
-        favorites += (row['favorite_count'] as num?)?.toInt() ?? 0;
-      }
+      int sum(Map<String, int> map) =>
+          groupIds.fold(0, (total, id) => total + (map[id] ?? 0));
       setState(() {
-        _viewCount = views;
-        _favoriteCount = favorites;
+        _viewCount = sum(counts.views);
+        _favoriteCount = sum(counts.favorites);
+        _participationCount = sum(counts.participations);
       });
     } catch (_) {
       // 기록·집계 실패가 상세 표시를 막지 않게 조용히 무시한다.
@@ -1625,8 +1689,20 @@ class _EventDetailPageState extends State<EventDetailPage> {
                             ),
                             tooltip: _isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가',
                             onPressed: () {
+                              final loggedIn = debugDisableSupabaseLoads ||
+                                  (supabaseConfigured &&
+                                      supabase.auth.currentUser != null);
                               widget.onToggleFavorite(e);
-                              setState(() => _isFavorite = !_isFavorite);
+                              if (!loggedIn) return;
+                              // 그룹 guid 수만큼 즐겨찾기 수가 즉시 바뀐다.
+                              final groupSize =
+                                  favoriteGroupIds(e, widget.allEvents).length;
+                              setState(() {
+                                _favoriteCount +=
+                                    _isFavorite ? -groupSize : groupSize;
+                                if (_favoriteCount < 0) _favoriteCount = 0;
+                                _isFavorite = !_isFavorite;
+                              });
                             },
                           ),
                         ],
@@ -1656,6 +1732,13 @@ class _EventDetailPageState extends State<EventDetailPage> {
                           ),
                           Text(
                             '조회 $_viewCount',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                          Text(
+                            '참여 $_participationCount',
                             style: TextStyle(
                               fontSize: 12.5,
                               color: Colors.grey.shade600,
@@ -1758,7 +1841,6 @@ class _EventDetailPageState extends State<EventDetailPage> {
   }
 }
 
-
 /// 내 댓글 관리 / 관리자 댓글 관리.
 /// 일반 회원은 본인 댓글만, 관리자는 모든 댓글을 보고 삭제할 수 있다.
 class CommentManagePage extends StatefulWidget {
@@ -1780,6 +1862,8 @@ class CommentManagePage extends StatefulWidget {
 }
 
 class _CommentManagePageState extends State<CommentManagePage> {
+  static const _pageSize = 8;
+  int _page = 0;
   List<EventComment> _comments = [];
   Map<String, PrizeEvent> _eventsById = {};
   bool _loading = true;
@@ -1833,6 +1917,7 @@ class _CommentManagePageState extends State<CommentManagePage> {
         _comments = comments;
         _eventsById = eventsById;
         _loading = false;
+        _page = 0;
       });
     } catch (err) {
       if (!mounted) return;
@@ -1849,9 +1934,7 @@ class _CommentManagePageState extends State<CommentManagePage> {
       builder: (dialogContext) => AlertDialog(
         title: const Text('댓글을 삭제하시겠습니까?'),
         content: Text(
-          widget.adminMode
-              ? '관리자 권한으로 댓글을 삭제합니다.'
-              : '본인이 쓴 댓글을 삭제합니다.',
+          widget.adminMode ? '관리자 권한으로 댓글을 삭제합니다.' : '본인이 쓴 댓글을 삭제합니다.',
         ),
         actions: [
           TextButton(
@@ -1880,6 +1963,7 @@ class _CommentManagePageState extends State<CommentManagePage> {
       if (!mounted) return;
       setState(() {
         _comments = _comments.where((c) => c.id != comment.id).toList();
+        if (_page >= _totalPages) _page = _totalPages - 1;
       });
     } catch (err) {
       if (!mounted) return;
@@ -1887,6 +1971,43 @@ class _CommentManagePageState extends State<CommentManagePage> {
         SnackBar(content: Text('댓글 삭제 실패: $err')),
       );
     }
+  }
+
+  int get _totalPages =>
+      _comments.isEmpty ? 1 : ((_comments.length - 1) ~/ _pageSize) + 1;
+
+  List<EventComment> get _pageItems {
+    final start = _page * _pageSize;
+    if (start >= _comments.length) return const [];
+    final end = start + _pageSize;
+    return _comments.sublist(
+        start, end > _comments.length ? _comments.length : end);
+  }
+
+  Widget _pagingBar() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          TextButton.icon(
+            onPressed: _page <= 0 ? null : () => setState(() => _page--),
+            icon: const Icon(Icons.chevron_left, size: 18),
+            label: const Text('이전'),
+          ),
+          const SizedBox(width: 8),
+          Text('${_page + 1} / $_totalPages',
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(width: 8),
+          TextButton.icon(
+            onPressed:
+                _page >= _totalPages - 1 ? null : () => setState(() => _page++),
+            icon: const Icon(Icons.chevron_right, size: 18),
+            label: const Text('다음'),
+          ),
+        ],
+      ),
+    );
   }
 
   @override
@@ -1925,67 +2046,89 @@ class _CommentManagePageState extends State<CommentManagePage> {
                   : _comments.isEmpty
                       ? Center(
                           child: Text(
-                            widget.adminMode
-                                ? '아직 댓글이 없어요.'
-                                : '작성한 댓글이 없어요.',
+                            widget.adminMode ? '아직 댓글이 없어요.' : '작성한 댓글이 없어요.',
                           ),
                         )
-                      : ListView.separated(
-                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
-                          itemCount: _comments.length,
-                          separatorBuilder: (_, __) =>
-                              const SizedBox(height: 10),
-                          itemBuilder: (context, i) {
-                            final comment = _comments[i];
-                            final event = _eventsById[comment.eventId];
-                            return Card(
-                              margin: EdgeInsets.zero,
-                              child: ListTile(
-                                contentPadding:
-                                    const EdgeInsets.fromLTRB(16, 10, 8, 10),
-                                title: Text(
-                                  comment.eventName ?? '이벤트 게시글',
-                                  style: const TextStyle(
-                                    fontWeight: FontWeight.w700,
-                                    height: 1.35,
+                      : Column(
+                          children: [
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
+                              child: Align(
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  '전체 ${_comments.length}건 · 페이지당 $_pageSize개',
+                                  style: TextStyle(
+                                    fontSize: 13,
+                                    color: Colors.grey.shade600,
                                   ),
                                 ),
-                                subtitle: Padding(
-                                  padding: const EdgeInsets.only(top: 6),
-                                  child: Text(
-                                    '${widget.adminMode ? '${comment.authorName} · ' : ''}'
-                                    '${fmtCommentTime(comment.createdAt)}\n'
-                                    '${comment.body}',
-                                    style: const TextStyle(height: 1.45),
-                                  ),
-                                ),
-                                trailing: IconButton(
-                                  icon: const Icon(Icons.delete_outline),
-                                  tooltip: '댓글 삭제',
-                                  onPressed: () => _delete(comment),
-                                ),
-                                onTap: event == null
-                                    ? null
-                                    : () => Navigator.push(
-                                          context,
-                                          MaterialPageRoute(
-                                            builder: (_) => EventDetailPage(
-                                              event: event,
-                                              allEvents: widget.allEvents,
-                                              isFavorite: favoriteGroupIds(
-                                                event,
-                                                widget.allEvents,
-                                              ).any(
-                                                widget.favoriteIds.contains,
-                                              ),
-                                              onToggleFavorite:
-                                                  widget.onToggleFavorite,
-                                            ),
-                                          ),
-                                        ),
                               ),
-                            );
-                          },
+                            ),
+                            Expanded(
+                              child: ListView.separated(
+                                padding:
+                                    const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                                itemCount: _pageItems.length,
+                                separatorBuilder: (_, __) =>
+                                    const SizedBox(height: 10),
+                                itemBuilder: (context, i) {
+                                  final comment = _pageItems[i];
+                                  final event = _eventsById[comment.eventId];
+                                  return Card(
+                                    margin: EdgeInsets.zero,
+                                    child: ListTile(
+                                      contentPadding: const EdgeInsets.fromLTRB(
+                                          16, 10, 8, 10),
+                                      title: Text(
+                                        comment.eventName ?? '이벤트 게시글',
+                                        style: const TextStyle(
+                                          fontWeight: FontWeight.w700,
+                                          height: 1.35,
+                                        ),
+                                      ),
+                                      subtitle: Padding(
+                                        padding: const EdgeInsets.only(top: 6),
+                                        child: Text(
+                                          '${widget.adminMode ? '${comment.authorName} · ' : ''}'
+                                          '${fmtCommentTime(comment.createdAt)}\n'
+                                          '${comment.body}',
+                                          style: const TextStyle(height: 1.45),
+                                        ),
+                                      ),
+                                      trailing: IconButton(
+                                        icon: const Icon(Icons.delete_outline),
+                                        tooltip: '댓글 삭제',
+                                        onPressed: () => _delete(comment),
+                                      ),
+                                      onTap: event == null
+                                          ? null
+                                          : () => Navigator.push(
+                                                context,
+                                                MaterialPageRoute(
+                                                  builder: (_) =>
+                                                      EventDetailPage(
+                                                    event: event,
+                                                    allEvents: widget.allEvents,
+                                                    isFavorite:
+                                                        favoriteGroupIds(
+                                                      event,
+                                                      widget.allEvents,
+                                                    ).any(
+                                                      widget
+                                                          .favoriteIds.contains,
+                                                    ),
+                                                    onToggleFavorite:
+                                                        widget.onToggleFavorite,
+                                                  ),
+                                                ),
+                                              ),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                            _pagingBar(),
+                          ],
                         ),
         ),
       ),
@@ -2358,7 +2501,6 @@ class _HomePageState extends State<HomePage> {
     return events;
   }
 
-
   Future<void> _loadPendingDelegation() async {
     if (!supabaseConfigured || debugDisableSupabaseLoads || _user == null) {
       if (mounted) setState(() => _pendingDelegation = null);
@@ -2548,6 +2690,8 @@ class _HomePageState extends State<HomePage> {
         );
       }
       setState(() {
+        // 제자리 변경 대신 새 집합으로 교체해 자식 위젯이 변경을 감지하게 한다.
+        _favoriteIds = {..._favoriteIds};
         if (isFav) {
           _favoriteIds.removeAll(groupIds);
         } else {
@@ -2881,13 +3025,21 @@ class _HomePageState extends State<HomePage> {
                   ),
                 ),
               if (_user != null)
-                const PopupMenuItem(
-                  value: 'my-comments',
+                PopupMenuItem(
+                  // 관리자는 전체 댓글 관리, 일반 회원은 내 댓글 관리 하나만 보인다.
+                  value: isAdminEmail(_user?.email)
+                      ? 'admin-comments'
+                      : 'my-comments',
                   child: Row(
                     children: [
-                      Icon(Icons.comment_outlined, size: 18),
-                      SizedBox(width: 8),
-                      Text('내 댓글 관리'),
+                      Icon(
+                        isAdminEmail(_user?.email)
+                            ? Icons.forum_outlined
+                            : Icons.comment_outlined,
+                        size: 18,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(isAdminEmail(_user?.email) ? '댓글 관리' : '내 댓글 관리'),
                     ],
                   ),
                 ),
@@ -2899,17 +3051,6 @@ class _HomePageState extends State<HomePage> {
                       Icon(Icons.admin_panel_settings, size: 18),
                       SizedBox(width: 8),
                       Text('관리자 위임 수락'),
-                    ],
-                  ),
-                ),
-              if (isAdminEmail(_user?.email))
-                const PopupMenuItem(
-                  value: 'admin-comments',
-                  child: Row(
-                    children: [
-                      Icon(Icons.forum_outlined, size: 18),
-                      SizedBox(width: 8),
-                      Text('댓글 관리'),
                     ],
                   ),
                 ),
@@ -4274,23 +4415,12 @@ class _SearchViewState extends State<SearchView> {
   }
 
   Future<void> _loadCounts() async {
-    if (!supabaseConfigured || debugDisableSupabaseLoads) return;
     try {
-      await ensureSupabase();
-      final rows = await supabase.rpc('event_popularity_counts');
-      if (!mounted || rows is! List) return;
-      final views = <String, int>{};
-      final favorites = <String, int>{};
-      for (final row in rows) {
-        if (row is! Map) continue;
-        final id = row['event_id']?.toString();
-        if (id == null || id.isEmpty) continue;
-        views[id] = (row['view_count'] as num?)?.toInt() ?? 0;
-        favorites[id] = (row['favorite_count'] as num?)?.toInt() ?? 0;
-      }
+      final counts = await loadPopularityCounts();
+      if (!mounted || counts == null) return;
       setState(() {
-        _viewCounts = views;
-        _favoriteCounts = favorites;
+        _viewCounts = counts.views;
+        _favoriteCounts = counts.favorites;
       });
     } catch (_) {
       // SQL 적용 전이거나 네트워크 오류면 카운트는 0으로 표시한다.
@@ -4304,6 +4434,27 @@ class _SearchViewState extends State<SearchView> {
       total += counts[id] ?? 0;
     }
     return total;
+  }
+
+  /// 별 클릭 즉시 즐겨찾기 수를 ±1 반영한다(새로고침·집계 재조회 대기 없음).
+  /// 동일 이벤트 그룹은 그룹 guid마다 DB 연결이 생기므로 guid별로 조정해
+  /// 그룹 합산 표시와 맞춘다. 이후 didUpdateWidget의 집계 재조회로
+  /// 실제 DB 값과 다시 맞춘다.
+  void _handleToggleFavorite(PrizeEvent e) {
+    if (widget.isLoggedIn) {
+      final groupIds = favoriteGroupIds(e, widget.events);
+      final isFav = groupIds.any(widget.favoriteIds.contains);
+      final delta = isFav ? -1 : 1;
+      setState(() {
+        final counts = {...?_favoriteCounts};
+        for (final id in groupIds) {
+          final next = (counts[id] ?? 0) + delta;
+          counts[id] = next < 0 ? 0 : next;
+        }
+        _favoriteCounts = counts;
+      });
+    }
+    widget.onToggleFavorite(e);
   }
 
   final _searchCtrl = TextEditingController();
@@ -4618,6 +4769,9 @@ class _SearchViewState extends State<SearchView> {
               width: compact ? 48 : 72,
               child: _headerCell(compact ? '즐겨' : '즐겨찾기', center: true)),
           SizedBox(
+              width: compact ? 44 : 60,
+              child: _headerCell(compact ? '참여수' : '참여 수', center: true)),
+          SizedBox(
               width: compact ? 88 : 96, child: _headerCell('상태', center: true)),
           SizedBox(
             width: compact ? 44 : 52,
@@ -4657,9 +4811,11 @@ class _SearchViewState extends State<SearchView> {
                       event: e,
                       allEvents: widget.events,
                       isFavorite: isFav,
-                      onToggleFavorite: widget.onToggleFavorite,
+                      onToggleFavorite: _handleToggleFavorite,
                       initialViewCount: _groupCount(_viewCounts, e),
                       initialFavoriteCount: _groupCount(_favoriteCounts, e),
+                      initialParticipationCount:
+                          participationGroupCount(e, widget.events),
                     ),
                   ),
                 )
@@ -4683,7 +4839,7 @@ class _SearchViewState extends State<SearchView> {
                         color: isFav ? favoriteStarColor : Colors.grey,
                       ),
                       tooltip: isFav ? '즐겨찾기 삭제' : '즐겨찾기 추가',
-                      onPressed: () => widget.onToggleFavorite(e),
+                      onPressed: () => _handleToggleFavorite(e),
                     ),
                   ),
                 ),
@@ -4772,6 +4928,24 @@ class _SearchViewState extends State<SearchView> {
                     child: Text('${_groupCount(_favoriteCounts, e)}',
                         style: TextStyle(
                             fontSize: 13, color: Colors.grey.shade700)),
+                  ),
+                ),
+                SizedBox(
+                  width: isCompactWidth(context) ? 44 : 60,
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      border:
+                          Border(right: BorderSide(color: Color(0xFFE3E3E6))),
+                    ),
+                    child: ValueListenableBuilder<int>(
+                      valueListenable: participationCountVersion,
+                      builder: (context, _, __) => Text(
+                        '${participationGroupCount(e, widget.events)}',
+                        style: TextStyle(
+                            fontSize: 13, color: Colors.grey.shade700),
+                      ),
+                    ),
                   ),
                 ),
                 SizedBox(
@@ -4895,7 +5069,7 @@ class _SearchViewState extends State<SearchView> {
 // ─────────────────────────────────────────────────────────────
 // 즐겨찾기 관리 뷰: 표 형태 목록, 지난 것은 취소선+회색+만료됨 배지
 // ─────────────────────────────────────────────────────────────
-class FavoritesView extends StatelessWidget {
+class FavoritesView extends StatefulWidget {
   const FavoritesView({
     super.key,
     required this.events,
@@ -4915,12 +5089,25 @@ class FavoritesView extends StatelessWidget {
   final Future<void> Function() onRefresh;
   final VoidCallback onLogin;
 
+  @override
+  State<FavoritesView> createState() => _FavoritesViewState();
+}
+
+class _FavoritesViewState extends State<FavoritesView> {
+  @override
+  void initState() {
+    super.initState();
+    loadPopularityCounts().then((_) {
+      if (mounted) setState(() {});
+    }).catchError((_) {});
+  }
+
   bool _isPast(PrizeEvent e, DateTime today) =>
-      isExpiredEvent(e, feedIds, today);
+      isExpiredEvent(e, widget.feedIds, today);
 
   @override
   Widget build(BuildContext context) {
-    if (!isLoggedIn) {
+    if (!widget.isLoggedIn) {
       return Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(32),
@@ -4942,7 +5129,7 @@ class FavoritesView extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               FilledButton.icon(
-                onPressed: onLogin,
+                onPressed: widget.onLogin,
                 icon: const Icon(Icons.login, size: 18),
                 label: const Text('로그인'),
               ),
@@ -4957,8 +5144,8 @@ class FavoritesView extends StatelessWidget {
     // 상품명이 없는 즐겨찾기도 여기서 볼 수 있게 병합본에서 고른다.
     // 동일 이벤트 그룹은 대표 하나만 보여 중복을 막는다.
     final favorites = dedupeSameEvents(
-      events.where((e) => favoriteIds.contains(e.id)).toList(),
-      events,
+      widget.events.where((e) => widget.favoriteIds.contains(e.id)).toList(),
+      widget.events,
     )..sort((a, b) {
         final ap = _isPast(a, today), bp = _isPast(b, today);
         if (ap != bp) return ap ? 1 : -1; // 지난 것은 아래로
@@ -5011,7 +5198,7 @@ class FavoritesView extends StatelessWidget {
             ),
             Expanded(
               child: RefreshIndicator(
-                onRefresh: onRefresh,
+                onRefresh: widget.onRefresh,
                 child: favorites.isEmpty
                     ? ListView(
                         children: [
@@ -5138,6 +5325,9 @@ class FavoritesView extends StatelessWidget {
           ),
           Expanded(flex: 6, child: _headerCell('이벤트명')),
           SizedBox(
+              width: compact ? 44 : 60,
+              child: _headerCell(compact ? '참여수' : '참여 수', center: true)),
+          SizedBox(
               width: compact ? 88 : 96, child: _headerCell('상태', center: true)),
           SizedBox(
             width: compact ? 44 : 52,
@@ -5179,9 +5369,11 @@ class FavoritesView extends StatelessWidget {
           MaterialPageRoute(
             builder: (_) => EventDetailPage(
               event: e,
-              allEvents: events,
+              allEvents: widget.events,
               isFavorite: true,
-              onToggleFavorite: onToggleFavorite,
+              onToggleFavorite: widget.onToggleFavorite,
+              initialParticipationCount:
+                  participationGroupCount(e, widget.events),
             ),
           ),
         ),
@@ -5202,7 +5394,7 @@ class FavoritesView extends StatelessWidget {
                       color: favoriteStarColor,
                     ),
                     tooltip: '즐겨찾기 해제',
-                    onPressed: () => onToggleFavorite(e),
+                    onPressed: () => widget.onToggleFavorite(e),
                   ),
                 ),
               ),
@@ -5255,6 +5447,23 @@ class FavoritesView extends StatelessWidget {
                 ),
               ),
               SizedBox(
+                width: isCompactWidth(context) ? 44 : 60,
+                child: Container(
+                  alignment: Alignment.center,
+                  decoration: const BoxDecoration(
+                    border: Border(right: BorderSide(color: Color(0xFFE3E3E6))),
+                  ),
+                  child: ValueListenableBuilder<int>(
+                    valueListenable: participationCountVersion,
+                    builder: (context, _, __) => Text(
+                      '${participationGroupCount(e, widget.events)}',
+                      style:
+                          TextStyle(fontSize: 13, color: Colors.grey.shade700),
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(
                 width: isCompactWidth(context) ? 88 : 96,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
@@ -5274,7 +5483,7 @@ class FavoritesView extends StatelessWidget {
                   decoration: const BoxDecoration(
                     border: Border(left: BorderSide(color: Color(0xFFE3E3E6))),
                   ),
-                  child: ParticipationCheckbox(event: e, pool: events),
+                  child: ParticipationCheckbox(event: e, pool: widget.events),
                 ),
               ),
             ],
@@ -5487,11 +5696,11 @@ class _TimelineViewState extends State<TimelineView> {
 
     final range = timelineSpanRange(_spanDays, today);
     final compact = isCompactWidth(context);
-    final nameWidth = compact ? 132.0 : 200.0;
+    final nameWidth = compact ? 132.0 : 420.0;
 
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 980),
+        constraints: const BoxConstraints(maxWidth: 1200),
         child: Column(
           children: [
             Padding(
@@ -5694,12 +5903,18 @@ class _TimelineViewState extends State<TimelineView> {
                   width: nameWidth,
                   child: Align(
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      event.displayName,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        height: 1.25,
-                        fontWeight: FontWeight.w600,
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        event.displayName,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          height: 1.25,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   ),
