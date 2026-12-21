@@ -14,7 +14,7 @@
     },
     "google_news": {
       "delay": 1.5,
-      "enabled": true,
+      "enabled": false,
       "queries": [
         "\"경품 이벤트\" 응모 when:7d",
         "\"경품 추첨\" 이벤트 when:7d",
@@ -43,7 +43,9 @@
       ],
       "fetch_original": true,
       "max_original_fetches": 80,
-      "original_delay": 0.3
+      "original_delay": 0.3,
+      "blocked": true,
+      "blocked_reason": "수집 불가 - robots 예외로 수집하지 않음, 토글 불가"
     },
     "quasarzone": {
       "blocked": true,

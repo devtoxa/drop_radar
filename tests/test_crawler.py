@@ -353,6 +353,21 @@ class ColumnTest(unittest.TestCase):
         kept = crawler.prune_disabled_sources(existing, config)
         self.assertEqual(list(kept), ["danawa:3"])
 
+    def test_prune_keeps_blocked_source_archive_items(self):
+        # 수집 불가(blocked) 소스는 수집만 안 할 뿐 기존 항목은 남긴다.
+        existing = {
+            "google_news:1": {**make(guid="google_news:1"),
+                              "source_key": "google_news"},
+            "compuzone:2": {**make(guid="compuzone:2"),
+                            "source_key": "compuzone"},
+        }
+        config = {"sources": {
+            "google_news": {"enabled": False, "blocked": True},
+            "compuzone": {"enabled": False},
+        }}
+        kept = crawler.prune_disabled_sources(existing, config)
+        self.assertEqual(list(kept), ["google_news:1"])
+
 
 def make_google(title, guid, end=None, announce=None, prize="",
                 first_seen="2026-12-18"):
@@ -780,25 +795,16 @@ class RobotsTest(unittest.TestCase):
         with self.assertRaises(crawler.RobotsDisallowedError):
             crawler.fetch("https://example.com/event/x", delay=0)
 
-    def test_google_news_rss_feed_exempt_but_article_link_not(self):
-        # news.google.com robots가 전체 Disallow여도 검색 RSS 피드
-        # 경로는 읽으라고 공개된 피드라 예외로 허용한다.
+    def test_google_news_rss_feed_not_exempt_from_robots(self):
+        # 구글 뉴스는 수집 불가 소스다. 검색 RSS 피드 경로도 robots
+        # 예외가 아니라 robots.txt를 그대로 따른다.
         crawler._fetch_robots_text = lambda url, timeout=10: (
             200, "User-agent: *\nDisallow: /\n")
         feed = ("https://news.google.com/rss/search?q=%EA%B2%BD%ED%92%88"
                 "&hl=ko&gl=KR&ceid=KR:ko")
-        self.assertTrue(crawler.is_google_news_rss_feed(feed))
-        self.assertTrue(crawler.robots_allows(feed))
-        # 기사 원본 링크와 다른 경로는 예외가 아니라 robots를 따른다.
-        article = "https://news.google.com/rss/articles/ABC123"
-        self.assertFalse(crawler.is_google_news_rss_feed(article))
-        self.assertFalse(crawler.robots_allows(article))
+        self.assertFalse(crawler.robots_allows(feed))
         self.assertFalse(crawler.robots_allows(
-            "https://news.google.com/search?q=x"))
-        self.assertFalse(crawler.is_google_news_rss_feed(
-            "http://news.google.com/rss/search?q=x"))
-        self.assertFalse(crawler.is_google_news_rss_feed(
-            "https://example.com/rss/search?q=x"))
+            "https://news.google.com/rss/articles/ABC123"))
 
     def test_status_and_display_split(self):
         tracking = make(announce=None, end=None)
@@ -890,8 +896,10 @@ class BingNewsBotTest(unittest.TestCase):
 
     def test_bing_collector_registered_and_robots_checked(self):
         self.assertIn("bing_news", crawler.COLLECTORS)
-        # 빙 뉴스 피드도 구글 뉴스 예외가 아니라 robots 검사를 거친다.
-        self.assertFalse(crawler.is_google_news_rss_feed(
+        # 빙 뉴스 피드도 예외 없이 robots 검사를 거친다.
+        crawler._fetch_robots_text = lambda url, timeout=10: (
+            200, "User-agent: *\nDisallow: /\n")
+        self.assertFalse(crawler.robots_allows(
             "https://www.bing.com/news/search?q=x&format=rss"))
 
     def test_bot_on_off_and_admin_settings(self):

@@ -429,7 +429,7 @@ Future<List<PrizeEvent>> fetchEvents() async {
         ),
       )
       // 실제 경품이 확인된 이벤트를 표시하되, 추적중/직접 확인 필요
-      // 항목은 상품명이 아직 없어도 레이더 마커와 Search 검색 결과에
+      // 항목은 상품명이 아직 없어도 Search 검색 결과에
       // 별도 상태 표시로 함께 보여준다.
       // 실제 응모 이벤트가 아니라고 판정된 항목은 피드에서 이미 숨겨져 온다.
       .where((e) => e.hasActualPrize || e.isTrackingOrBlocked)
@@ -509,7 +509,7 @@ const headerGreen = Color(0xFFF2F2F2); // 표 헤더 연회색
 const expiredColor = Color(0xFF9AA0A6); // 지난 이벤트 회색 (Search·캘린더·즐겨찾기)
 
 /// 지난 이벤트인지: 마감일이 지났거나 피드에서 사라진 경우.
-/// 레이더·Search·캘린더·즐겨찾기 모두 이 판정으로 회색 표시한다.
+/// Search·캘린더·즐겨찾기 모두 이 판정으로 회색 표시한다.
 bool isPastDate(DateTime? d, [DateTime? today]) {
   if (d == null) return false;
   final now = DateTime.now();
@@ -574,7 +574,7 @@ class ExpiredBadge extends StatelessWidget {
 bool isCompactWidth(BuildContext context) =>
     MediaQuery.sizeOf(context).width < 520;
 
-/// 사각형 점 마커 (범례·기간·캘린더·레이더 공용)
+/// 사각형 점 마커 (범례·기간·캘린더 공용)
 class SquareDot extends StatelessWidget {
   const SquareDot({
     super.key,
@@ -622,7 +622,7 @@ class DateLegend extends StatelessWidget {
   /// 모바일: 시작일/마감일/발표일 대신 시작/마감/발표로 짧게
   final bool compact;
 
-  /// 레이더 오버레이처럼 어두운 배경 위에 올릴 때 밝은 글자로 표시
+  /// 어두운 배경 위에 올릴 때 밝은 글자로 표시
   final bool dark;
 
   /// 캘린더에서 즐겨찾기 별 표기 설명을 함께 보여준다.
@@ -781,7 +781,7 @@ List<String> categoriesOf(List<PrizeEvent> events) {
   ];
 }
 
-/// Search/레이더 공용 필터: 카테고리 칩 + "즐겨찾기만" 토글
+/// Search 공용 필터: 카테고리 칩 + "즐겨찾기만" 토글
 class EventFilterBar extends StatelessWidget {
   const EventFilterBar({
     super.key,
@@ -803,7 +803,7 @@ class EventFilterBar extends StatelessWidget {
   /// "즐겨찾기만" 칩 표시 여부 (로그인 상태에서만 true)
   final bool showFavorites;
 
-  /// 레이더 오버레이처럼 어두운 배경 위에 올릴 때의 색상
+  /// 어두운 배경 위에 올릴 때의 색상
   final bool dark;
 
   @override
@@ -858,7 +858,7 @@ class EventFilterBar extends StatelessWidget {
 }
 
 /// 원본 이벤트 페이지로 이동하기 전에 확인 모달을 띄운다.
-/// Search 행·카드·캘린더 모달·레이더 상세·검색 결과가 모두 이 함수를 거친다.
+/// Search 행·카드·캘린더 모달·검색 결과가 모두 이 함수를 거친다.
 Future<void> openEventLink(BuildContext context, PrizeEvent e) async {
   final uri = Uri.tryParse(e.link);
   if (uri == null || !uri.hasScheme) return;
@@ -1007,7 +1007,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  int _tab = 0; // 0: Search(메인, 레이더 미니맵 포함) 1: 캘린더 2: 즐겨찾기
+  int _tab = 0; // 0: Search(메인) 1: 캘린더 2: 즐겨찾기
   int _resetCounter = 0;
   bool _exited = false;
   late Future<List<PrizeEvent>> _eventsFuture;
@@ -2071,8 +2071,9 @@ class _AdminPageState extends State<AdminPage> {
     'compuzone': '컴퓨존',
     'quasarzone': '퀘이사존',
   };
-  /// robots 정책/403으로 차단이 확인된 소스: 토글 불가.
+  /// 차단/수집 불가 소스: 토글 불가. 전체 토글을 켜도 켜지지 않는다.
   static const _blockedSources = {
+    'google_news': '수집 불가',
     'quasarzone': '403 차단 확인됨',
   };
   final Map<String, bool> _values = {
@@ -2230,7 +2231,9 @@ class _AdminPageState extends State<AdminPage> {
                         if (_blockedSources.containsKey(e.key)) ...[
                           const SizedBox(width: 8),
                           Chip(
-                            label: const Text('차단됨'),
+                            label: Text(e.key == 'google_news'
+                                ? '수집 불가'
+                                : '차단됨'),
                             visualDensity: VisualDensity.compact,
                           ),
                         ],
@@ -2355,19 +2358,19 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '범례는 앱 전체에서 같은 체계입니다. 시작(초록)·마감(빨강)·발표(파랑)마다 날짜 있음(꽉 찬 사각형)·추적(종류 색 배경 흰 ?)·확인 필요(종류 색 배경 흰 !)를 묶어 표시하고, 지난 날짜는 회색 사각형·회색 글자입니다. 캘린더 즐겨찾기 별은 지난 날짜여도 노란색 마크이며, 미니맵 중심 쪽 사각형 테두리는 오늘 영역입니다.',
+                  '범례는 앱 전체에서 같은 체계입니다. 시작(초록)·마감(빨강)·발표(파랑)마다 날짜 있음(꽉 찬 사각형)·추적(종류 색 배경 흰 ?)·확인 필요(종류 색 배경 흰 !)를 묶어 표시하고, 지난 날짜는 회색 사각형·회색 글자입니다. 캘린더 즐겨찾기 별은 지난 날짜여도 노란색 마크입니다.',
                   style: TextStyle(height: 1.45)),
             ),
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '기간은 시작·마감·발표 세 줄로 표시하고, 각 줄 왼쪽 아이콘이 범례 체계입니다. 날짜가 있으면 종류 색으로 꽉 채우고, 추적중이면 종류 색 배경에 흰색 ?, 직접 확인 필요면 흰색 !를 넣으며, 지난 날짜는 회색 사각형입니다. 날짜가 하나도 없는 이벤트는 레이더에 [?] 또는 [!] 사각 마커로 표시됩니다.',
+                  '기간은 시작·마감·발표 세 줄로 표시하고, 각 줄 왼쪽 아이콘이 범례 체계입니다. 날짜가 있으면 종류 색으로 꽉 채우고, 추적중이면 종류 색 배경에 흰색 ?, 직접 확인 필요면 흰색 !를 넣으며, 지난 날짜는 회색 사각형입니다. 날짜가 하나도 없는 이벤트는 Search·즐겨찾기 목록에서 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
                   style: TextStyle(height: 1.45)),
             ),
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  'Search·캘린더·즐겨찾기 공통 규칙입니다. 마감일이 지난 이벤트만 만료로 표시합니다. 마감일이나 발표일이 남아 있으면 피드에서 사라졌어도 만료가 아닙니다. 만료된 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. 미니맵에는 지난 이벤트를 표시하지 않습니다. '
+                  'Search·캘린더·즐겨찾기 공통 규칙입니다. 마감일이 지난 이벤트만 만료로 표시합니다. 마감일이나 발표일이 남아 있으면 피드에서 사라졌어도 만료가 아닙니다. 만료된 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. '
                   '이벤트가 끝난 뒤에도 날짜를 못 찾은 줄은 추적중/직접 확인 필요가 아니라 "추적실패"로 회색 표시합니다(회색 칸에 흰 ?/! 유지). 아직 안 지난 추적중/직접 확인 필요 줄은 종류 색상을 유지합니다.',
                   style: TextStyle(height: 1.45)),
             ),
@@ -2387,7 +2390,7 @@ class HelpPage extends StatelessWidget {
           _section('DropRadar 소개', Icons.radar, const [
             '경품 응모 이벤트 소식을 모아 보여주는 앱입니다.',
             '이벤트 정보는 RSS 피드로 수집됩니다. 이미 있는 이벤트가 다시 수집되면 새 항목을 쌓지 않고 기존 항목이 수정되는 업데이트 방식이며, 앱을 열 때마다 최신 피드를 가져와 표시합니다.',
-            '앱을 열면 Search가 메인으로 먼저 나옵니다. 하단 탭은 Search·캘린더·즐겨찾기이고, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. Search 왼쪽 위에는 레이더 미니맵이 있고, 상단 검색 영역 아래에 이벤트 목록이 바로 이어집니다. 상단 DropRadar 로고를 누르면 Search 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
+            '앱을 열면 Search가 메인으로 먼저 나옵니다. 하단 탭은 Search·캘린더·즐겨찾기이고, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 상단 검색 영역 아래에 이벤트 목록이 바로 이어집니다. 상단 DropRadar 로고를 누르면 Search 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
           ]),
           _section('Search 사용법', Icons.search, const [
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
@@ -2403,17 +2406,12 @@ class HelpPage extends StatelessWidget {
             '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 색상 칸 안 흰색 ?/!와 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
-          _section('레이더 미니맵 사용법', Icons.radar, const [
-            '레이더는 별도 탭이 아니라 Search 왼쪽 위 미니맵으로 표시됩니다. 검색 전에는 전체 목록, 검색하면 검색 결과에 반응해 마커가 바뀝니다. 마커는 비슷한 항목끼리 근처에 모여 배치되고, 중심에서의 거리는 남은 기간이 정합니다. 지난 날짜 마커와 날짜 없는 추적중/확인 필요 마커는 표시하지 않습니다. 즐겨찾기한 이벤트는 노란 별(★)과 함께 표시됩니다. 마커를 잇는 점선 연결선은 그리지 않습니다.',
-            '미니맵 배경은 검은색이고 마커는 전부 사각형입니다. 시작 초록·마감 빨강·발표 파랑으로 표시되며, 각 마커는 자기 날짜 구간 영역 안에 위치합니다. 마커를 누르면 모달로 이벤트 상세를 볼 수 있습니다.',
-            '날짜 선택은 오늘(오늘만)·내일(내일까지)·일주일(7일 이내, 기본값)·한달(한달 이내)·한달↑(한달 이상) 중 하나만 선택하며, 선택한 범위에 해당하는 마커와 구역만 선명하게 강조하고 나머지는 흐리게 표시합니다(숨기지 않습니다). + 버튼을 누르면 더 가까운 날짜 범위, - 버튼을 누르면 더 먼 날짜 범위를 보며, 현재 범위가 레이블로 표시됩니다.',
-          ]),
           _dateColorSection(),
           _section('추적중·직접 확인 필요', Icons.help_outline, const [
             '실제 경품명이 확인된 이벤트와 함께, 날짜를 아직 확인 중인 항목도 Search 검색 결과에 함께 나옵니다. 날짜가 없는 칸은 종류 색 배경에 흰색 ?/!를 넣고, 기간 줄에는 추적중 또는 직접 확인 필요로 표시됩니다.',
             '날짜를 아직 찾지 못해 수집·의미분석으로 계속 확인 중인 항목은 "추적중"으로 표시되고, 누락 칸에는 흰색 ?가 들어갑니다.',
             'robots.txt 제한으로 날짜를 확인하지 못했거나, 의미분석 후에도 응모 방법·기간·경품 근거가 부족한 항목은 "직접 확인 필요"로 표시되고, 누락 칸에는 흰색 !가 들어갑니다. 링크를 눌러 직접 확인하세요.',
-            '날짜가 하나도 없는 이벤트는 캘린더와 미니맵에 표시하지 않고, Search·즐겨찾기 목록에서는 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
+            '날짜가 하나도 없는 이벤트는 캘린더에 표시하지 않고, Search·즐겨찾기 목록에서는 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
             '의미분석이 주기적으로 원본을 읽어 빈 날짜·상품명을 채워 나갑니다.',
           ]),
           _section('즐겨찾기와 로그인', Icons.star, const [
@@ -2464,7 +2462,7 @@ class HelpPage extends StatelessWidget {
 }
 
 // ─────────────────────────────────────────────────────────────
-// 이벤트 카드 (캘린더/레이더/즐겨찾기 공용)
+// 이벤트 카드 (캘린더/즐겨찾기 공용)
 // ─────────────────────────────────────────────────────────────
 /// 카테고리별 아이콘/색상 (상품군 느낌)
 (IconData, Color) categoryStyle(String category) {
@@ -2560,53 +2558,20 @@ class _SearchViewState extends State<SearchView> {
 
   /// 상단 검색 영역. 검색 전에는 로고+큰 검색창(구글 느낌),
   /// 검색 후에는 로고를 접고 검색창+결과 안내만 남겨 목록을 넓게 본다.
-  Widget _searchHeader(String q, int total, List<PrizeEvent> minimapEvents,
+  Widget _searchHeader(String q, int total,
       {bool hasRecommendations = false, bool isSimilar = false}) {
-    final compact = isCompactWidth(context);
     return Padding(
       padding: EdgeInsets.fromLTRB(16, q.isEmpty ? 16 : 12, 16, 4),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 왼쪽 위 레이더 미니맵: 검색 결과에 반응한다.
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              RadarMinimap(
-                events: minimapEvents,
-                favoriteIds: widget.favoriteIds,
-                onToggleFavorite: widget.onToggleFavorite,
-                width: compact ? 168 : 230,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 4),
-                    Text(
-                      q.isEmpty
-                          ? '어떤 경품을 찾고 계세요?'
-                          : '검색 결과 레이더',
-                      style: TextStyle(
-                        fontSize: 14,
-                        color: Colors.grey.shade600,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      '미니맵 마커는 남은 기간 구간에 찍히고, 날짜 토글을 누르면 그 범위만 강조됩니다.',
-                      style: TextStyle(
-                        fontSize: 12.5,
-                        color: Colors.grey.shade500,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 10),
+          if (q.isEmpty) ...[
+            Text(
+              '어떤 경품을 찾고 계세요?',
+              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
+            ),
+            const SizedBox(height: 10),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2758,14 +2723,7 @@ class _SearchViewState extends State<SearchView> {
                       SliverToBoxAdapter(
                         child: Column(
                           children: [
-                            _searchHeader(
-                                q,
-                                total,
-                                // 미니맵은 검색 결과에 반응한다.
-                                // 검색 전에는 전체 목록, 0건 추천 시에는 추천 목록 기준.
-                                filtered.isNotEmpty
-                                    ? filtered
-                                    : recommendations,
+                            _searchHeader(q, total,
                                 hasRecommendations: recommendations.isNotEmpty,
                                 isSimilar: isSimilar),
                             const SizedBox(height: 6),
@@ -4538,7 +4496,7 @@ class _CalendarViewState extends State<CalendarView> {
   Widget _favoritesButton() {
     // "즐겨찾기만" 토글은 로그인 상태에서만 표시한다.
     if (!widget.isLoggedIn) return const SizedBox.shrink();
-    // Search/레이더와 같은 "즐겨찾기만" 토글
+    // Search와 같은 "즐겨찾기만" 토글
     if (_favoritesOnly) {
       return FilledButton.icon(
         onPressed: () => setState(() {
@@ -5227,1146 +5185,4 @@ class _CalendarViewState extends State<CalendarView> {
       ),
     );
   }
-}
-
-// ─────────────────────────────────────────────────────────────
-// 1) 레이더 뷰 (메인): 화면 전체를 꽉 채우는 각진 직사각형 패널 + 동심 사각형 링
-//    필터는 왼쪽 범례 토글(전체·오늘 영역·시작/마감/발표 종류별 날짜 있음/추적/확인 필요)로
-//    거르고, 지난 이벤트는 레이더에 표시하지 않는다. 탐지 범위 기본값은
-//    7일이며, 핀치/휠/패널 버튼으로 확대·이동할 수 있다.
-//    스캐너 회전 애니메이션, 사각형 점 3색 마커 (레이블 텍스트 없음, 상세는 점 탭)
-// ─────────────────────────────────────────────────────────────
-/// 레이더 카테고리 구역: 표시 중인 건수에 비례해 너비를 나눠 배치한다.
-const radarCategories = [
-  'PC/IT',
-  '가전·디지털',
-  '생활·식품',
-  '여행·숙박',
-  '자동차·모빌리티',
-  '문화·티켓',
-  '뷰티·패션',
-  '기타',
-];
-
-int radarCategoryIndex(String category) {
-  final i = radarCategories.indexOf(category);
-  return i < 0 ? radarCategories.length - 1 : i;
-}
-
-/// 카테고리 구역 중심 각도 (위쪽부터 시계 방향).
-double radarCategoryAngle(String category) =>
-    -math.pi / 2 + radarCategoryIndex(category) * math.pi / 4;
-
-/// 레이더 의미 군집: 카테고리 구역 대신 search_tags·경품명·이벤트명이
-/// 비슷한 항목끼리 근처에 배치한다. 결정적이라 새로고침해도 같은 자리다.
-class RadarCluster {
-  const RadarCluster(this.index, this.start, this.end, this.eventIds);
-  final int index;
-  final double start;
-  final double end;
-  final List<String> eventIds;
-  double get center => (start + end) / 2;
-  double get width => end - start;
-  int get count => eventIds.length;
-}
-
-Set<String> _radarTokens(PrizeEvent e) {
-  const stop = {
-    '이벤트', '경품', '응모', '추첨', '증정', '행사', '진행', '당첨', '선물',
-    '2026', '12월', '연말', '크리스마스', '룰렛', '퀴즈',
-  };
-  final tokens = <String>{};
-  void add(String? text, {bool whole = false}) {
-    if (text == null) return;
-    final norm = text.toLowerCase().trim();
-    if (whole && norm.length >= 2) tokens.add(norm);
-    for (final w in norm.split(RegExp(r'[^0-9a-z가-힣]+'))) {
-      if (w.length >= 2 && !stop.contains(w)) tokens.add(w);
-    }
-  }
-
-  for (final t in e.searchTags) {
-    add(t, whole: true);
-  }
-  add(e.prizeName, whole: true);
-  add(e.displayName);
-  return tokens;
-}
-
-/// 이벤트 목록 → (군집 목록, 이벤트 id → 군집, 이벤트 id → 군집 안 순위 0~1)
-(List<RadarCluster>, Map<String, RadarCluster>, Map<String, double>)
-    radarClusters(List<PrizeEvent> events) {
-  final sorted = [...events]
-    ..sort((a, b) {
-      final byPrize = (a.prizeName ?? a.title).compareTo(b.prizeName ?? b.title);
-      return byPrize != 0 ? byPrize : a.id.compareTo(b.id);
-    });
-  final groups = <List<PrizeEvent>>[];
-  final groupTokens = <Set<String>>[];
-  for (final e in sorted) {
-    final tokens = _radarTokens(e);
-    var best = -1;
-    var bestScore = 0.0;
-    for (var i = 0; i < groups.length; i++) {
-      if (tokens.isEmpty || groupTokens[i].isEmpty) continue;
-      final overlap = tokens.intersection(groupTokens[i]).length;
-      if (overlap == 0) continue;
-      final score =
-          overlap / math.min(tokens.length, groupTokens[i].length);
-      if (score > bestScore) {
-        bestScore = score;
-        best = i;
-      }
-    }
-    if (best >= 0 && bestScore >= 0.25) {
-      groups[best].add(e);
-      groupTokens[best].addAll(tokens);
-    } else {
-      groups.add([e]);
-      groupTokens.add({...tokens});
-    }
-  }
-  // 큰 군집부터, 같으면 첫 이벤트 제목순으로 각도를 나눈다.
-  final order = List.generate(groups.length, (i) => i)
-    ..sort((a, b) {
-      final bySize = groups[b].length.compareTo(groups[a].length);
-      if (bySize != 0) return bySize;
-      return groups[a].first.title.compareTo(groups[b].first.title);
-    });
-  final weights = [
-    for (final i in order) 0.55 + math.sqrt(groups[i].length.toDouble()),
-  ];
-  final total = weights.fold<double>(0, (a, b) => a + b);
-  var angle = -math.pi / 2;
-  final clusters = <RadarCluster>[];
-  final byEvent = <String, RadarCluster>{};
-  final rankByEvent = <String, double>{};
-  for (var k = 0; k < order.length; k++) {
-    final group = [...groups[order[k]]]
-      ..sort((a, b) {
-        final byTitle = a.title.compareTo(b.title);
-        return byTitle != 0 ? byTitle : a.id.compareTo(b.id);
-      });
-    final width = total == 0 ? 0.0 : weights[k] / total * 2 * math.pi;
-    final cluster = RadarCluster(
-      k,
-      angle,
-      angle + width,
-      [for (final e in group) e.id],
-    );
-    clusters.add(cluster);
-    for (var i = 0; i < group.length; i++) {
-      byEvent[group[i].id] = cluster;
-      rankByEvent[group[i].id] =
-          group.length == 1 ? 0.5 : i / (group.length - 1);
-    }
-    angle += width;
-  }
-  return (clusters, byEvent, rankByEvent);
-}
-
-enum _RadarKind { start, end, announce }
-
-/// 날짜 종류 필터 공용 (레이더·즐겨찾기): 라벨·색·이벤트 날짜
-extension _RadarKindX on _RadarKind {
-  DateTime? dateOf(PrizeEvent e) => switch (this) {
-        _RadarKind.start => e.startDate,
-        _RadarKind.end => e.endDate,
-        _RadarKind.announce => e.announceDate,
-      };
-}
-
-/// 레이더 날짜 범위 필터: 오늘(오늘만)·내일(내일까지)·이번주(7일 이내)·
-/// 한달(한달 이내)·한달↑(한달 이상). 기본값은 일주일.
-enum _RadarRange {
-  today('오늘'),
-  day1('내일'),
-  week('일주일'),
-  month('한달'),
-  overMonth('한달↑');
-
-  const _RadarRange(this.label);
-  final String label;
-
-  /// 상태 문구용 설명 (레이블과 실제 동작 일치).
-  String get description => switch (this) {
-        _RadarRange.today => '오늘',
-        _RadarRange.day1 => '내일까지',
-        _RadarRange.week => '일주일(7일 이내)',
-        _RadarRange.month => '한달 이내',
-        _RadarRange.overMonth => '한달 이상',
-      };
-
-  /// 날짜 거리 구간 경계(중심에서 사각형 경계까지의 반경 비율).
-  /// 오늘 영역 .13, 내일 .18, 일주일 .31, 한달 .425, 한달↑ .475.
-  /// 선택한 최대 구간이 화면 바깥(.475)에 오도록 배율을 곱한다.
-  double get _scale => switch (this) {
-        _RadarRange.today => 1.0,
-        _RadarRange.day1 => 0.475 / 0.18,
-        _RadarRange.week => 0.475 / 0.31,
-        _RadarRange.month => 0.475 / 0.425,
-        _RadarRange.overMonth => 1.0,
-      };
-
-  /// 오늘 영역 사각형 너비 비율 (반경의 2배).
-  double get todayFraction =>
-      this == _RadarRange.today ? 0.90 : 0.26 * _scale;
-
-  /// 링 (너비 비율, 라벨). 너비 비율은 마커 반경의 2배라
-  /// 마커가 자기 날짜 구간 링 안에 들어간다.
-  List<(double, String)> get rings {
-    final all = <(double, String)>[
-      (0.36, '내일'),
-      (0.62, '일주일'),
-      (0.85, '한달'),
-      (0.95, '한달↑'),
-    ];
-    final count = switch (this) {
-      _RadarRange.today => 0,
-      _RadarRange.day1 => 1,
-      _RadarRange.week => 2,
-      _RadarRange.month => 3,
-      _RadarRange.overMonth => 4,
-    };
-    return [
-      for (final (fraction, label) in all.take(count))
-        (fraction * _scale, label),
-    ];
-  }
-
-  /// 남은 일수가 속한 날짜 구간. 마커는 자기 날짜 구간 안에만 찍힌다.
-  /// 반환값은 (구간 번호, 안쪽 반경, 바깥쪽 반경, 구간 안 날짜 위치).
-  (int, double, double, double) bandFor(int? days) {
-    if (days == null) return (0, 0.425, 0.475, 0.5);
-    if (days == 0) {
-      return this == _RadarRange.today
-          ? (99, 0.06, 0.45, 0.5)
-          : (99, 0.03, 0.13 * _scale, 0.5);
-    }
-    final (band, inner, outer, unit) = days == 1
-        ? (0, 0.13, 0.18, 0.5)
-        : days <= 7
-            ? (1, 0.18, 0.31, (days - 2 + 0.5) / 6)
-            : days <= 30
-                ? (2, 0.31, 0.425, (days - 8 + 0.5) / 23)
-                : (3, 0.425, 0.475, math.min((days - 31) / 90, 1.0));
-    return (band, inner * _scale, outer * _scale, unit);
-  }
-
-  bool includes(int? days) => switch (this) {
-        _RadarRange.today => days == 0,
-        _RadarRange.day1 => days != null && days <= 1,
-        _RadarRange.week => days != null && days <= 7,
-        _RadarRange.month => days != null && days <= 30,
-        // 한달↑: 한달(30일) 초과 날짜와 날짜 없는 항목([?]/[!])
-        _RadarRange.overMonth => days == null || days > 30,
-      };
-}
-
-class _RadarMarker {
-  const _RadarMarker({
-    required this.event,
-    required this.kind,
-    required this.daysLeft,
-    required this.angle,
-    required this.fraction,
-    required this.x,
-    required this.y,
-  });
-
-  final PrizeEvent event;
-  final _RadarKind? kind; // null이면 날짜 없음 ([?]/[!] 마커)
-  final int? daysLeft;
-  final double angle; // 라디안 (정규화 좌표 기준)
-  final double fraction; // 중심에서 사각형 경계까지의 비율 0~1
-  final double x; // 정규화 좌표 -1~1 (직사각형 패널에 맞춰 가로로 늘어난다)
-  final double y; // 정규화 좌표 -1~1
-
-  Color get color => (daysLeft ?? 0) < 0
-      ? const Color(0xFF9E9E9E) // 지난 날짜(레이더에는 표시하지 않음)
-      : switch (kind) {
-          _RadarKind.start => startColor,
-          _RadarKind.end => endColor,
-          _RadarKind.announce => announceColor,
-          // 날짜 없음: 추적중은 초록 칸에 흰 ?, 직접 확인 필요는 빨강 칸에 흰 !
-          null => event.missingDateSymbol == '!' ? endColor : startColor,
-        };
-
-  String get kindLabel => switch (kind) {
-        _RadarKind.start => '시작일',
-        _RadarKind.end => '마감일',
-        _RadarKind.announce => '발표일',
-        null => event.missingDateText,
-      };
-
-  /// 점이 찍히는 직사각형 영역 안에서의 위치.
-  /// 패널이 가로로 길면 x가, 세로로 길면 y가 그만큼 늘어나 화면을 채운다.
-  Offset position(Rect plotRect) =>
-      plotRect.center + Offset(x * plotRect.width / 2, y * plotRect.height / 2);
-}
-
-class _RadarCandidate {
-  const _RadarCandidate({
-    required this.event,
-    required this.kind,
-    required this.daysLeft,
-    required this.band,
-    required this.inner,
-    required this.outer,
-    required this.dateUnit,
-    required this.originalIndex,
-  });
-
-  final PrizeEvent event;
-  final _RadarKind? kind;
-  final int? daysLeft;
-  final int band;
-  final double inner;
-  final double outer;
-  final double dateUnit;
-  final int originalIndex;
-
-  /// 같은 이벤트의 종류별 마커를 구분하는 키.
-  String get key => '${event.id}:${kind?.name ?? 'none'}';
-}
-
-class _RadarPlacement {
-  _RadarPlacement({
-    required this.candidate,
-    required this.x,
-    required this.y,
-    required this.minDistance,
-    this.sectorStart,
-    this.sectorEnd,
-  });
-
-  final _RadarCandidate candidate;
-  double x;
-  double y;
-  final double minDistance;
-  final double? sectorStart;
-  final double? sectorEnd;
-
-  double get innerLimit => candidate.inner + 0.018;
-  double get outerLimit => candidate.outer - 0.018;
-
-  void clampToBand() {
-    final radius = math.max(x.abs(), y.abs());
-    if (radius < 0.0001) {
-      x = innerLimit;
-      y = 0;
-      return;
-    }
-    if (radius < innerLimit) {
-      final scale = innerLimit / radius;
-      x *= scale;
-      y *= scale;
-    } else if (radius > outerLimit) {
-      final scale = outerLimit / radius;
-      x *= scale;
-      y *= scale;
-    }
-    // 반발 보정으로 의미 군집을 벗어나지 않게 각도를 군집 안에 묶는다.
-    if (sectorStart != null && sectorEnd != null) {
-      final r = math.max(x.abs(), y.abs());
-      if (r < 0.0001) return;
-      var angle = math.atan2(y, x);
-      // 구역 각도 범위(-pi/2 ~ 3pi/2)에 맞춰 정규화한다.
-      while (angle < sectorStart! - math.pi) {
-        angle += 2 * math.pi;
-      }
-      while (angle > sectorEnd! + math.pi) {
-        angle -= 2 * math.pi;
-      }
-      final inset = math.min(0.03, (sectorEnd! - sectorStart!) * 0.08);
-      final clamped =
-          angle.clamp(sectorStart! + inset, sectorEnd! - inset).toDouble();
-      if (clamped != angle) {
-        final dx = math.cos(clamped);
-        final dy = math.sin(clamped);
-        final scale = r / math.max(dx.abs(), dy.abs());
-        x = dx * scale;
-        y = dy * scale;
-      }
-    }
-  }
-}
-
-List<_RadarMarker> buildRadarMarkers(
-  List<PrizeEvent> events,
-  Set<_RadarRange> ranges, {
-  Set<_RadarKind> kindFilters = const {}, // 비어 있으면 전체, 복수 선택 가능
-  Set<String> favoriteIds = const {},
-  String? missingSymbolFilter, // '?' 추적중 / '!' 직접 확인 필요만 보기
-  _RadarKind? missingKindFilter, // 누락 날짜 종류(시작/마감/발표)
-  double aspect = 1, // 마커 영역 가로/세로 비율 (직사각형 패널 간격 보정용)
-}) {
-  // 화면에서 실제로 벌어지는 만큼 간격을 재도록 좌표 축을 늘려서 본다.
-  // 선택한 날짜 구간 하나를 표시하고, 링 배치는 그 구간 기준으로 한다.
-  final range = ranges.reduce((a, b) => a.index > b.index ? a : b);
-  bool includesDays(int? days) => ranges.any((r) => r.includes(days));
-  final scaleX = math.max(1.0, aspect);
-  final scaleY = math.max(1.0, 1 / aspect);
-  final now = DateTime.now();
-  final today = DateTime(now.year, now.month, now.day);
-  final candidates = <_RadarCandidate>[];
-
-  // 점 하나 = 이벤트 하나. 시작/마감/발표 중 가장 가까운 다가오는 날짜가
-  // 속한 링 구간과 색을 정하고, 스캔 강조도 이벤트 단위로 일어난다.
-  for (var index = 0; index < events.length; index++) {
-    final e = events[index];
-    // 날짜 종류 필터가 있으면 그 날짜 기준으로만 점을 찍는다.
-    final dates = <(_RadarKind, DateTime?)>[
-      for (final k in _RadarKind.values)
-        if (kindFilters.isEmpty || kindFilters.contains(k)) (k, k.dateOf(e)),
-    ];
-    _RadarKind? bestKind;
-    int? bestDays;
-    for (final (kind, date) in dates) {
-      if (date == null) continue;
-      final days = DateTime(
-        date.year,
-        date.month,
-        date.day,
-      ).difference(today).inDays;
-      if (days < 0) continue; // 지난 날짜는 레이더에 표시하지 않는다
-      if (bestDays == null || days < bestDays) {
-        bestKind = kind;
-        bestDays = days;
-      }
-    }
-    // 시작·마감·발표가 전부 지난 이벤트는 레이더에 표시하지 않는다.
-    // (마감은 지났지만 발표가 남은 경우처럼 남은 날짜가 있으면 그 날짜로 표시)
-    final allDates =
-        [e.startDate, e.endDate, e.announceDate].whereType<DateTime>().toList();
-    if (allDates.isNotEmpty &&
-        allDates
-            .every((d) => DateTime(d.year, d.month, d.day).isBefore(today))) {
-      continue;
-    }
-    // 종류별 누락 필터: 그 종류 날짜가 없고 상태 기호가 맞는 항목만 남긴다.
-    if (missingSymbolFilter != null) {
-      if (e.missingDateSymbol != missingSymbolFilter) continue;
-      if (missingKindFilter != null && missingKindFilter.dateOf(e) != null) {
-        continue;
-      }
-      // 다른 날짜가 있으면 그 날짜 위치에 찍는다. 날짜가 하나도 없으면
-      // 한달↑ 구간을 선택했을 때만 바깥 구간에 찍는다.
-      if (e.hasAnyDate) {
-        if (bestDays == null) continue;
-        if (!includesDays(bestDays)) continue;
-      } else {
-        continue; // 날짜 없는 항목은 레이더에 표시하지 않는다
-      }
-    } else if (!e.hasAnyDate) {
-      // 날짜 없는 추적중/확인 필요 항목은 레이더에 표시하지 않는다.
-      continue;
-    } else {
-      if (bestDays == null) continue;
-      if (!includesDays(bestDays)) continue;
-    }
-    // 전체 필터에서는 같은 이벤트의 시작·마감·발표 마커를 각각 찍어
-    // 점선으로 잇는다. 종류/누락 필터에서는 마커 하나만 찍는다.
-      if (missingSymbolFilter == null && kindFilters.length != 1 && e.hasAnyDate) {
-      for (final (kind, date) in dates) {
-        if (date == null) continue;
-        final days =
-            DateTime(date.year, date.month, date.day).difference(today).inDays;
-        // 지난 날짜 마커는 레이더에서 생략한다.
-        if (days < 0 || !includesDays(days)) continue;
-        final (band, inner, outer, dateUnit) = range.bandFor(days);
-        candidates.add(
-          _RadarCandidate(
-            event: e,
-            kind: kind,
-            daysLeft: days,
-            band: band,
-            inner: inner,
-            outer: outer,
-            dateUnit: dateUnit,
-            originalIndex: index,
-          ),
-        );
-      }
-      continue;
-    }
-    final (band, inner, outer, dateUnit) = range.bandFor(bestDays);
-    candidates.add(
-      _RadarCandidate(
-        event: e,
-        kind: bestKind,
-        daysLeft: bestDays,
-        band: band,
-        inner: inner,
-        outer: outer,
-        dateUnit: dateUnit,
-        originalIndex: index,
-      ),
-    );
-  }
-
-  // 같은 날짜 구간 안에서는 중심 근처 한 줄에 몰지 않고 구간 전체 면적에
-  // 퍼뜨린다. 각도는 황금각 순서로, 반경은 해시 순위의 면적 분위수로 정해
-  // guid 기준 결정성을 유지하면서 구간을 고르게 채운다.
-  // 데이터 기반 배치: 카테고리 구역 안에서 남은 기간이 짧은 순,
-  // 같으면 제목순으로 각도를 고르게 나눈다. 해시/랜덤 산포는 쓰지 않아
-  // 같은 데이터면 새로고침해도 같은 위치에 찍힌다.
-  // 의미 군집 배치: 비슷한 항목끼리 같은 각도 구간에 모으고,
-  // 중심에서의 거리는 남은 기간이 정한다.
-  final uniqueEvents = <String, PrizeEvent>{};
-  for (final c in candidates) {
-    uniqueEvents[c.event.id] = c.event;
-  }
-  final (_, clusterByEvent, categoryRank) =
-      radarClusters(uniqueEvents.values.toList());
-
-  final byBand = <int, List<_RadarCandidate>>{};
-  for (final candidate in candidates) {
-    byBand.putIfAbsent(candidate.band, () => []).add(candidate);
-  }
-
-  final placements = <_RadarPlacement>[];
-  for (final entry in byBand.entries) {
-    final bandCandidates = [...entry.value]..sort((a, b) {
-        final byDays = (a.daysLeft ?? 9999).compareTo(b.daysLeft ?? 9999);
-        if (byDays != 0) return byDays;
-        final byTitle = a.event.title.compareTo(b.event.title);
-        if (byTitle != 0) return byTitle;
-        return a.key.compareTo(b.key);
-      });
-
-    final count = bandCandidates.length;
-    final bandArea = 4 *
-        (bandCandidates.first.outer * bandCandidates.first.outer -
-            bandCandidates.first.inner * bandCandidates.first.inner);
-    // 오늘 영역 마커도 같은 반발 보정을 받되, 좁은 영역에서
-    // 서로 겹치지 않도록 최소 간격을 조금 더 크게 잡는다.
-    final minDistance = entry.key == 99
-        ? (math.sqrt(bandArea * scaleX * scaleY / count) * 0.95).clamp(
-            0.05,
-            0.12,
-          )
-        : (math.sqrt(bandArea * scaleX * scaleY / count) * 0.88).clamp(
-            0.042,
-            0.12,
-          );
-
-    for (var i = 0; i < count; i++) {
-      final candidate = bandCandidates[i];
-      // 의미 군집 안에서 제목 순위대로 각도를 고르게 나누고,
-      // 반경은 남은 기간에 구간 안 순위를 섞어 같은 날짜 마커가
-      // 한 반경에 몰리지 않게 구간 면적 전체로 분산한다.
-      final sector = clusterByEvent[candidate.event.id];
-      final rank = categoryRank[candidate.event.id] ?? 0.5;
-      final angle = sector == null
-          ? radarCategoryAngle(candidate.event.category)
-          : sector.start + sector.width * (0.08 + 0.84 * rank);
-      final bandUnit = count == 1 ? 0.5 : i / (count - 1);
-      final blendedUnit =
-          (candidate.dateUnit.clamp(0.0, 1.0) * 0.45 + bandUnit * 0.55)
-              .clamp(0.0, 1.0);
-      final inner = candidate.inner + 0.018;
-      final outer = candidate.outer - 0.018;
-      final fraction = math.sqrt(
-        inner * inner + blendedUnit * (outer * outer - inner * inner),
-      );
-      final dx = math.cos(angle);
-      final dy = math.sin(angle);
-      final scale = fraction / math.max(dx.abs(), dy.abs());
-      placements.add(
-        _RadarPlacement(
-          candidate: candidate,
-          x: dx * scale,
-          y: dy * scale,
-          minDistance: minDistance,
-          sectorStart: sector?.start,
-          sectorEnd: sector?.end,
-        ),
-      );
-    }
-  }
-
-  // 점끼리 겹치지 않게 서로 밀어내되, 각 점은 자기 날짜 구간 안에 머문다.
-  void repel(int iterations) {
-    for (var iteration = 0; iteration < iterations; iteration++) {
-      var moved = false;
-      for (var i = 0; i < placements.length; i++) {
-        for (var j = i + 1; j < placements.length; j++) {
-          final a = placements[i];
-          final b = placements[j];
-          final wanted = math.min(a.minDistance, b.minDistance);
-          var dx = (b.x - a.x) * scaleX;
-          var dy = (b.y - a.y) * scaleY;
-          var distance = math.sqrt(dx * dx + dy * dy);
-          if (distance >= wanted) continue;
-          if (distance < 0.0001) {
-            final angle = radarCategoryAngle(a.candidate.event.category);
-            dx = math.cos(angle);
-            dy = math.sin(angle);
-            distance = 0.0001;
-          }
-          final push = (wanted - distance) * 0.35;
-          final ux = dx / distance / scaleX;
-          final uy = dy / distance / scaleY;
-          a.x -= ux * push;
-          a.y -= uy * push;
-          b.x += ux * push;
-          b.y += uy * push;
-          moved = true;
-        }
-      }
-      for (final placement in placements) {
-        placement.clampToBand();
-      }
-      if (!moved) break;
-    }
-  }
-
-  repel(160);
-
-  // 오늘 마커는 반발 보정만으로는 좁은 영역에서 겹칠 수 있어
-  // 오늘 영역 안에 격자로 펼쳐 최소 간격을 보장한다.
-  final todayPlacements =
-      placements.where((p) => p.candidate.band == 99).toList()
-        ..sort((a, b) {
-          final byEvent =
-              a.candidate.event.title.compareTo(b.candidate.event.title);
-          if (byEvent != 0) return byEvent;
-          return (a.candidate.kind?.index ?? 3)
-              .compareTo(b.candidate.kind?.index ?? 3);
-        });
-  if (todayPlacements.isNotEmpty) {
-    final count = todayPlacements.length;
-    // 패널 가로/세로 비율에 맞춰 열 수를 정한다.
-    final cols = math.max(
-      1,
-      math.sqrt(count * math.max(0.6, math.min(1.8, aspect))).ceil(),
-    );
-    final rows = (count / cols).ceil();
-    // 오늘 범위에서는 오늘 영역이 넓어 격자도 넓게 펼친다.
-    final extent = todayPlacements.first.candidate.outer - 0.025;
-    for (var i = 0; i < count; i++) {
-      final col = i % cols;
-      final row = i ~/ cols;
-      final placement = todayPlacements[i];
-      placement.x = cols == 1 ? 0 : -extent + (2 * extent) * col / (cols - 1);
-      placement.y = rows == 1 ? 0 : -extent + (2 * extent) * row / (rows - 1);
-      // 중심 마커와 정확히 겹치지 않게 살짝 비킨다.
-      if (placement.x.abs() < 0.02 && placement.y.abs() < 0.02) {
-        placement.x = 0.035;
-      }
-    }
-  }
-
-  // 즐겨찾기는 메인(중심 쪽)에 배치해 먼저 눈에 띄게 한다.
-  // 오늘 영역 마커는 격자 배치를 유지한다.
-  for (final placement in placements) {
-    if (placement.candidate.band == 99) continue;
-    if (!favoriteIds.contains(placement.candidate.event.id)) continue;
-    final radius = math.max(placement.x.abs(), placement.y.abs());
-    if (radius < 0.0001) continue;
-    // 즐겨찾기는 날짜 구간 영역을 벗어나지 않는 선에서 구간 안쪽으로 당긴다.
-    final target = math.max(placement.innerLimit, radius * 0.72);
-    if (target < radius) {
-      placement.x *= target / radius;
-      placement.y *= target / radius;
-    }
-  }
-
-  // 즐겨찾기 이동으로 다시 겹친 마커를 한 번 더 밀어낸다.
-  repel(80);
-
-  // 한 이벤트의 시작·마감·발표 마커는 각각 자기 날짜 구간 영역에
-  // 따로 위치한다. 이벤트 단위로 한곳에 모아 찍지 않는다.
-
-  // 즐겨찾기·군집 이동 뒤에도 마커가 자기 날짜 구간 영역 안에 있게 한다.
-  // 연결선은 이 최종 마커 위치에서 이어져 그려진다.
-  for (final placement in placements) {
-    if (placement.candidate.band != 99) placement.clampToBand();
-  }
-
-  placements.sort((a, b) {
-    final byIndex =
-        a.candidate.originalIndex.compareTo(b.candidate.originalIndex);
-    if (byIndex != 0) return byIndex;
-    return (a.candidate.kind?.index ?? 3)
-        .compareTo(b.candidate.kind?.index ?? 3);
-  });
-  return [
-    for (final placement in placements)
-      _RadarMarker(
-        event: placement.candidate.event,
-        kind: placement.candidate.kind,
-        daysLeft: placement.candidate.daysLeft,
-        angle: math.atan2(placement.y, placement.x),
-        fraction: math.max(placement.x.abs(), placement.y.abs()),
-        x: placement.x,
-        y: placement.y,
-      ),
-  ];
-}
-
-/// 레이더 패널 배경색(검은색). 확대·이동 중 드러나는 영역도 같은 색으로 채운다.
-/// 마커 색상은 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)을 따르고, 날짜 없는 항목은 [?]/[!]로 표시한다. 지난 이벤트는 표시하지 않는다.
-const radarPanelColor = Color(0xFF000000);
-
-/// Search 탭 왼쪽 위 레이더 미니맵. 현재 검색 결과(검색 전에는 전체
-/// 목록 기준)에 반응해 마커가 바뀐다. 점선 연결선은 그리지 않는다.
-class RadarMinimap extends StatefulWidget {
-  const RadarMinimap({
-    super.key,
-    required this.events,
-    required this.favoriteIds,
-    required this.onToggleFavorite,
-    required this.width,
-  });
-
-  final List<PrizeEvent> events;
-  final Set<String> favoriteIds;
-  final void Function(PrizeEvent) onToggleFavorite;
-  final double width;
-
-  @override
-  State<RadarMinimap> createState() => _RadarMinimapState();
-}
-
-class _RadarMinimapState extends State<RadarMinimap> {
-  // 날짜 토글은 하나만 선택해 강조한다(숨기지 않음).
-  _RadarRange _highlight = _RadarRange.week;
-  _RadarMarker? _selected;
-
-  void _openMarkerModal(_RadarMarker marker) {
-    final e = marker.event;
-    showDialog<void>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(prizeLabel(e)),
-        content: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              if (e.displayName != prizeLabel(e)) Text(e.displayName),
-              const SizedBox(height: 8),
-              PeriodLines(event: e, fontSize: 14),
-            ],
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(
-              widget.favoriteIds.contains(e.id)
-                  ? Icons.star
-                  : Icons.star_border,
-              color: widget.favoriteIds.contains(e.id)
-                  ? favoriteStarColor
-                  : Colors.grey,
-            ),
-            tooltip: '즐겨찾기',
-            onPressed: () => widget.onToggleFavorite(e),
-          ),
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(),
-            child: const Text('닫기'),
-          ),
-          FilledButton.icon(
-            onPressed: () => openEventLink(dialogContext, e),
-            icon: const Icon(Icons.open_in_new, size: 18),
-            label: const Text('이벤트 페이지로 이동'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final height = widget.width * 0.72;
-    final plotRect = Rect.fromLTWH(4, 4, widget.width - 8, height - 8);
-    final markers = buildRadarMarkers(
-      widget.events,
-      _RadarRange.values.toSet(),
-      favoriteIds: widget.favoriteIds,
-      aspect: plotRect.width / plotRect.height,
-    );
-    return SizedBox(
-      width: widget.width,
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GestureDetector(
-            onTapDown: (details) {
-              _RadarMarker? nearest;
-              var best = 24.0;
-              for (final m in markers) {
-                final d =
-                    (m.position(plotRect) - details.localPosition).distance;
-                if (d < best) {
-                  best = d;
-                  nearest = m;
-                }
-              }
-              setState(() => _selected = nearest);
-              if (nearest != null) _openMarkerModal(nearest);
-            },
-            child: CustomPaint(
-              size: Size(widget.width, height),
-              painter: _RadarPainter(
-                markers: markers,
-                selected: _selected,
-                rings: _RadarRange.overMonth.rings,
-                plotRect: plotRect,
-                favoriteIds: widget.favoriteIds,
-                highlightRange: _highlight,
-              ),
-            ),
-          ),
-          const SizedBox(height: 4),
-          const Wrap(
-            spacing: 8,
-            children: [
-              _MinimapLegend(color: startColor, label: '시작'),
-              _MinimapLegend(color: endColor, label: '마감'),
-              _MinimapLegend(color: announceColor, label: '발표'),
-            ],
-          ),
-          const SizedBox(height: 4),
-          Wrap(
-            spacing: 4,
-            runSpacing: 4,
-            children: [
-              for (final r in _RadarRange.values)
-                ChoiceChip(
-                  label: Text(r.label, style: const TextStyle(fontSize: 11)),
-                  selected: _highlight == r,
-                  visualDensity: VisualDensity.compact,
-                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                  onSelected: (_) => setState(() => _highlight = r),
-                ),
-            ],
-          ),
-          const SizedBox(height: 2),
-          // 확대(+): 더 가까운 날짜 범위, 축소(-): 더 먼 날짜 범위.
-          // 날짜 토글 강조와 같은 범위 선택으로 동작한다.
-          Row(
-            children: [
-              IconButton(
-                icon: const Icon(Icons.remove, size: 18),
-                tooltip: '축소 (더 먼 날짜 범위)',
-                visualDensity: VisualDensity.compact,
-                onPressed: _highlight.index >= _RadarRange.values.length - 1
-                    ? null
-                    : () => setState(() =>
-                        _highlight = _RadarRange.values[_highlight.index + 1]),
-              ),
-              Expanded(
-                child: Text(
-                  '${_highlight.label} 강조',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 12, fontWeight: FontWeight.w700),
-                ),
-              ),
-              IconButton(
-                icon: const Icon(Icons.add, size: 18),
-                tooltip: '확대 (더 가까운 날짜 범위)',
-                visualDensity: VisualDensity.compact,
-                onPressed: _highlight.index <= 0
-                    ? null
-                    : () => setState(() =>
-                        _highlight = _RadarRange.values[_highlight.index - 1]),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _MinimapLegend extends StatelessWidget {
-  const _MinimapLegend({required this.color, required this.label});
-
-  final Color color;
-  final String label;
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(width: 8, height: 8, color: color),
-        const SizedBox(width: 3),
-        Text(label, style: const TextStyle(fontSize: 11)),
-      ],
-    );
-  }
-}
-
-class _RadarPainter extends CustomPainter {
-  const _RadarPainter({
-    required this.markers,
-    required this.selected,
-    required this.rings,
-    required this.plotRect,
-    this.favoriteIds = const {},
-    this.highlightRange = _RadarRange.week,
-  });
-
-  final List<_RadarMarker> markers;
-  final _RadarMarker? selected;
-  final List<(double, String)> rings;
-
-  /// 링과 점이 찍히는 직사각형 영역 (오버레이 컨트롤만큼 안쪽).
-  /// 패널 배경은 이 영역 밖까지 화면 전체를 채운다.
-  final Rect plotRect;
-
-  /// 오늘 영역 크기 비율.
-  double get todayFraction => _RadarRange.overMonth.todayFraction;
-
-  /// 즐겨찾기 마커 별 표기용.
-  final Set<String> favoriteIds;
-
-  /// 날짜 토글로 선택한 강조 범위. 해당 마커·구역만 선명하게 표시하고
-  /// 나머지는 흐리게 표시한다(숨기지 않음).
-  final _RadarRange highlightRange;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    final center = plotRect.center;
-    // 각진 사각형 패널 (rounded 금지)
-    canvas.drawRect(rect, Paint()..color = radarPanelColor);
-    canvas.clipRect(rect);
-
-    // 점 영역 경계만 옅게 표시한다. 중앙에서 곧게 뻗는 방사선은 쓰지 않는다.
-    canvas.drawRect(
-      plotRect,
-      Paint()
-        ..color = const Color(0xFF1F2937)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1,
-    );
-
-    // 선택한 날짜 범위 구역 강조 (해당 구역만 옅게 채우고 테두리를 진하게)
-    {
-      final highlightFraction = switch (highlightRange) {
-        _RadarRange.today => todayFraction,
-        _RadarRange.day1 => 0.36,
-        _RadarRange.week => 0.62,
-        _RadarRange.month => 0.85,
-        _RadarRange.overMonth => 0.95,
-      };
-      final highlightRect = Rect.fromCenter(
-        center: center,
-        width: plotRect.width * highlightFraction,
-        height: plotRect.height * highlightFraction,
-      );
-      if (highlightRange == _RadarRange.overMonth) {
-        // 한달↑은 바깥 띠만 강조한다.
-        final innerRect = Rect.fromCenter(
-          center: center,
-          width: plotRect.width * 0.85,
-          height: plotRect.height * 0.85,
-        );
-        final band = Path()
-          ..fillType = PathFillType.evenOdd
-          ..addRect(highlightRect)
-          ..addRect(innerRect);
-        canvas.drawPath(
-          band,
-          Paint()..color = const Color(0xFF4DFF9D).withValues(alpha: 0.07),
-        );
-      } else {
-        canvas.drawRect(
-          highlightRect,
-          Paint()..color = const Color(0xFF4DFF9D).withValues(alpha: 0.07),
-        );
-      }
-      canvas.drawRect(
-        highlightRect,
-        Paint()
-          ..color = const Color(0xFF4DFF9D).withValues(alpha: 0.85)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2,
-      );
-    }
-
-    // 동심 사각형 링 + 라벨
-    final ringPaint = Paint()
-      ..color = const Color(0xFF2F5D43)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2;
-    for (final (fraction, label) in rings) {
-      final r = Rect.fromCenter(
-        center: center,
-        width: plotRect.width * fraction,
-        height: plotRect.height * fraction,
-      );
-      canvas.drawRect(r, ringPaint);
-      final tp = TextPainter(
-        text: TextSpan(
-          text: label,
-          style: const TextStyle(
-            color: Color(0xFF7FE3A8),
-            fontSize: 11,
-            fontWeight: FontWeight.w700,
-            fontFamily: 'Pretendard',
-          ),
-        ),
-        textDirection: TextDirection.ltr,
-      )..layout();
-      // 레이블은 링 왼쪽 아래 안쪽에 배경과 함께 둬 마커·카테고리
-      // 레이블과 겹쳐도 읽히게 한다.
-      final labelOffset = Offset(r.left + 5, r.bottom - tp.height - 4);
-      canvas.drawRect(
-        Rect.fromLTWH(
-          labelOffset.dx - 3,
-          labelOffset.dy - 1,
-          tp.width + 6,
-          tp.height + 2,
-        ),
-        Paint()..color = const Color(0xCC000000),
-      );
-      tp.paint(canvas, labelOffset);
-    }
-
-    // 오늘 영역: 중심 쪽 사각형 테두리 구역 + 레이블.
-    // 오늘 날짜 이벤트 마커는 이 영역 안에 찍힌다.
-    final todayRect = Rect.fromCenter(
-      center: center,
-      width: plotRect.width * todayFraction,
-      height: plotRect.height * todayFraction,
-    );
-    canvas.drawRect(
-      todayRect,
-      Paint()..color = const Color(0xFF4DFF9D).withValues(alpha: 0.10),
-    );
-    canvas.drawRect(
-      todayRect,
-      Paint()
-        ..color = const Color(0xFF4DFF9D)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.8,
-    );
-    final todayTp = TextPainter(
-      text: const TextSpan(
-        text: '오늘',
-        style: TextStyle(
-          color: Color(0xFF4DFF9D),
-          fontSize: 11,
-          fontWeight: FontWeight.w800,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    // 레이블은 오늘 영역 밖에 배경과 함께 두어 마커와 겹쳐도 읽히게 한다.
-    // 오늘 범위처럼 영역이 넓으면 안쪽 왼쪽 위에 둔다.
-    final todayLabelOffset = todayFraction > 0.5
-        ? Offset(todayRect.left + 4, todayRect.top + 3)
-        : Offset(todayRect.left, todayRect.top - todayTp.height - 5);
-    canvas.drawRect(
-      Rect.fromLTWH(
-        todayLabelOffset.dx - 3,
-        todayLabelOffset.dy - 1,
-        todayTp.width + 6,
-        todayTp.height + 2,
-      ),
-      Paint()..color = const Color(0xCC000000),
-    );
-    todayTp.paint(canvas, todayLabelOffset);
-
-    // 중심 마커 (오늘)
-    canvas.drawRect(
-      Rect.fromCenter(center: center, width: 11, height: 11),
-      Paint()..color = const Color(0xFF4DFF9D),
-    );
-
-    // 이벤트 마커: 사각형 3색. 마커는 고정 위치·고정 크기로 표시하고
-    // 스캔 파동이 지나가도 흔들리거나 커지지 않게 한다.
-    // 오늘 마커가 많으면 크기를 줄여 격자 간격 안에서 겹치지 않게 한다.
-    final todayCount = markers.where((m) => m.daysLeft == 0).length;
-    for (final m in markers) {
-      final pos = m.position(plotRect);
-      final isSelected = selected != null && m.event.id == selected!.event.id;
-      final highlighted = highlightRange.includes(m.daysLeft);
-      final alpha = isSelected || highlighted ? 1.0 : 0.16;
-      final baseSize = (plotRect.width / 34).clamp(5.0, 10.0);
-      final markerSize = favoriteIds.contains(m.event.id)
-          ? baseSize + 5
-          : m.kind == null
-              ? baseSize + 4
-              : m.daysLeft == 0 && todayCount > 20
-                  ? baseSize * 0.75
-                  : baseSize;
-
-      if (isSelected) {
-        canvas.drawRect(
-          Rect.fromCenter(
-            center: pos,
-            width: markerSize + 12,
-            height: markerSize + 12,
-          ),
-          Paint()
-            ..color = Colors.white
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5,
-        );
-      }
-      final markerRect =
-          Rect.fromCenter(center: pos, width: markerSize, height: markerSize);
-      // 전부 사각형: 날짜 있는 마커는 종류 색으로 꽉 채우고,
-      // 날짜 없는 마커는 색상 칸 안에 흰색 ?/!를 넣는다.
-      canvas.drawRect(
-        markerRect,
-        Paint()..color = m.color.withValues(alpha: alpha),
-      );
-      // 기호는 전부 마커 사각형 안에 넣는다: 즐겨찾기는 노란 별,
-      // 날짜 없음은 흰 ?(추적중)/!(확인 필요).
-      final symbol = favoriteIds.contains(m.event.id)
-          ? '★'
-          : m.kind == null
-              ? m.event.missingDateSymbol
-              : null;
-      if (symbol != null) {
-        final tp = TextPainter(
-          text: TextSpan(
-            text: symbol,
-            style: TextStyle(
-              color: (symbol == '★' ? favoriteStarColor : Colors.white)
-                  .withValues(alpha: alpha),
-              fontSize: markerSize * 0.72,
-              shadows: symbol == '★'
-                  ? const [Shadow(color: Color(0xFF5D4037), blurRadius: 2)]
-                  : null,
-              height: 1,
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          textDirection: TextDirection.ltr,
-        )..layout();
-        tp.paint(
-          canvas,
-          pos - Offset(tp.width / 2, tp.height / 2),
-        );
-      }
-    }
-
-    // 패널 테두리
-    canvas.drawRect(
-      rect.deflate(0.75),
-      Paint()
-        ..color = const Color(0xFF1E7A46)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5,
-    );
-  }
-
-  @override
-  bool shouldRepaint(_RadarPainter old) =>
-      old.markers != markers ||
-      old.selected != selected ||
-      old.plotRect != plotRect ||
-      old.highlightRange != highlightRange ||
-      old.rings != rings;
 }

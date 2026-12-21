@@ -201,20 +201,6 @@ def _fetch_robots_text(robots_url: str, timeout: int = 10) -> tuple[int, str]:
         return e.code, ""
 
 
-def is_google_news_rss_feed(url: str) -> bool:
-    """구글 뉴스 검색 RSS 피드 경로인지.
-
-    RSS 피드는 구독해 읽으라고 공개된 경로라 robots.txt 검사에서
-    예외로 둔다. 예외는 이 피드 경로에만 한정하고, 기사 원본 링크
-    (news.google.com/rss/articles/... 등)와 다른 사이트 크롤링은
-    계속 robots.txt를 준수한다.
-    """
-    parts = urllib.parse.urlsplit(url)
-    return (parts.scheme == "https"
-            and parts.hostname == "news.google.com"
-            and parts.path.rstrip("/") == "/rss/search")
-
-
 def robots_allows(url: str) -> bool:
     """대상 사이트 robots.txt가 이 경로의 크롤링을 허용하는지.
 
@@ -223,12 +209,9 @@ def robots_allows(url: str) -> bool:
     - robots.txt가 없으면(404/410) 제한 없음으로 본다.
     - 401/403이면 전체 금지로 본다.
     - 네트워크 오류/5xx 등 못 읽으면 보수적으로 금지로 본다.
-    - 구글 뉴스 검색 RSS 피드 경로는 읽으라고 공개된 피드라 예외로
-      허용한다(is_google_news_rss_feed). 기사 원본 링크는 예외가 아니다.
+    - 예외 경로는 없다. 구글 뉴스는 수집 불가 소스라 수집하지 않는다.
     결과는 호스트별로 캐시한다. 차단은 우회하지 않는다.
     """
-    if is_google_news_rss_feed(url):
-        return True
     parts = urllib.parse.urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.netloc:
         return False
@@ -2038,9 +2021,13 @@ def source_blocked(cfg: dict) -> bool:
 
 
 def prune_disabled_sources(existing: dict, config: dict) -> dict:
-    """config에서 꺼진 소스의 아카이브 항목을 제거한다(되살아나지 않게)."""
+    """config에서 꺼진 소스의 아카이브 항목을 제거한다(되살아나지 않게).
+
+    차단/수집 불가 소스(blocked)는 수집만 하지 않을 뿐 기존 아카이브
+    항목은 그대로 둔다.
+    """
     disabled = {name for name, cfg in config.get("sources", {}).items()
-                if not cfg.get("enabled", True) or source_blocked(cfg)}
+                if not cfg.get("enabled", True) and not source_blocked(cfg)}
     if not disabled:
         return existing
     kept = {}
