@@ -2473,7 +2473,7 @@ class HelpPage extends StatelessWidget {
           ]),
           _section('캘린더 사용법', Icons.calendar_month, const [
             '캘린더 탭은 월간 보기만 있으며, 즐겨찾기한 이벤트만 표시됩니다. 목록 탭 검색·카테고리 필터와는 따로 동작해 검색 결과가 캘린더에 반영되지 않습니다. 캘린더 안에 따로 검색창은 없습니다. 비로그인이거나 즐겨찾기가 없으면 빈 캘린더와 안내 문구가 표시됩니다.',
-            '월간 날짜 칸에는 즐겨찾기한 이벤트의 상품명이 작은 글씨 리스트로 표시되며, 칸이 넘치면 말줄임과 +N건으로 줄여 보여줍니다. 시작(초록)·마감(빨강)·발표(파랑) 색 줄의 건수도 함께 표시되고, 칸 색이 진할수록 그날 이벤트가 많습니다. 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다.',
+            '월간 날짜 칸에는 즐겨찾기한 이벤트가 이벤트명으로 묶여 작은 글씨 리스트로 표시되며, 시작(초록)·마감(빨강)·발표(파랑) 날짜 종류 구분이 색 글자로 함께 붙습니다. 칸이 넘치면 말줄임과 +N건으로 줄여 보여줍니다. 색 줄의 건수도 함께 표시되고, 칸 색이 진할수록 그날 이벤트가 많습니다. 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다.',
             '선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 날짜 칸을 눌러도 모달은 열리지 않고 선택 표시만 바뀝니다.',
             '즐겨찾기 별은 지난 날짜여도 노란색 마크로 표시됩니다(지난 날짜 칸 자체는 회색). 목록이나 즐겨찾기 탭에서 즐겨찾기를 바꾸면 캘린더에도 바로 반영됩니다.',
             '캘린더에는 날짜가 있는 즐겨찾기 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
@@ -3673,7 +3673,7 @@ class _CalendarViewState extends State<CalendarView> {
         .where((e) => e.hasAnyDate && widget.favoriteIds.contains(e.id))
         .toList();
     // 날짜별 (이벤트, 날짜 종류 색) 목록을 미리 모아 셀마다 전체를 다시 훑지 않는다.
-    // 월간 셀에는 즐겨찾기 상품명도 작은 글씨로 보여준다.
+    // 월간 셀에는 즐겨찾기 이벤트명도 작은 글씨로 보여준다.
     final entriesByDay = <String, List<(PrizeEvent, Color)>>{};
     void addEntry(DateTime? d, PrizeEvent e, Color c) {
       if (d == null) return;
@@ -3711,7 +3711,7 @@ class _CalendarViewState extends State<CalendarView> {
                 Text(
                   visibleEvents.isEmpty
                       ? '즐겨찾기한 이벤트가 없습니다. 로그인 후 목록에서 별을 눌러 즐겨찾기하면 캘린더에 표시됩니다.'
-                      : '월간 칸에는 즐겨찾기 상품명이 표시되고, 색 줄 숫자는 종류별 건수입니다.',
+                      : '월간 칸에는 즐겨찾기 이벤트명과 시작·마감·발표 구분이 표시되고, 색 줄 숫자는 종류별 건수입니다.',
                   style: TextStyle(
                     fontSize: 12.5,
                     color: Theme.of(context).colorScheme.onSurfaceVariant,
@@ -3790,7 +3790,7 @@ class _CalendarViewState extends State<CalendarView> {
               const SizedBox(height: 6),
               LayoutBuilder(
                 builder: (context, c) {
-                  // 즐겨찾기 상품명까지 들어가도록 월간 칸 높이를 확보한다.
+                  // 즐겨찾기 이벤트명까지 들어가도록 월간 칸 높이를 확보한다.
                   final cellW = c.maxWidth / 7;
                   final cellH = (cellW * 1.28).clamp(96.0, 132.0);
                   return GridView.builder(
@@ -3882,26 +3882,36 @@ class _CalendarViewState extends State<CalendarView> {
       ),
     ];
     const stripH = 11.0;
-    // 같은 이벤트가 시작/마감/발표 중 여러 종류로 같은 날에 걸려도
-    // 상품명은 한 번만 보여준다. 비로그인이면 favoriteIds가 비어 있어
-    // 기존 색 표시만 남는다.
-    final favoritePrizeNames = <String>[];
-    final seenFavoriteIds = <String>{};
+    // 즐겨찾기 이벤트를 이벤트명으로 묶어 보여준다. 같은 이벤트가
+    // 시작/마감/발표 중 여러 종류로 같은 날에 걸리면 한 줄로 묶고
+    // 날짜 종류를 색 글자로 함께 표시한다. 비로그인이면 favoriteIds가
+    // 비어 있어 기존 색 표시만 남는다.
+    final favoriteEvents = <(String, List<(String, Color)>)>[];
+    final favoriteEventIndex = <String, int>{};
+    String typeLabel(Color c) =>
+        c == startColor ? '시작' : c == endColor ? '마감' : '발표';
     for (final entry in entries) {
       final event = entry.$1;
-      if (!widget.favoriteIds.contains(event.id) ||
-          !event.hasActualPrize ||
-          !seenFavoriteIds.add(event.id)) {
-        continue;
+      if (!widget.favoriteIds.contains(event.id)) continue;
+      final idx = favoriteEventIndex[event.id];
+      if (idx == null) {
+        favoriteEventIndex[event.id] = favoriteEvents.length;
+        favoriteEvents.add((
+          event.displayName.trim(),
+          [(typeLabel(entry.$2), entry.$2)],
+        ));
+      } else if (!favoriteEvents[idx]
+          .$2
+          .any((t) => t.$1 == typeLabel(entry.$2))) {
+        favoriteEvents[idx].$2.add((typeLabel(entry.$2), entry.$2));
       }
-      favoritePrizeNames.add(event.prizeName!.trim());
     }
     final favoriteNameCapacity = cellW < 58 ? 2 : 3;
-    final shownFavoriteNames = favoritePrizeNames.length > favoriteNameCapacity
-        ? favoritePrizeNames.take(favoriteNameCapacity - 1).toList()
-        : favoritePrizeNames;
+    final shownFavoriteEvents = favoriteEvents.length > favoriteNameCapacity
+        ? favoriteEvents.take(favoriteNameCapacity - 1).toList()
+        : favoriteEvents;
     final hiddenFavoriteCount =
-        favoritePrizeNames.length - shownFavoriteNames.length;
+        favoriteEvents.length - shownFavoriteEvents.length;
     return Padding(
       padding: const EdgeInsets.all(2),
       child: InkWell(
@@ -3958,11 +3968,27 @@ class _CalendarViewState extends State<CalendarView> {
                   ],
                 ],
               ),
-              if (shownFavoriteNames.isNotEmpty) ...[
+              if (shownFavoriteEvents.isNotEmpty) ...[
                 const SizedBox(height: 3),
-                for (final prizeName in shownFavoriteNames)
-                  Text(
-                    '★ $prizeName',
+                for (final (eventName, types) in shownFavoriteEvents)
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        const TextSpan(
+                          text: '★ ',
+                          style: TextStyle(color: favoriteStarColor),
+                        ),
+                        for (final (label, color) in types)
+                          TextSpan(
+                            text: '$label ',
+                            style: TextStyle(
+                              color: pastDay ? expiredColor : color,
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        TextSpan(text: eventName),
+                      ],
+                    ),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(
