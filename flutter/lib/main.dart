@@ -150,13 +150,35 @@ int participationGroupCount(PrizeEvent e, List<PrizeEvent> pool) {
   return total;
 }
 
-/// 조회·즐겨찾기·참여 수 집계 RPC를 불러온다. 개수만 받으며
+/// 이벤트별 댓글 수 (event_id 기준, 개수만). 목록·즐겨찾기 이벤트명
+/// 옆에 (2) 형식으로 표시하고, 0개면 표시하지 않는다.
+Map<String, int> commentCounts = {};
+final ValueNotifier<int> commentCountVersion = ValueNotifier<int>(0);
+
+void adjustCommentCount(String eventId, int delta) {
+  final counts = {...commentCounts};
+  final next = (counts[eventId] ?? 0) + delta;
+  counts[eventId] = next < 0 ? 0 : next;
+  commentCounts = counts;
+  commentCountVersion.value++;
+}
+
+int commentGroupCount(PrizeEvent e, List<PrizeEvent> pool) {
+  var total = 0;
+  for (final id in favoriteGroupIds(e, pool)) {
+    total += commentCounts[id] ?? 0;
+  }
+  return total;
+}
+
+/// 조회·즐겨찾기·참여·댓글 수 집계 RPC를 불러온다. 개수만 받으며
 /// 누가 조회/즐겨찾기/참여했는지는 노출하지 않는다.
 Future<
     ({
       Map<String, int> views,
       Map<String, int> favorites,
       Map<String, int> participations,
+      Map<String, int> comments,
     })?> loadPopularityCounts() async {
   if (!supabaseConfigured || debugDisableSupabaseLoads) return null;
   await ensureSupabase();
@@ -165,6 +187,7 @@ Future<
   final views = <String, int>{};
   final favorites = <String, int>{};
   final participations = <String, int>{};
+  final comments = <String, int>{};
   for (final row in rows) {
     if (row is! Map) continue;
     final id = row['event_id']?.toString();
@@ -172,11 +195,20 @@ Future<
     views[id] = (row['view_count'] as num?)?.toInt() ?? 0;
     favorites[id] = (row['favorite_count'] as num?)?.toInt() ?? 0;
     participations[id] = (row['participation_count'] as num?)?.toInt() ?? 0;
+    // 댓글 수 SQL(13번 섹션) 적용 전에는 comment_count가 없어 0으로 둔다.
+    comments[id] = (row['comment_count'] as num?)?.toInt() ?? 0;
   }
   participationCounts = participations;
   participationCountsLoaded = true;
   participationCountVersion.value++;
-  return (views: views, favorites: favorites, participations: participations);
+  commentCounts = comments;
+  commentCountVersion.value++;
+  return (
+    views: views,
+    favorites: favorites,
+    participations: participations,
+    comments: comments,
+  );
 }
 
 Future<void> loadParticipatedEventIds() async {
@@ -994,6 +1026,34 @@ class ExpiredBadge extends StatelessWidget {
       );
 }
 
+/// 이벤트명 옆 댓글 수 배지. (2) 형식으로 구분감 있게 표시하고
+/// 댓글이 0개면 아무것도 그리지 않는다.
+class CommentCountBadge extends StatelessWidget {
+  const CommentCountBadge({super.key, required this.count});
+
+  final int count;
+
+  @override
+  Widget build(BuildContext context) {
+    if (count <= 0) return const SizedBox.shrink();
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+      decoration: BoxDecoration(
+        color: const Color(0xFFE8F0FE),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      child: Text(
+        '($count)',
+        style: const TextStyle(
+          fontSize: 11.5,
+          fontWeight: FontWeight.w700,
+          color: Color(0xFF2F6FED),
+        ),
+      ),
+    );
+  }
+}
+
 /// 모바일 너비 여부. 좁은 화면에서는 범례 + 축약 표기로 바꿔
 /// 글자가 잘리거나 가로로 넘치지 않게 한다.
 bool isCompactWidth(BuildContext context) =>
@@ -1471,6 +1531,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
           })
           .select('id, event_id, user_id, author_name, body, created_at')
           .single();
+      adjustCommentCount(e.id, 1);
       if (!mounted) return;
       setState(() {
         _comments = [..._comments, EventComment.fromRow(row)];
@@ -1522,6 +1583,7 @@ class _EventDetailPageState extends State<EventDetailPage> {
       } else {
         await query.eq('user_id', user.id);
       }
+      adjustCommentCount(comment.eventId, -1);
       if (!mounted) return;
       setState(() {
         _comments = _comments.where((c) => c.id != comment.id).toList();
@@ -5002,6 +5064,20 @@ class _SearchViewState extends State<SearchView> {
                                 ),
                               ),
                             ),
+                            ValueListenableBuilder<int>(
+                              valueListenable: commentCountVersion,
+                              builder: (context, _, __) {
+                                final count =
+                                    commentGroupCount(e, widget.events);
+                                if (count <= 0) {
+                                  return const SizedBox.shrink();
+                                }
+                                return Padding(
+                                  padding: const EdgeInsets.only(left: 6),
+                                  child: CommentCountBadge(count: count),
+                                );
+                              },
+                            ),
                             if (expired) ...[
                               const SizedBox(width: 6),
                               const ExpiredBadge(),
@@ -5549,6 +5625,19 @@ class _FavoritesViewState extends State<FavoritesView> {
                                 ),
                               ),
                             ),
+                          ),
+                          ValueListenableBuilder<int>(
+                            valueListenable: commentCountVersion,
+                            builder: (context, _, __) {
+                              final count = commentGroupCount(e, widget.events);
+                              if (count <= 0) {
+                                return const SizedBox.shrink();
+                              }
+                              return Padding(
+                                padding: const EdgeInsets.only(left: 6),
+                                child: CommentCountBadge(count: count),
+                              );
+                            },
                           ),
                           if (past) ...[
                             const SizedBox(width: 6),

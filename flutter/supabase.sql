@@ -651,3 +651,54 @@ $$;
 revoke all on function public.event_popularity_counts() from public;
 grant execute on function public.event_popularity_counts()
   to anon, authenticated;
+
+-- ─────────────────────────────────────────────
+-- 13) 댓글 수 집계 (event_popularity_counts에 comment_count 추가)
+--     목록·즐겨찾기 이벤트명 옆 (2) 표시용. 개수만 반환한다.
+--     반환 컬럼이 늘어나므로 기존 함수를 지우고 다시 만든다.
+-- ─────────────────────────────────────────────
+drop function if exists public.event_popularity_counts();
+
+create function public.event_popularity_counts()
+returns table (
+  event_id text,
+  view_count bigint,
+  favorite_count bigint,
+  participation_count bigint,
+  comment_count bigint
+)
+language sql
+security definer
+set search_path = public
+as $$
+  select
+    coalesce(v.event_id, f.event_id, p.event_id, c.event_id) as event_id,
+    coalesce(v.view_count, 0) as view_count,
+    coalesce(f.favorite_count, 0) as favorite_count,
+    coalesce(p.participation_count, 0) as participation_count,
+    coalesce(c.comment_count, 0) as comment_count
+  from (
+    select event_id, count(*) as view_count
+    from public.event_views
+    group by event_id
+  ) v
+  full outer join (
+    select event_id, count(*) as favorite_count
+    from public.prize_favorites
+    group by event_id
+  ) f on f.event_id = v.event_id
+  full outer join (
+    select event_id, count(*) as participation_count
+    from public.event_participations
+    group by event_id
+  ) p on p.event_id = coalesce(v.event_id, f.event_id)
+  full outer join (
+    select event_id, count(*) as comment_count
+    from public.event_comments
+    group by event_id
+  ) c on c.event_id = coalesce(v.event_id, f.event_id, p.event_id);
+$$;
+
+revoke all on function public.event_popularity_counts() from public;
+grant execute on function public.event_popularity_counts()
+  to anon, authenticated;

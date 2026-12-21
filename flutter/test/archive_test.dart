@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:drop_radar_flutter/main.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   debugDisableSupabaseLoads = true;
@@ -136,5 +137,22 @@ void main() {
     );
     expect(filtered.filtered.first.id, 'future');
     expect(filtered.filtered.last.id, 'past');
+  });
+
+  testWidgets('댓글 수 배지는 (2) 형식이고 0개면 표시하지 않는다', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: Column(
+            children: [
+              CommentCountBadge(count: 2),
+              CommentCountBadge(count: 0),
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.text('(2)'), findsOneWidget);
+    expect(find.text('(0)'), findsNothing);
   });
 }
