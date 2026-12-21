@@ -647,60 +647,9 @@ class DateLegend extends StatelessWidget {
   }
 }
 
-/// 사각형 3칸 날짜 유무 표시: 시작·마감·발표 순서.
-/// 날짜 있는 칸은 종류 색으로 꽉 채우고, 없는 칸은 종류 색 배경에
-/// 흰색 ?(추적중) 또는 !(직접 확인 필요)를 넣는다.
-class DateSquares extends StatelessWidget {
-  const DateSquares({
-    super.key,
-    required this.event,
-    this.size = 14,
-    this.highlightIndexes = const {},
-    this.dimmed = false,
-  });
-
-  final PrizeEvent event;
-  final double size;
-
-  /// 캘린더에서 선택한 날짜 종류 칸(0 시작·1 마감·2 발표) 강조용.
-  final Set<int> highlightIndexes;
-
-  /// 지난 이벤트 전체를 회색으로 표시할 때 true.
-  final bool dimmed;
-
-  @override
-  Widget build(BuildContext context) {
-    final dates = [event.startDate, event.endDate, event.announceDate];
-    final colors = [startColor, endColor, announceColor];
-    Widget square(int i) => Container(
-          padding: const EdgeInsets.all(2),
-          decoration: BoxDecoration(
-            border: Border.all(
-              color: highlightIndexes.contains(i)
-                  ? const Color(0xFF111827)
-                  : Colors.transparent,
-              width: 2,
-            ),
-          ),
-          child: SquareDot(
-            // 지난 날짜 칸은 기간 줄과 함께 회색으로 채운다.
-            // 날짜 없는 칸의 ?/!는 종류 색 배경·흰 글자를 유지한다.
-            color: dates[i] != null && (dimmed || isPastDate(dates[i]))
-                ? Colors.grey.shade400
-                : colors[i],
-            size: size,
-            symbol: dates[i] == null ? event.missingDateSymbol : null,
-          ),
-        );
-
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [square(0), const SizedBox(width: 4), square(1), const SizedBox(width: 4), square(2)],
-    );
-  }
-}
-
-/// 기간 한 칸: 사각형 3칸 + ■ 시작: 날짜 / ■ 마감: 날짜 / ■ 발표: 날짜 3줄
+/// 기간 한 칸: 시작·마감·발표 세 줄. 각 줄 왼쪽 아이콘이 범례 체계다.
+/// 날짜 있으면 종류 색 채움, 추적중은 흰 ?, 직접 확인 필요는 흰 !,
+/// 지난 날짜는 회색 사각형.
 class PeriodLines extends StatelessWidget {
   const PeriodLines({
     super.key,
@@ -743,7 +692,7 @@ class PeriodLines extends StatelessWidget {
           children: [
             SquareDot(
               color: past ? Colors.grey.shade400 : c,
-              size: missing ? 13 : 8,
+              size: missing ? 13 : 11,
               symbol: missing ? event.missingDateSymbol : null,
             ),
             const SizedBox(width: 5),
@@ -776,16 +725,6 @@ class PeriodLines extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       mainAxisSize: MainAxisSize.min,
       children: [
-        DateSquares(
-          event: event,
-          dimmed: dimmed,
-          highlightIndexes: {
-            if (highlightLabels.contains('시작')) 0,
-            if (highlightLabels.contains('마감')) 1,
-            if (highlightLabels.contains('발표')) 2,
-          },
-        ),
-        const SizedBox(height: 3),
         line(startColor, '시작', event.startDate),
         line(endColor, '마감', event.endDate),
         line(announceColor, '발표', event.announceDate),
@@ -2210,7 +2149,7 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '날짜 유무는 사각형 3칸으로 표시합니다. 순서는 시작·마감·발표이고, 날짜가 있는 칸은 종류 색으로 꽉 채우며, 없는 칸은 종류 색 배경에 흰색 ?(추적중) 또는 !(직접 확인 필요)를 넣습니다. 날짜가 하나도 없는 이벤트는 레이더에 [?] 또는 [!] 사각 마커로 표시됩니다.',
+                  '기간은 시작·마감·발표 세 줄로 표시하고, 각 줄 왼쪽 아이콘이 범례 체계입니다. 날짜가 있으면 종류 색으로 꽉 채우고, 추적중이면 종류 색 배경에 흰색 ?, 직접 확인 필요면 흰색 !를 넣으며, 지난 날짜는 회색 사각형입니다. 날짜가 하나도 없는 이벤트는 레이더에 [?] 또는 [!] 사각 마커로 표시됩니다.',
                   style: TextStyle(height: 1.45)),
             ),
             const Padding(
@@ -2246,7 +2185,7 @@ class HelpPage extends StatelessWidget {
           _section('캘린더 사용법', Icons.calendar_month, const [
             '상단 탭에서 오늘/주간/월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 오늘 탭은 시작/마감/발표 내부 탭을 눌러 아래 목록을 종류별로 바꿔 보고 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 연간 표에서 이벤트가 없는 칸은 회색으로 채우지 않고 옅은 테두리만 표시하며, 지난 날짜 칸도 종류 색 농도를 유지합니다. 오늘 탭 목록 행을 누르면 모달 없이 이동 확인 후 이벤트 페이지로 이동하고, 주간/월간/연간 칸을 누르면 그날 이벤트 모달이 해당 종류 필터로 열립니다.',
             '날짜 칸 안에는 이벤트명 글자 없이 색 아이콘만 표시됩니다. 초록은 시작, 빨강은 마감, 파랑은 발표이고, 아이콘이 많으면 "+N건"으로 축약됩니다. 어떤 이벤트인지는 날짜를 눌러 모달에서 확인하세요.',
-            '선택한 오늘/주간/월간/연간 탭, 오늘 탭의 전체/시작/마감/발표 칸, 날짜 모달의 종류 칩, 주간/월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 오늘 탭에서는 선택한 종류와 날짜(예: 마감 2026.12.21)가 칸과 목록 제목에 함께 표시됩니다. 목록 표 안에서도 선택한 종류의 날짜 줄만 종류 색 배경·왼쪽 색 막대·굵은 글자로 강조되고 사각형 3칸의 해당 칸에도 테두리가 붙습니다. 전체를 선택하면 어느 날짜 줄도 특별히 강조하지 않습니다.',
+            '선택한 오늘/주간/월간/연간 탭, 오늘 탭의 전체/시작/마감/발표 칸, 날짜 모달의 종류 칩, 주간/월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 오늘 탭에서는 선택한 종류와 날짜(예: 마감 2026.12.21)가 칸과 목록 제목에 함께 표시됩니다. 목록 표 안에서도 선택한 종류의 날짜 줄만 종류 색 배경·왼쪽 색 막대·굵은 글자로 강조됩니다. 전체를 선택하면 어느 날짜 줄도 특별히 강조하지 않습니다.',
             '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다. 즐겨찾기한 이벤트가 있는 날짜는 주간·월간 잔디 줄과 연간 표 칸에 별(★)로 표시됩니다. 아직 안 지난 날짜는 종류 색상 별(시작 초록·마감 빨강·발표 파랑), 지난 날짜는 회색 별입니다. 모달에서 즐겨찾기를 바꾸면 연간 표에도 바로 반영됩니다.',
             '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 색상 칸 안 흰색 ?/!와 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
@@ -2263,7 +2202,7 @@ class HelpPage extends StatelessWidget {
             '실제 경품명이 확인된 이벤트와 함께, 날짜를 아직 확인 중인 항목도 Search 검색 결과에 함께 나옵니다. 날짜가 없는 칸은 종류 색 배경에 흰색 ?/!를 넣고, 기간 줄에는 추적중 또는 직접 확인 필요로 표시됩니다.',
             '날짜를 아직 찾지 못해 수집·의미분석으로 계속 확인 중인 항목은 "추적중"으로 표시되고, 누락 칸에는 흰색 ?가 들어갑니다.',
             'robots.txt 제한으로 날짜를 확인하지 못했거나, 의미분석 후에도 응모 방법·기간·경품 근거가 부족한 항목은 "직접 확인 필요"로 표시되고, 누락 칸에는 흰색 !가 들어갑니다. 링크를 눌러 직접 확인하세요.',
-            '날짜가 하나도 없는 이벤트는 캘린더에 표시하지 않고, 레이더에서는 [?] 또는 [!] 사각 마커로, Search·즐겨찾기 목록에서는 사각형 3칸 모두에 흰색 ?/!가 들어간 형태로 보입니다.',
+            '날짜가 하나도 없는 이벤트는 캘린더에 표시하지 않고, 레이더에서는 [?] 또는 [!] 사각 마커로, Search·즐겨찾기 목록에서는 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
             '의미분석이 주기적으로 원본을 읽어 빈 날짜·상품명을 채워 나갑니다.',
           ]),
           _section('즐겨찾기와 로그인', Icons.star, const [
