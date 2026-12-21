@@ -4369,8 +4369,9 @@ enum TimelineZoom {
 }
 
 /// range 슬라이더 값(일수)으로 잡은 표시 구간.
-/// 양수는 오늘을 왼쪽 1/4에 두고 앞으로, 음수는 오늘 이전 구간이다.
-/// 기본값 7, 값이 클수록 구간이 넓어진다.
+/// 오늘 축은 화면 가운데에 고정되고, 값이 클수록 구간이
+/// 오늘을 기준으로 양쪽으로 넓어진다. 기본값 7.
+/// 음수(지난 구간 칩)는 오늘 이전 구간을 보여준다.
 ({DateTime start, DateTime end}) timelineSpanRange(
     int spanDays, DateTime today) {
   final t = DateTime(today.year, today.month, today.day);
@@ -4378,11 +4379,8 @@ enum TimelineZoom {
     return (start: t.add(Duration(days: spanDays)), end: t);
   }
   final days = spanDays < 1 ? 1 : spanDays;
-  final before = days ~/ 4;
-  return (
-    start: t.subtract(Duration(days: before)),
-    end: t.add(Duration(days: days - before)),
-  );
+  final half = Duration(hours: days * 12);
+  return (start: t.subtract(half), end: t.add(half));
 }
 
 enum TimelineSegmentKind { solid, dashed }
@@ -4876,10 +4874,11 @@ double _timelineX(
   double width,
 ) {
   const inset = 8.0;
-  final total = rangeEnd.difference(rangeStart).inDays;
+  final total = rangeEnd.difference(rangeStart).inMinutes;
   if (total <= 0 || width <= inset * 2) return width / 2;
   final day = DateTime(date.year, date.month, date.day);
-  final fraction = (day.difference(rangeStart).inDays / total).clamp(0.0, 1.0);
+  final fraction =
+      (day.difference(rangeStart).inMinutes / total).clamp(0.0, 1.0);
   return inset + fraction * (width - inset * 2);
 }
 

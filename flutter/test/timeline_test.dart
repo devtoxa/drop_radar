@@ -296,6 +296,12 @@ void main() {
     expect(find.text(monthEnd), findsOneWidget);
     expect(find.text(weekEnd), findsNothing);
     expect(tester.widget<Slider>(find.byType(Slider)).value, 30);
+    // 구간을 넓혀도 오늘은 가운데에 고정된다.
+    for (final span in [7, 30, 90, 180]) {
+      final r = timelineSpanRange(span, today);
+      final day = DateTime(today.year, today.month, today.day);
+      expect(r.end.difference(day), day.difference(r.start));
+    }
     expect(tester.takeException(), isNull);
   });
 }
