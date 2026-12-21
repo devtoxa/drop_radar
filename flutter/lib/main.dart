@@ -1007,7 +1007,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  int _tab = 0; // 0: 레이더(메인) 1: Search(검색+목록 합본) 2: 캘린더 3: 즐겨찾기
+  int _tab = 0; // 0: Search(메인, 레이더 미니맵 포함) 1: 캘린더 2: 즐겨찾기
   int _resetCounter = 0;
   bool _exited = false;
   late Future<List<PrizeEvent>> _eventsFuture;
@@ -1029,8 +1029,8 @@ class _HomePageState extends State<HomePage> {
         setState(() {
           _user = state.session?.user;
           // 즐겨찾기 탭은 로그인 상태에서만 보이므로,
-          // 로그아웃하면 레이더 메인으로 돌아간다.
-          if (_user == null && _tab == 3) _tab = 0;
+          // 로그아웃하면 Search 메인으로 돌아간다.
+          if (_user == null && _tab == 2) _tab = 0;
         });
         _loadFavoriteIds();
       });
@@ -1071,7 +1071,7 @@ class _HomePageState extends State<HomePage> {
 
   void _goHome() {
     setState(() {
-      _tab = 0; // 레이더 메인으로 복귀
+      _tab = 0; // Search 메인으로 복귀
       _resetCounter++; // 검색·필터·페이지 상태 초기화 (뷰 재생성)
     });
   }
@@ -1445,7 +1445,7 @@ class _HomePageState extends State<HomePage> {
                 if (_user == null) {
                   await _showAuthDialog();
                 } else {
-                  setState(() => _tab = 3);
+                  setState(() => _tab = 2);
                 }
               } else if (v == 'admin') {
                 await Navigator.push(
@@ -1556,15 +1556,6 @@ class _HomePageState extends State<HomePage> {
           return IndexedStack(
             index: _tab,
             children: [
-              RadarView(
-                key: ValueKey('radar-$_resetCounter'),
-                events: searchEvents,
-                favoriteIds: expandedFavoriteIds,
-                isLoggedIn: _user != null,
-                onToggleFavorite: _toggleFavorite,
-                onLogin: _showAuthDialog,
-                active: _tab == 0,
-              ),
               SearchView(
                 key: ValueKey('search-$_resetCounter'),
                 events: searchEvents,
@@ -1600,10 +1591,10 @@ class _HomePageState extends State<HomePage> {
         },
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _user == null && _tab == 3 ? 0 : _tab,
+        selectedIndex: _user == null && _tab == 2 ? 0 : _tab,
         onDestinationSelected: (i) {
           // 비로그인에서 즐겨찾기 탭을 누르면 로그인 안내를 띄운다.
-          if (i == 3 && _user == null) {
+          if (i == 2 && _user == null) {
             _showAuthDialog(
               notice: '즐겨찾기는 로그인이 필요합니다. '
                   '로그인하면 즐겨찾기 탭과 필터를 사용할 수 있어요.',
@@ -1613,7 +1604,6 @@ class _HomePageState extends State<HomePage> {
           setState(() => _tab = i);
         },
         destinations: [
-          const NavigationDestination(icon: Icon(Icons.radar), label: '레이더'),
           const NavigationDestination(
               icon: Icon(Icons.search), label: 'Search'),
           const NavigationDestination(
@@ -2365,7 +2355,7 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '범례는 앱 전체에서 같은 체계입니다. 시작(초록)·마감(빨강)·발표(파랑)마다 날짜 있음(꽉 찬 사각형)·추적(종류 색 배경 흰 ?)·확인 필요(종류 색 배경 흰 !)를 묶어 표시하고, 지난 날짜는 회색 사각형·회색 글자입니다. 캘린더 즐겨찾기 별은 지난 날짜여도 노란색 마크이며, 레이더 중심 쪽 사각형 테두리는 오늘 영역입니다.',
+                  '범례는 앱 전체에서 같은 체계입니다. 시작(초록)·마감(빨강)·발표(파랑)마다 날짜 있음(꽉 찬 사각형)·추적(종류 색 배경 흰 ?)·확인 필요(종류 색 배경 흰 !)를 묶어 표시하고, 지난 날짜는 회색 사각형·회색 글자입니다. 캘린더 즐겨찾기 별은 지난 날짜여도 노란색 마크이며, 미니맵 중심 쪽 사각형 테두리는 오늘 영역입니다.',
                   style: TextStyle(height: 1.45)),
             ),
             const Padding(
@@ -2377,7 +2367,7 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  'Search·캘린더·즐겨찾기 공통 규칙입니다. 마감일이 지난 이벤트만 만료로 표시합니다. 마감일이나 발표일이 남아 있으면 피드에서 사라졌어도 만료가 아닙니다. 만료된 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. 레이더에는 지난 이벤트를 표시하지 않습니다. '
+                  'Search·캘린더·즐겨찾기 공통 규칙입니다. 마감일이 지난 이벤트만 만료로 표시합니다. 마감일이나 발표일이 남아 있으면 피드에서 사라졌어도 만료가 아닙니다. 만료된 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. 미니맵에는 지난 이벤트를 표시하지 않습니다. '
                   '이벤트가 끝난 뒤에도 날짜를 못 찾은 줄은 추적중/직접 확인 필요가 아니라 "추적실패"로 회색 표시합니다(회색 칸에 흰 ?/! 유지). 아직 안 지난 추적중/직접 확인 필요 줄은 종류 색상을 유지합니다.',
                   style: TextStyle(height: 1.45)),
             ),
@@ -2397,7 +2387,7 @@ class HelpPage extends StatelessWidget {
           _section('DropRadar 소개', Icons.radar, const [
             '경품 응모 이벤트 소식을 모아 보여주는 앱입니다.',
             '이벤트 정보는 RSS 피드로 수집됩니다. 이미 있는 이벤트가 다시 수집되면 새 항목을 쌓지 않고 기존 항목이 수정되는 업데이트 방식이며, 앱을 열 때마다 최신 피드를 가져와 표시합니다.',
-            '앱을 열면 레이더가 메인으로 먼저 나옵니다. 하단 탭은 레이더·Search·캘린더·즐겨찾기이고, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. Search는 상단 검색 영역 아래에 이벤트 목록이 바로 이어지는 한 화면입니다. 상단 DropRadar 로고를 누르면 레이더 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
+            '앱을 열면 Search가 메인으로 먼저 나옵니다. 하단 탭은 Search·캘린더·즐겨찾기이고, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. Search 왼쪽 위에는 레이더 미니맵이 있고, 상단 검색 영역 아래에 이벤트 목록이 바로 이어집니다. 상단 DropRadar 로고를 누르면 Search 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
           ]),
           _section('Search 사용법', Icons.search, const [
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
@@ -2413,20 +2403,17 @@ class HelpPage extends StatelessWidget {
             '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 색상 칸 안 흰색 ?/!와 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
-          _section('레이더 사용법', Icons.radar, const [
-            '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 마커는 카테고리 구역 없이 검색 태그·경품명·이벤트명이 비슷한 항목끼리 근처에 모여 배치되고, 중심에서의 거리는 남은 기간이 정합니다. 지난 날짜 마커와 날짜 없는 추적중/확인 필요 마커는 레이더에 표시하지 않습니다. 즐겨찾기한 이벤트는 중심 쪽 메인 위치에 별(★)과 함께 배치됩니다. 마커 위치는 랜덤이 아니라 의미 유사도·남은 기간·즐겨찾기 여부로 결정돼 새로고침해도 같은 위치에 찍힙니다. 전체 필터에서는 이벤트마다 시작·마감·발표 마커가 찍혀 점선으로 이어지고, 종류 필터에서는 그 종류 마커만 찍힙니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 중심 쪽 사각형 테두리 구역은 오늘 영역으로, 가장 가까운 날짜가 오늘인 이벤트는 이 안에 찍힙니다. 왼쪽 위 범례는 전체·오늘 영역 뒤에 ■ 시작 ■ 마감 ■ 발표만 표시됩니다. 전체 필터에서는 같은 이벤트의 시작·마감·발표 마커를 가까운 위치에 찍어 수평·수직으로 직각으로 꺾이는 점선으로 연결합니다. 종류 필터는 복수 선택할 수 있고, 2개 이상 고르면 선택된 종류 마커끼리 같은 방식으로 연결하며, 1개만 고르면 연결선 없이 그 마커만 표시합니다.',
-            '레이더 배경은 검은색이고, 마커는 전부 사각형입니다. 날짜가 있는 이벤트는 가장 가까운 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)으로 꽉 채우고, 날짜가 하나도 없는 이벤트는 초록 칸에 흰색 ?(추적중) 또는 빨강 칸에 흰색 !(직접 확인 필요)를 넣습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 상품명·이벤트명은 마커를 눌렀을 때 모달에서 확인하세요.',
-            '레이더 위쪽 검색창에서 엔터를 치거나 검색 버튼을 누르면 검색 결과만 마커로 남습니다(타이핑 중에는 바뀌지 않고 추천도 없습니다). 정확히 일치하는 결과가 없으면 비슷한 검색 결과를 보여주며, 검색을 지우거나 전체를 누르면 전체로 돌아옵니다. 레이더는 검은 배경에 오늘 기준점에서 사각형 파동이 퍼집니다. 왼쪽 범례(■ 시작 ■ 마감 ■ 발표)를 누르면 해당 항목만 걸러 보고 다시 누르면 해제됩니다. 시작·마감·발표는 복수 선택할 수 있습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 범례 맨 앞 전체를 누르면 날짜 종류·추적중/직접 확인 필요·즐겨찾기 필터가 모두 해제되어 전체 상태로 돌아갑니다(기간 필터는 유지). 즐겨찾기를 누르면 즐겨찾기한 이벤트만 볼 수 있습니다(로그인 필요). 왼쪽 위 토글 버튼으로 필터 그룹 패널 전체를 접어 레이더를 넓게 볼 수 있고, 접힌 상태에서는 적용 중 필터 개수가 배지로 표시됩니다.',
-            '날짜 선택은 오늘(오늘만)·내일(내일까지)·일주일(7일 이내, 기본값)·한달(한달 이내)·한달↑(한달 이상) 중 하나만 선택하며, 선택한 범위에 해당하는 마커와 구역만 선명하게 강조하고 나머지는 흐리게 표시합니다(숨기지 않습니다).',
-            '핀치·마우스 휠로 확대/축소하고 드래그로 이동할 수 있습니다. 확대·이동 중에도 패널 배경색이 화면 전체를 채워 흰 여백이 드러나지 않습니다.',
-            '사각 마커를 누르면 모달로 이벤트 상세가 열립니다. 모달 아래 이전/다음 버튼으로 탐지된 이벤트를 페이징해 넘겨 볼 수 있습니다. 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있고, 모달에서 즐겨찾기와 이벤트 페이지 이동도 할 수 있습니다.',
+          _section('레이더 미니맵 사용법', Icons.radar, const [
+            '레이더는 별도 탭이 아니라 Search 왼쪽 위 미니맵으로 표시됩니다. 검색 전에는 전체 목록, 검색하면 검색 결과에 반응해 마커가 바뀝니다. 마커는 비슷한 항목끼리 근처에 모여 배치되고, 중심에서의 거리는 남은 기간이 정합니다. 지난 날짜 마커와 날짜 없는 추적중/확인 필요 마커는 표시하지 않습니다. 즐겨찾기한 이벤트는 노란 별(★)과 함께 표시됩니다. 마커를 잇는 점선 연결선은 그리지 않습니다.',
+            '미니맵 배경은 검은색이고 마커는 전부 사각형입니다. 시작 초록·마감 빨강·발표 파랑으로 표시되며, 각 마커는 자기 날짜 구간 영역 안에 위치합니다. 마커를 누르면 모달로 이벤트 상세를 볼 수 있습니다.',
+            '날짜 선택은 오늘(오늘만)·내일(내일까지)·일주일(7일 이내, 기본값)·한달(한달 이내)·한달↑(한달 이상) 중 하나만 선택하며, 선택한 범위에 해당하는 마커와 구역만 선명하게 강조하고 나머지는 흐리게 표시합니다(숨기지 않습니다). + 버튼을 누르면 더 가까운 날짜 범위, - 버튼을 누르면 더 먼 날짜 범위를 보며, 현재 범위가 레이블로 표시됩니다.',
           ]),
           _dateColorSection(),
           _section('추적중·직접 확인 필요', Icons.help_outline, const [
             '실제 경품명이 확인된 이벤트와 함께, 날짜를 아직 확인 중인 항목도 Search 검색 결과에 함께 나옵니다. 날짜가 없는 칸은 종류 색 배경에 흰색 ?/!를 넣고, 기간 줄에는 추적중 또는 직접 확인 필요로 표시됩니다.',
             '날짜를 아직 찾지 못해 수집·의미분석으로 계속 확인 중인 항목은 "추적중"으로 표시되고, 누락 칸에는 흰색 ?가 들어갑니다.',
             'robots.txt 제한으로 날짜를 확인하지 못했거나, 의미분석 후에도 응모 방법·기간·경품 근거가 부족한 항목은 "직접 확인 필요"로 표시되고, 누락 칸에는 흰색 !가 들어갑니다. 링크를 눌러 직접 확인하세요.',
-            '날짜가 하나도 없는 이벤트는 캘린더와 레이더에 표시하지 않고, Search·즐겨찾기 목록에서는 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
+            '날짜가 하나도 없는 이벤트는 캘린더와 미니맵에 표시하지 않고, Search·즐겨찾기 목록에서는 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
             '의미분석이 주기적으로 원본을 읽어 빈 날짜·상품명을 채워 나갑니다.',
           ]),
           _section('즐겨찾기와 로그인', Icons.star, const [
@@ -2434,7 +2421,7 @@ class HelpPage extends StatelessWidget {
             '로그인은 이메일/비밀번호 직접 입력 또는 Google 로그인을 쓸 수 있습니다.',
             '하단 즐겨찾기 탭은 로그인 전에는 희미하게 표시되고 누르면 로그인 안내가 뜹니다. 로그인하면 선명해지고, 오른쪽 위 회원정보 메뉴의 "즐겨찾기 관리"와 함께 거기서 즐겨찾기 목록을 모아 보고 별을 눌러 해제할 수 있습니다.',
             '이미 지난 즐겨찾기는 목록 아래쪽에 취소선과 회색, "만료됨" 배지로 표시됩니다.',
-            '레이더·Search·캘린더의 "즐겨찾기만" 토글은 로그인 상태에서만 보이며, 켜면 즐겨찾기한 이벤트만 보입니다.',
+            'Search·캘린더의 "즐겨찾기만" 토글은 로그인 상태에서만 보이며, 켜면 즐겨찾기한 이벤트만 보입니다.',
           ]),
           Card(
             child: Padding(
@@ -2573,35 +2560,53 @@ class _SearchViewState extends State<SearchView> {
 
   /// 상단 검색 영역. 검색 전에는 로고+큰 검색창(구글 느낌),
   /// 검색 후에는 로고를 접고 검색창+결과 안내만 남겨 목록을 넓게 본다.
-  Widget _searchHeader(String q, int total,
+  Widget _searchHeader(String q, int total, List<PrizeEvent> minimapEvents,
       {bool hasRecommendations = false, bool isSimilar = false}) {
+    final compact = isCompactWidth(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, q.isEmpty ? 20 : 14, 16, 4),
+      padding: EdgeInsets.fromLTRB(16, q.isEmpty ? 16 : 12, 16, 4),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          if (q.isEmpty) ...[
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
-                  child: Image.asset('assets/icon.png',
-                      width: 48, height: 48, fit: BoxFit.cover),
+          // 왼쪽 위 레이더 미니맵: 검색 결과에 반응한다.
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              RadarMinimap(
+                events: minimapEvents,
+                favoriteIds: widget.favoriteIds,
+                onToggleFavorite: widget.onToggleFavorite,
+                width: compact ? 168 : 230,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const SizedBox(height: 4),
+                    Text(
+                      q.isEmpty
+                          ? '어떤 경품을 찾고 계세요?'
+                          : '검색 결과 레이더',
+                      style: TextStyle(
+                        fontSize: 14,
+                        color: Colors.grey.shade600,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      '미니맵 마커는 남은 기간 구간에 찍히고, 날짜 토글을 누르면 그 범위만 강조됩니다.',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        color: Colors.grey.shade500,
+                      ),
+                    ),
+                  ],
                 ),
-                const SizedBox(width: 12),
-                Text('DropRadar',
-                    style: TextStyle(
-                        fontSize: isCompactWidth(context) ? 26 : 32,
-                        fontWeight: FontWeight.bold)),
-              ],
-            ),
-            const SizedBox(height: 6),
-            Center(
-              child: Text('어떤 경품을 찾고 계세요?',
-                  style: TextStyle(fontSize: 14, color: Colors.grey.shade600)),
-            ),
-            const SizedBox(height: 16),
-          ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -2753,7 +2758,14 @@ class _SearchViewState extends State<SearchView> {
                       SliverToBoxAdapter(
                         child: Column(
                           children: [
-                            _searchHeader(q, total,
+                            _searchHeader(
+                                q,
+                                total,
+                                // 미니맵은 검색 결과에 반응한다.
+                                // 검색 전에는 전체 목록, 0건 추천 시에는 추천 목록 기준.
+                                filtered.isNotEmpty
+                                    ? filtered
+                                    : recommendations,
                                 hasRecommendations: recommendations.isNotEmpty,
                                 isSimilar: isSimilar),
                             const SizedBox(height: 6),
@@ -5357,18 +5369,6 @@ enum _RadarKind { start, end, announce }
 
 /// 날짜 종류 필터 공용 (레이더·즐겨찾기): 라벨·색·이벤트 날짜
 extension _RadarKindX on _RadarKind {
-  String get shortLabel => switch (this) {
-        _RadarKind.start => '시작',
-        _RadarKind.end => '마감',
-        _RadarKind.announce => '발표',
-      };
-
-  Color get color => switch (this) {
-        _RadarKind.start => startColor,
-        _RadarKind.end => endColor,
-        _RadarKind.announce => announceColor,
-      };
-
   DateTime? dateOf(PrizeEvent e) => switch (this) {
         _RadarKind.start => e.startDate,
         _RadarKind.end => e.endDate,
@@ -5910,807 +5910,195 @@ List<_RadarMarker> buildRadarMarkers(
 /// 마커 색상은 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)을 따르고, 날짜 없는 항목은 [?]/[!]로 표시한다. 지난 이벤트는 표시하지 않는다.
 const radarPanelColor = Color(0xFF000000);
 
-class RadarView extends StatefulWidget {
-  const RadarView({
+/// Search 탭 왼쪽 위 레이더 미니맵. 현재 검색 결과(검색 전에는 전체
+/// 목록 기준)에 반응해 마커가 바뀐다. 점선 연결선은 그리지 않는다.
+class RadarMinimap extends StatefulWidget {
+  const RadarMinimap({
     super.key,
     required this.events,
     required this.favoriteIds,
-    required this.isLoggedIn,
     required this.onToggleFavorite,
-    required this.onLogin,
-    required this.active,
+    required this.width,
   });
 
   final List<PrizeEvent> events;
   final Set<String> favoriteIds;
-  final bool isLoggedIn;
   final void Function(PrizeEvent) onToggleFavorite;
-  final VoidCallback onLogin;
-  final bool active;
+  final double width;
 
   @override
-  State<RadarView> createState() => _RadarViewState();
+  State<RadarMinimap> createState() => _RadarMinimapState();
 }
 
-class _RadarViewState extends State<RadarView>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _scan;
-  final TransformationController _zoom = TransformationController();
+class _RadarMinimapState extends State<RadarMinimap> {
+  // 날짜 토글은 하나만 선택해 강조한다(숨기지 않음).
+  _RadarRange _highlight = _RadarRange.week;
   _RadarMarker? _selected;
-  String? _category;
-  bool _favoritesOnly = false;
-  final Set<_RadarRange> _ranges = {_RadarRange.week}; // 기본 일주일, 하나만 선택해 강조
-  final Set<_RadarKind> _kindFilters = {}; // 비어 있으면 전체, 복수 선택
-  String? _missingSymbolFilter; // '?' 추적중 / '!' 직접 확인 필요
-  _RadarKind? _missingKindFilter; // 누락 날짜 종류
-  bool _filterPanelOpen = true; // 상단 토글 필터 그룹 패널 펼침 여부
-  final _filterPanelScrollCtrl = ScrollController();
-  final _searchCtrl = TextEditingController();
-  String _query = ''; // 엔터/검색 버튼으로 실행한 검색어 (타이핑 중에는 미반영)
-  bool _similarOnly = false; // 정확 일치가 없어 비슷한 결과만 표시 중
 
-  /// 접힌 패널 배지에 표시할 적용 중 필터 개수
-  int get _activeFilterCount =>
-      _kindFilters.length +
-      (_missingSymbolFilter != null ? 1 : 0) +
-      (_favoritesOnly ? 1 : 0) +
-      (_category != null ? 1 : 0) +
-      (_query.isNotEmpty ? 1 : 0);
-
-  @override
-  void initState() {
-    super.initState();
-    _scan = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 8), // 한 바퀴 8초로 천천히
-    );
-    if (widget.active) _scan.repeat();
-  }
-
-  @override
-  void didUpdateWidget(RadarView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    // 로그아웃하면 숨겨지는 "즐겨찾기만" 필터도 함께 끈다.
-    if (!widget.isLoggedIn && _favoritesOnly) _favoritesOnly = false;
-    if (widget.active && !_scan.isAnimating) {
-      _scan.repeat();
-    } else if (!widget.active && _scan.isAnimating) {
-      _scan.stop(); // 탭을 벗어나면 애니메이션 정리
-    }
-  }
-
-  @override
-  void dispose() {
-    _scan.dispose();
-    _zoom.dispose();
-    _filterPanelScrollCtrl.dispose();
-    _searchCtrl.dispose();
-    super.dispose();
-  }
-
-  void _runRadarSearch() {
-    setState(() {
-      _query = _searchCtrl.text.trim();
-      _selected = null;
-    });
-  }
-
-  void _clearRadarSearch() {
-    setState(() {
-      _searchCtrl.clear();
-      _query = '';
-      _similarOnly = false;
-      _selected = null;
-    });
-  }
-
-  /// 레이더 점을 누르면 이벤트 상세를 모달로 띄운다.
-  /// 오른쪽 위 X 버튼과 바깥 영역 탭으로 닫을 수 있다.
-  /// 모달 안에서 이전/다음 버튼으로 탐지된 이벤트를 페이징해 넘겨 볼 수 있다.
-  void _openMarkerModal(_RadarMarker marker, List<_RadarMarker> markers) {
-    // 전체 필터에서는 같은 이벤트 마커가 여러 개라 모달 페이징은
-    // 이벤트 단위로 중복을 제거한다(누른 마커를 첫 항목으로).
-    final seen = <String>{marker.event.id};
-    final list = <_RadarMarker>[
-      marker,
-      for (final m in markers)
-        if (seen.add(m.event.id)) m,
-    ];
-    var index = 0;
-    if (index < 0) index = 0;
-    // 모달 안에서 즐겨찾기를 바꾼 항목은 그 상태를 기억해 페이지를
-    // 오가도 별 표시가 되돌아가지 않게 한다.
-    final favoriteOverrides = <String, bool>{};
+  void _openMarkerModal(_RadarMarker marker) {
+    final e = marker.event;
     showDialog<void>(
       context: context,
-      barrierDismissible: true,
-      builder: (dialogContext) {
-        final size = MediaQuery.sizeOf(dialogContext);
-        final wide = size.width >= 700;
-        return Dialog(
-          insetPadding: EdgeInsets.symmetric(
-            horizontal: wide ? 32 : 16,
-            vertical: wide ? 28 : 20,
-          ),
-          child: ConstrainedBox(
-            constraints: BoxConstraints(
-              maxWidth: 520,
-              maxHeight: size.height * 0.88,
-            ),
-            child: StatefulBuilder(
-              builder: (context, setModalState) {
-                final marker = list[index];
-                final e = marker.event;
-                final isFavorite = favoriteOverrides[e.id] ??
-                    widget.favoriteIds.contains(e.id);
-                final statusText = marker.daysLeft == null
-                    ? marker.kindLabel
-                    : '${marker.kindLabel} · '
-                        '${marker.daysLeft == 0 ? '오늘' : 'D-${marker.daysLeft}'}';
-                return SingleChildScrollView(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 8, 20),
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Row(
-                          children: [
-                            SquareDot(
-                              color: marker.color,
-                              size: marker.kind == null ? 15 : 11,
-                              symbol: marker.kind == null
-                                  ? marker.event.missingDateSymbol
-                                  : null,
-                            ),
-                            const SizedBox(width: 7),
-                            Expanded(
-                              child: Text(
-                                statusText,
-                                style: TextStyle(
-                                  fontWeight: FontWeight.w700,
-                                  color: marker.color,
-                                ),
-                              ),
-                            ),
-                            IconButton(
-                              icon: Icon(
-                                isFavorite ? Icons.star : Icons.star_border,
-                                color: isFavorite ? favoriteStarColor : Colors.grey,
-                              ),
-                              tooltip: isFavorite ? '즐겨찾기 삭제' : '즐겨찾기 추가',
-                              onPressed: () {
-                                widget.onToggleFavorite(e);
-                                if (widget.isLoggedIn) {
-                                  setModalState(
-                                    () => favoriteOverrides[e.id] = !isFavorite,
-                                  );
-                                }
-                              },
-                            ),
-                            IconButton(
-                              icon: const Icon(Icons.close),
-                              tooltip: '닫기',
-                              onPressed: () => Navigator.of(context).pop(),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 8),
-                        Padding(
-                          padding: const EdgeInsets.only(right: 12),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                prizeLabel(e),
-                                style: const TextStyle(
-                                  fontSize: 20,
-                                  height: 1.35,
-                                  fontWeight: FontWeight.w800,
-                                ),
-                              ),
-                              if (e.displayName != prizeLabel(e)) ...[
-                                const SizedBox(height: 6),
-                                Text(
-                                  e.displayName,
-                                  style: TextStyle(
-                                    fontSize: 15,
-                                    height: 1.4,
-                                    color: Colors.grey.shade700,
-                                  ),
-                                ),
-                              ],
-                              const SizedBox(height: 10),
-                              Text(
-                                e.category,
-                                style: TextStyle(
-                                  fontSize: 13,
-                                  fontWeight: FontWeight.w600,
-                                  color: Colors.grey.shade600,
-                                ),
-                              ),
-                              const SizedBox(height: 10),
-                              PeriodLines(event: e, fontSize: 14),
-                              if (list.length > 1) ...[
-                                const SizedBox(height: 16),
-                                // 탐지된 이벤트 페이징: 이전/다음 + 현재/전체 표시.
-                                // 좁은 화면에서도 버튼이 잘리지 않게 가운데 둔다.
-                                Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    IconButton(
-                                      icon: const Icon(Icons.chevron_left),
-                                      tooltip: '이전 이벤트',
-                                      onPressed: index > 0
-                                          ? () =>
-                                              setModalState(() => index -= 1)
-                                          : null,
-                                    ),
-                                    Text(
-                                      '${index + 1} / ${list.length}',
-                                      style: TextStyle(
-                                        fontSize: 13,
-                                        color: Colors.grey.shade700,
-                                      ),
-                                    ),
-                                    IconButton(
-                                      icon: const Icon(Icons.chevron_right),
-                                      tooltip: '다음 이벤트',
-                                      onPressed: index < list.length - 1
-                                          ? () =>
-                                              setModalState(() => index += 1)
-                                          : null,
-                                    ),
-                                  ],
-                                ),
-                              ],
-                              const SizedBox(height: 12),
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.end,
-                                children: [
-                                  TextButton(
-                                    onPressed: () =>
-                                        Navigator.of(context).pop(),
-                                    child: const Text('닫기'),
-                                  ),
-                                  const SizedBox(width: 8),
-                                  FilledButton.icon(
-                                    onPressed: () => openEventLink(context, e),
-                                    icon:
-                                        const Icon(Icons.open_in_new, size: 18),
-                                    label: const Text('이벤트 페이지로 이동'),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              },
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  /// 오버레이 컨트롤이 점을 가리지 않도록, 점이 찍히는 영역을
-  /// 패널 가장자리에서 안쪽으로 잡는다. 패널 배경 자체는 화면 전체를 채운다.
-  Rect _plotRect(Size size) {
-    // 필터 그룹 패널을 접으면 위쪽 여백을 줄여 레이더를 더 넓게 쓴다.
-    // 좁은 화면에서는 패널이 두 줄로 접히므로 그만큼 여백을 더 둔다.
-    final top = !_filterPanelOpen
-        ? 50.0
-        : size.width < 520
-            ? 84.0
-            : 62.0;
-    const bottom = 14.0;
-    final rect = Rect.fromLTRB(10, top, size.width - 10, size.height - bottom);
-    // 아주 낮은 화면에서도 영역이 뒤집히지 않게 최소 높이를 보장한다.
-    if (rect.height < 120) {
-      return Rect.fromLTRB(
-        10,
-        56,
-        size.width - 10,
-        math.max(176.0, size.height - 56),
-      );
-    }
-    return rect;
-  }
-
-  /// 범례 토글: 누르면 그 상태만 거르고, 다시 누르면 해제한다.
-  Widget _legendToggle({
-    required Widget marker,
-    required String label,
-    required bool selected,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return InkWell(
-      onTap: onTap,
-      child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
-        decoration: BoxDecoration(
-          color: selected ? color.withValues(alpha: 0.28) : null,
-          border: Border.all(
-            color: selected ? color : Colors.transparent,
-          ),
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            marker,
-            const SizedBox(width: 5),
-            Text(
-              label,
-              style: TextStyle(
-                fontSize: 12.5,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
-                color: const Color(0xFFD9F7E5),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  /// 필터 그룹 패널 접기/펼치기 버튼. 접힌 상태에서는 적용 중
-  /// 필터 개수를 배지로 보여준다.
-  Widget _filterPanelToggle() {
-    final count = _activeFilterCount;
-    return Tooltip(
-      message: _filterPanelOpen ? '필터 패널 숨기기' : '필터 패널 보기',
-      child: InkWell(
-        onTap: () => setState(() => _filterPanelOpen = !_filterPanelOpen),
-        child: Container(
-          height: 34,
-          padding: const EdgeInsets.symmetric(horizontal: 8),
-          decoration: BoxDecoration(
-            color: Colors.black.withValues(alpha: 0.85),
-            border: Border.all(color: const Color(0xFF1E7A46)),
-          ),
-          child: Row(
+      builder: (dialogContext) => AlertDialog(
+        title: Text(prizeLabel(e)),
+        content: SingleChildScrollView(
+          child: Column(
             mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.tune, size: 17, color: Color(0xFF7FE3A8)),
-              if (!_filterPanelOpen && count > 0) ...[
-                const SizedBox(width: 5),
-                Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 5, vertical: 1),
-                  color: const Color(0xFF03C75A),
-                  child: Text(
-                    '$count',
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 11,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-              ],
-              Icon(
-                _filterPanelOpen
-                    ? Icons.keyboard_arrow_up
-                    : Icons.keyboard_arrow_down,
-                size: 17,
-                color: const Color(0xFF7FE3A8),
-              ),
+              if (e.displayName != prizeLabel(e)) Text(e.displayName),
+              const SizedBox(height: 8),
+              PeriodLines(event: e, fontSize: 14),
             ],
           ),
         ),
+        actions: [
+          IconButton(
+            icon: Icon(
+              widget.favoriteIds.contains(e.id)
+                  ? Icons.star
+                  : Icons.star_border,
+              color: widget.favoriteIds.contains(e.id)
+                  ? favoriteStarColor
+                  : Colors.grey,
+            ),
+            tooltip: '즐겨찾기',
+            onPressed: () => widget.onToggleFavorite(e),
+          ),
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: const Text('닫기'),
+          ),
+          FilledButton.icon(
+            onPressed: () => openEventLink(dialogContext, e),
+            icon: const Icon(Icons.open_in_new, size: 18),
+            label: const Text('이벤트 페이지로 이동'),
+          ),
+        ],
       ),
     );
   }
-
-  Widget _overlayPill(Widget child) {
-    return Container(
-      decoration: BoxDecoration(
-        color: Colors.black.withValues(alpha: 0.85),
-        border: Border.all(color: const Color(0xFF1E7A46)),
-      ),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      child: child,
-    );
-  }
-
 
   @override
   Widget build(BuildContext context) {
-    var filtered = widget.events.where((e) {
-      if (_category != null && e.category != _category) return false;
-      if (_favoritesOnly && !widget.favoriteIds.contains(e.id)) return false;
-      return true;
-    }).toList();
-    // 레이더 검색: Search 탭과 같은 규칙. 정확 일치가 있으면 그것만,
-    // 없으면 카테고리·즐겨찾기 필터가 없을 때만 비슷한 결과를 보여준다.
-    if (_query.isNotEmpty) {
-      final results = semanticSearch(filtered, _query);
-      final exact = results.where((r) => r.exact).toList();
-      if (exact.isNotEmpty) {
-        _similarOnly = false;
-        filtered = [for (final r in exact) r.event];
-      } else if (_category == null && !_favoritesOnly && results.isNotEmpty) {
-        _similarOnly = true;
-        filtered = [for (final r in results) r.event];
-      } else {
-        _similarOnly = false;
-        filtered = const [];
-      }
-    } else {
-      _similarOnly = false;
-    }
-    // 레이더 패널이 가용 화면 전체를 꽉 채운다 (정사각형으로 줄이지 않음).
-    // 모바일 세로에서는 세로로, 태블릿/PC 가로에서는 가로로 길게 늘어난다.
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final size = Size(constraints.maxWidth, constraints.maxHeight);
-        final plotRect = _plotRect(size);
-        // 날짜 토글은 거르는 필터가 아니라 강조다: 모든 구간 마커를
-        // 표시하고 선택한 범위에 해당하는 것만 선명하게 한다.
-        final markers = buildRadarMarkers(
-          filtered,
-          _RadarRange.values.toSet(),
-          kindFilters: _kindFilters,
-          favoriteIds: widget.favoriteIds,
-          missingSymbolFilter: _missingSymbolFilter,
-          missingKindFilter: _missingKindFilter,
-          aspect: plotRect.width / plotRect.height,
-        );
-        final rangeText = _RadarRange.values
-            .where(_ranges.contains)
-            .map((r) => r.label)
-            .join('·');
-        final statusText = markers.isEmpty
-            ? (_query.isNotEmpty
-                ? '"$_query" 검색 결과가 없습니다.'
-                : _favoritesOnly
-                    ? '즐겨찾기 이벤트가 없습니다.'
-                    : '탐지된 이벤트가 없습니다.')
-            : size.width < 520
-                ? '${markers.map((m) => m.event.id).toSet().length}개 탐지 중'
-                : '${_query.isNotEmpty ? '"$_query" ${_similarOnly ? '비슷한 검색 결과' : '검색 결과'} · ' : ''}${_favoritesOnly ? '즐겨찾기 · ' : ''}$rangeText 강조 · '
-                    '${_kindFilters.isNotEmpty ? (_RadarKind.values.where(_kindFilters.contains).map((k) => k.shortLabel).join('·')) : (_missingSymbolFilter != null ? '${_missingKindFilter?.shortLabel ?? ''} ${_missingSymbolFilter == '?' ? '추적중' : '직접 확인 필요'}' : '전체')} · '
-                    '이벤트 ${markers.map((m) => m.event.id).toSet().length}개 탐지 중 · 사각 마커를 눌러 상세를 보세요.';
-        return Stack(
-          children: [
-            // 확대·이동 중에도 패널과 같은 배경색이 화면 전체를 채운다.
-            const Positioned.fill(child: ColoredBox(color: radarPanelColor)),
-            // 확대/축소/이동: 핀치·마우스 휠·드래그 (패널 전체가 대상)
-            Positioned.fill(
-              child: InteractiveViewer(
-                transformationController: _zoom,
-                minScale: 1,
-                maxScale: 4,
-                // 패널 밖으로 끌려 나가 흰 바탕이 보이지 않게 여유 이동을 없앤다.
-                boundaryMargin: EdgeInsets.zero,
-                clipBehavior: Clip.hardEdge,
-                child: GestureDetector(
-                  onTapDown: (details) {
-                    _RadarMarker? nearest;
-                    var best = 38.0; // 넉넉한 클릭 판정 영역
-                    for (final m in markers) {
-                      final d = (m.position(plotRect) - details.localPosition)
-                          .distance;
-                      if (d < best) {
-                        best = d;
-                        nearest = m;
-                      }
-                    }
-                    setState(() => _selected = nearest);
-                    if (nearest != null) {
-                      _openMarkerModal(nearest, markers);
-                    }
-                  },
-                  child: AnimatedBuilder(
-                    animation: _scan,
-                    builder: (_, __) => CustomPaint(
-                      size: size,
-                      painter: _RadarPainter(
-                        markers: markers,
-                        selected: _selected,
-                        rings: _RadarRange.overMonth.rings,
-                        highlightRange: _ranges.first,
-                        plotRect: plotRect,
-                        sweepAngle: _scan.value * 2 * math.pi - math.pi / 2,
-                        showGroupLines: _missingSymbolFilter == null &&
-                            _kindFilters.length != 1,
-                        favoriteIds: widget.favoriteIds,
-                        todayFraction: _RadarRange.overMonth.todayFraction,
-                      ),
-                    ),
-                  ),
+    final height = widget.width * 0.72;
+    final plotRect = Rect.fromLTWH(4, 4, widget.width - 8, height - 8);
+    final markers = buildRadarMarkers(
+      widget.events,
+      _RadarRange.values.toSet(),
+      favoriteIds: widget.favoriteIds,
+      aspect: plotRect.width / plotRect.height,
+    );
+    return SizedBox(
+      width: widget.width,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          GestureDetector(
+            onTapDown: (details) {
+              _RadarMarker? nearest;
+              var best = 24.0;
+              for (final m in markers) {
+                final d =
+                    (m.position(plotRect) - details.localPosition).distance;
+                if (d < best) {
+                  best = d;
+                  nearest = m;
+                }
+              }
+              setState(() => _selected = nearest);
+              if (nearest != null) _openMarkerModal(nearest);
+            },
+            child: CustomPaint(
+              size: Size(widget.width, height),
+              painter: _RadarPainter(
+                markers: markers,
+                selected: _selected,
+                rings: _RadarRange.overMonth.rings,
+                plotRect: plotRect,
+                favoriteIds: widget.favoriteIds,
+                highlightRange: _highlight,
+              ),
+            ),
+          ),
+          const SizedBox(height: 4),
+          const Wrap(
+            spacing: 8,
+            children: [
+              _MinimapLegend(color: startColor, label: '시작'),
+              _MinimapLegend(color: endColor, label: '마감'),
+              _MinimapLegend(color: announceColor, label: '발표'),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Wrap(
+            spacing: 4,
+            runSpacing: 4,
+            children: [
+              for (final r in _RadarRange.values)
+                ChoiceChip(
+                  label: Text(r.label, style: const TextStyle(fontSize: 11)),
+                  selected: _highlight == r,
+                  visualDensity: VisualDensity.compact,
+                  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                  onSelected: (_) => setState(() => _highlight = r),
+                ),
+            ],
+          ),
+          const SizedBox(height: 2),
+          // 확대(+): 더 가까운 날짜 범위, 축소(-): 더 먼 날짜 범위.
+          // 날짜 토글 강조와 같은 범위 선택으로 동작한다.
+          Row(
+            children: [
+              IconButton(
+                icon: const Icon(Icons.remove, size: 18),
+                tooltip: '축소 (더 먼 날짜 범위)',
+                visualDensity: VisualDensity.compact,
+                onPressed: _highlight.index >= _RadarRange.values.length - 1
+                    ? null
+                    : () => setState(() =>
+                        _highlight = _RadarRange.values[_highlight.index + 1]),
+              ),
+              Expanded(
+                child: Text(
+                  '${_highlight.label} 강조',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                      fontSize: 12, fontWeight: FontWeight.w700),
                 ),
               ),
-            ),
-            // 범례 필터 패널 (위쪽 오버레이). 세로가 짧아도 숨기지 않고,
-            // 패널이 화면을 넘으면 안에서 스크롤해 전부 볼 수 있게 한다.
-            Positioned(
-              left: 12,
-              right: 12,
-              top: 8,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _filterPanelToggle(),
-                  const SizedBox(width: 8),
-                  if (_filterPanelOpen)
-                    Flexible(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: _overlayPill(
-                          ConstrainedBox(
-                            constraints: BoxConstraints(
-                              maxHeight: math.min(120.0, size.height * 0.35),
-                            ),
-                            child: Scrollbar(
-                              controller: _filterPanelScrollCtrl,
-                              thumbVisibility: true,
-                              child: SingleChildScrollView(
-                                controller: _filterPanelScrollCtrl,
-                                padding: const EdgeInsets.only(right: 10),
-                                child: Wrap(
-                                  spacing: size.width < 520 ? 10 : 16,
-                                  runSpacing: 4,
-                                  crossAxisAlignment: WrapCrossAlignment.center,
-                                  children: [
-                                    // 레이더 검색: 엔터/검색 버튼으로만 실행,
-                                    // 추천 없음. 지우면 전체로 돌아온다.
-                                    SizedBox(
-                                      width: size.width < 520 ? 190 : 230,
-                                      child: TextField(
-                                        controller: _searchCtrl,
-                                        // 검은 배경에서 커서가 보이게 흰색으로 깜빡인다.
-                                        cursorColor: Colors.white,
-                                        onSubmitted: (_) => _runRadarSearch(),
-                                        style: const TextStyle(
-                                          color: Color(0xFFD9F7E5),
-                                          fontSize: 13,
-                                        ),
-                                        decoration: InputDecoration(
-                                          isDense: true,
-                                          hintText: '레이더 검색',
-                                          hintStyle: const TextStyle(
-                                            color: Color(0xFF7FE3A8),
-                                            fontSize: 13,
-                                          ),
-                                          enabledBorder:
-                                              const OutlineInputBorder(
-                                            borderSide: BorderSide(
-                                                color: Color(0xFF1E7A46)),
-                                          ),
-                                          focusedBorder:
-                                              const OutlineInputBorder(
-                                            borderSide: BorderSide(
-                                                color: Color(0xFF4DFF9D)),
-                                          ),
-                                          contentPadding:
-                                              const EdgeInsets.symmetric(
-                                                  horizontal: 8, vertical: 8),
-                                          suffixIcon: Row(
-                                            mainAxisSize: MainAxisSize.min,
-                                            children: [
-                                              if (_query.isNotEmpty)
-                                                IconButton(
-                                                  icon: const Icon(Icons.close,
-                                                      size: 16,
-                                                      color:
-                                                          Color(0xFF7FE3A8)),
-                                                  tooltip: '검색 지우기',
-                                                  onPressed:
-                                                      _clearRadarSearch,
-                                                ),
-                                              IconButton(
-                                                icon: const Icon(Icons.search,
-                                                    size: 17,
-                                                    color: Color(0xFF7FE3A8)),
-                                                tooltip: '검색',
-                                                onPressed: _runRadarSearch,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                    // 왼쪽 범례 자체가 토글 필터다.
-                                    // 전체가 첫 번째, 그다음 시작/마감/발표와
-                                    // [?]/[!] 날짜 없음 상태 순서다.
-                                    _legendToggle(
-                                      marker: Icon(
-                                          _kindFilters.isEmpty &&
-                                                  _missingSymbolFilter ==
-                                                      null &&
-                                                  !_favoritesOnly &&
-                                                  _category == null &&
-                                                  _query.isEmpty
-                                              ? Icons.check_circle
-                                              : Icons.radar,
-                                          size: 14,
-                                          color: const Color(0xFF7FE3A8)),
-                                      label: '전체(시작·마감·발표)',
-                                      // 전체는 종류·상태·즐겨찾기 필터가
-                                      // 모두 해제된 상태일 때만 선택 표시.
-                                      // 기간 필터(오늘/내일/일주일/한달/한달↑)는 유지한다.
-                                      selected: !_favoritesOnly &&
-                                          _kindFilters.isEmpty &&
-                                          _missingSymbolFilter == null &&
-                                          _category == null &&
-                                          _query.isEmpty,
-                                      color: const Color(0xFF03C75A),
-                                      onTap: () => setState(() {
-                                        _favoritesOnly = false;
-                                        _kindFilters.clear();
-                                        _missingSymbolFilter = null;
-                                        _missingKindFilter = null;
-                                        _category = null;
-                                        _searchCtrl.clear();
-                                        _query = '';
-                                        _similarOnly = false;
-                                        _selected = null;
-                                      }),
-                                    ),
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Container(
-                                          width: 13,
-                                          height: 13,
-                                          decoration: BoxDecoration(
-                                            border: Border.all(
-                                              color: const Color(0xFF4DFF9D),
-                                              width: 1.6,
-                                            ),
-                                          ),
-                                        ),
-                                        const SizedBox(width: 5),
-                                        const Text(
-                                          '오늘 영역',
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            color: Color(0xFFD9F7E5),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    // 전체 필터 점선 연결 범례
-                                    Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        const SquareDot(
-                                            color: startColor, size: 8),
-                                        for (var i = 0; i < 2; i++) ...[
-                                          Container(
-                                            width: 4,
-                                            height: 1.6,
-                                            margin: const EdgeInsets.symmetric(
-                                                horizontal: 1.5),
-                                            color: const Color(0xFFD9F7E5),
-                                          ),
-                                        ],
-                                        const SquareDot(
-                                            color: endColor, size: 8),
-                                        for (var i = 0; i < 2; i++) ...[
-                                          Container(
-                                            width: 4,
-                                            height: 1.6,
-                                            margin: const EdgeInsets.symmetric(
-                                                horizontal: 1.5),
-                                            color: const Color(0xFFD9F7E5),
-                                          ),
-                                        ],
-                                        const SquareDot(
-                                            color: announceColor, size: 8),
-                                        const SizedBox(width: 5),
-                                        const Text(
-                                          '같은 이벤트(전체)',
-                                          style: TextStyle(
-                                            fontSize: 12.5,
-                                            color: Color(0xFFD9F7E5),
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                    // 범례 한 줄: ■ 시작 ■ 마감 ■ 발표
-                                    for (final k in _RadarKind.values)
-                                      _legendToggle(
-                                        marker:
-                                            SquareDot(color: k.color, size: 11),
-                                        label: k.shortLabel,
-                                        selected: _kindFilters.contains(k),
-                                        color: k.color,
-                                        onTap: () => setState(() {
-                                          if (!_kindFilters.remove(k)) {
-                                            _kindFilters.add(k);
-                                          }
-                                          _missingSymbolFilter = null;
-                                          _missingKindFilter = null;
-                                          _selected = null;
-                                        }),
-                                      ),
-                                    // 즐겨찾기 토글
-                                    Container(
-                                      width: 1,
-                                      height: 16,
-                                      color: const Color(0xFF1E7A46),
-                                    ),
-                                    _legendToggle(
-                                      marker: const Icon(Icons.star,
-                                          size: 13, color: favoriteStarColor),
-                                      label: '즐겨찾기',
-                                      selected: _favoritesOnly,
-                                      color: favoriteStarColor,
-                                      onTap: () {
-                                        if (!widget.isLoggedIn) {
-                                          widget.onLogin();
-                                          return;
-                                        }
-                                        setState(() {
-                                          // 즐겨찾기만 토글: 종류·날짜·
-                                          // 의미 군집 배치와 함께 동작한다.
-                                          _favoritesOnly = !_favoritesOnly;
-                                          _selected = null;
-                                        });
-                                      },
-                                    ),
-                                    Container(
-                                      width: 1,
-                                      height: 16,
-                                      color: const Color(0xFF1E7A46),
-                                    ),
-                                    // 날짜 구간은 하나만 선택해 강조 (숨기지 않음)
-                                    for (final r in _RadarRange.values)
-                                      _legendToggle(
-                                        marker: const SizedBox.shrink(),
-                                        label: r.label,
-                                        selected: _ranges.contains(r),
-                                        color: const Color(0xFF4DFF9D),
-                                        onTap: () => setState(() {
-                                          _ranges
-                                            ..clear()
-                                            ..add(r);
-                                          _selected = null;
-                                        }),
-                                      ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
+              IconButton(
+                icon: const Icon(Icons.add, size: 18),
+                tooltip: '확대 (더 가까운 날짜 범위)',
+                visualDensity: VisualDensity.compact,
+                onPressed: _highlight.index <= 0
+                    ? null
+                    : () => setState(() =>
+                        _highlight = _RadarRange.values[_highlight.index - 1]),
               ),
-            ),
-            // 탐지 상태는 오른쪽 아래에 두고, 길면 가로 스크롤로 전부 볼 수 있게 한다.
-            Positioned(
-              right: 12,
-              bottom: 12,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: size.width * 0.8),
-                child: _overlayPill(
-                  SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Text(
-                      statusText,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: const TextStyle(
-                        color: Color(0xFFD9F7E5),
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        );
-      },
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _MinimapLegend extends StatelessWidget {
+  const _MinimapLegend({required this.color, required this.label});
+
+  final Color color;
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(width: 8, height: 8, color: color),
+        const SizedBox(width: 3),
+        Text(label, style: const TextStyle(fontSize: 11)),
+      ],
     );
   }
 }
@@ -6721,9 +6109,6 @@ class _RadarPainter extends CustomPainter {
     required this.selected,
     required this.rings,
     required this.plotRect,
-    required this.sweepAngle,
-    this.showGroupLines = false,
-    this.todayFraction = 0.26,
     this.favoriteIds = const {},
     this.highlightRange = _RadarRange.week,
   });
@@ -6735,13 +6120,9 @@ class _RadarPainter extends CustomPainter {
   /// 링과 점이 찍히는 직사각형 영역 (오버레이 컨트롤만큼 안쪽).
   /// 패널 배경은 이 영역 밖까지 화면 전체를 채운다.
   final Rect plotRect;
-  final double sweepAngle;
 
-  /// 전체 필터에서 같은 이벤트의 시작·마감·발표 마커를 점선으로 잇는다.
-  final bool showGroupLines;
-
-  /// 오늘 영역 크기 비율 (오늘 범위에서는 넓게).
-  final double todayFraction;
+  /// 오늘 영역 크기 비율.
+  double get todayFraction => _RadarRange.overMonth.todayFraction;
 
   /// 즐겨찾기 마커 별 표기용.
   final Set<String> favoriteIds;
@@ -6850,49 +6231,6 @@ class _RadarPainter extends CustomPainter {
       tp.paint(canvas, labelOffset);
     }
 
-    // 의미 군집: 카테고리 구역·레이블 없이, 중앙 오늘 기준점에서
-    // 마인드맵 가지처럼 직각으로 꺾여 군집 노드와 이벤트로 연결한다.
-    // 중앙에서 사방으로 곧게 뻗는 방사형 선은 그리지 않는다.
-    {
-      // 마인드맵 다이어그램을 그리는 게 아니라, 오늘 기준점에서
-      // 마커로 잇는 선만 가지 느낌의 직각 점선으로 그린다.
-      void drawElbow(Offset from, Offset to, Paint paint, [double shift = 0]) {
-        // 꺾임 위치를 이벤트마다 조금씩 어긋나게 해 선끼리 겹치지 않게 한다.
-        final elbow = Offset(to.dx + shift, from.dy - shift);
-        void dashed(Offset a, Offset b) {
-          final total = (b - a).distance;
-          if (total < 1) return;
-          var drawn = 0.0;
-          while (drawn < total) {
-            final end = drawn + 5;
-            canvas.drawLine(
-              Offset.lerp(a, b, drawn / total)!,
-              Offset.lerp(a, b, end.clamp(0, total) / total)!,
-              paint,
-            );
-            drawn += 9;
-          }
-        }
-
-        dashed(from, elbow);
-        dashed(elbow, to);
-      }
-
-      // 가지 영역 박스 없이 오늘 기준점에서 마커로만 선을 잇는다.
-      final anchored = <String>{};
-      for (final m in markers) {
-        if (!anchored.add(m.event.id)) continue;
-        final highlighted = highlightRange.includes(m.daysLeft);
-        final twigPaint = Paint()
-          ..color = const Color(0xFF2F8F5B)
-              .withValues(alpha: highlighted ? 0.28 : 0.05)
-          ..strokeWidth = 1;
-        final shift =
-            ((m.event.id.codeUnits.fold(0, (a, b) => a + b) % 5) - 2) * 7.0;
-        drawElbow(center, m.position(plotRect), twigPaint, shift);
-      }
-    }
-
     // 오늘 영역: 중심 쪽 사각형 테두리 구역 + 레이블.
     // 오늘 날짜 이벤트 마커는 이 영역 안에 찍힌다.
     final todayRect = Rect.fromCenter(
@@ -6938,98 +6276,11 @@ class _RadarPainter extends CustomPainter {
     );
     todayTp.paint(canvas, todayLabelOffset);
 
-    // 스캔 효과: 방사형 빛줄기 대신 오늘 기준점에서 사각형 파동이
-    // 바깥으로 퍼지는 형태로 표시한다.
-    {
-      final phase = (sweepAngle / (2 * math.pi)) % 1.0;
-      for (var i = 0; i < 2; i++) {
-        final t = (phase + i * 0.5) % 1.0;
-        final fraction = 0.08 + t * 0.87;
-        canvas.drawRect(
-          Rect.fromCenter(
-            center: center,
-            width: plotRect.width * fraction,
-            height: plotRect.height * fraction,
-          ),
-          Paint()
-            ..color = const Color(0xFF4DFF9D).withValues(alpha: (1 - t) * 0.20)
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.6,
-        );
-      }
-    }
-
     // 중심 마커 (오늘)
     canvas.drawRect(
       Rect.fromCenter(center: center, width: 11, height: 11),
       Paint()..color = const Color(0xFF4DFF9D),
     );
-
-    // 전체 필터: 같은 이벤트의 시작·마감·발표 마커만 점선으로 이어
-    // 그래프처럼 연결한다(박스로 감싸지 않음). 마커보다 먼저 그려
-    // 클릭 판정과 마커 표시를 방해하지 않는다.
-    if (showGroupLines) {
-      final byEvent = <String, List<_RadarMarker>>{};
-      for (final m in markers) {
-        if (m.kind == null) continue;
-        byEvent.putIfAbsent(m.event.id, () => []).add(m);
-      }
-      for (final group in byEvent.values) {
-        final groupHighlighted =
-            group.any((m) => highlightRange.includes(m.daysLeft));
-        final linePaint = Paint()
-          ..color = const Color(0xFFD9F7E5)
-              .withValues(alpha: groupHighlighted ? 0.55 : 0.12)
-          ..strokeWidth = 1.4;
-        if (group.length < 2) continue;
-        group.sort((a, b) => a.kind!.index.compareTo(b.kind!.index));
-        final isSelectedGroup =
-            selected != null && group.first.event.id == selected!.event.id;
-        for (var i = 0; i + 1 < group.length; i++) {
-          final from = group[i].position(plotRect);
-          final to = group[i + 1].position(plotRect);
-          // 화면을 가로지르는 긴 연결선은 기본으로 숨기고
-          // 마커를 선택했을 때만 강조해 보여준다.
-          final maxLength = math.min(plotRect.width, plotRect.height) * 0.28;
-          if (!isSelectedGroup && (to - from).distance > maxLength) {
-            continue;
-          }
-          // GRID 가정: 대각선이 아니라 수평·수직으로 직각으로 꺾는다.
-          // 꺾임 위치를 이벤트마다 어긋나게 해 선끼리 겹치지 않게 한다.
-          final shift =
-              ((group.first.event.id.codeUnits.fold(0, (a, b) => a + b) % 5) -
-                      2) *
-                  6.0;
-          final elbow = (to.dx - from.dx).abs() >= (to.dy - from.dy).abs()
-              ? Offset(to.dx + shift, from.dy - shift)
-              : Offset(from.dx + shift, to.dy - shift);
-          final points = [from, elbow, to];
-          const dash = 5.0;
-          const gap = 4.0;
-          var carry = 0.0; // 꺾인 지점에서도 점선 간격 유지
-          for (var j = 0; j + 1 < points.length; j++) {
-            final a = points[j];
-            final b = points[j + 1];
-            final total = (b - a).distance;
-            if (total < 1) continue;
-            var drawn = -carry;
-            while (drawn < total) {
-              final start = math.max(drawn, 0.0);
-              final end = math.min(drawn + dash, total);
-              if (end > start) {
-                canvas.drawLine(
-                  Offset.lerp(a, b, start / total)!,
-                  Offset.lerp(a, b, end / total)!,
-                  linePaint,
-                );
-              }
-              drawn += dash + gap;
-            }
-            carry = (total + carry) % (dash + gap);
-          }
-        }
-      }
-    }
 
     // 이벤트 마커: 사각형 3색. 마커는 고정 위치·고정 크기로 표시하고
     // 스캔 파동이 지나가도 흔들리거나 커지지 않게 한다.
@@ -7040,19 +6291,14 @@ class _RadarPainter extends CustomPainter {
       final isSelected = selected != null && m.event.id == selected!.event.id;
       final highlighted = highlightRange.includes(m.daysLeft);
       final alpha = isSelected || highlighted ? 1.0 : 0.16;
+      final baseSize = (plotRect.width / 34).clamp(5.0, 10.0);
       final markerSize = favoriteIds.contains(m.event.id)
-          ? 17.0
+          ? baseSize + 5
           : m.kind == null
-              ? 16.0
-              : m.daysLeft == 0
-                  ? (todayCount > 36
-                          ? 6.0
-                          : todayCount > 20
-                              ? 7.5
-                              : todayCount > 10
-                                  ? 8.5
-                                  : 9.5)
-                  : 10.0;
+              ? baseSize + 4
+              : m.daysLeft == 0 && todayCount > 20
+                  ? baseSize * 0.75
+                  : baseSize;
 
       if (isSelected) {
         canvas.drawRect(
@@ -7118,7 +6364,6 @@ class _RadarPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_RadarPainter old) =>
-      old.sweepAngle != sweepAngle ||
       old.markers != markers ||
       old.selected != selected ||
       old.plotRect != plotRect ||
