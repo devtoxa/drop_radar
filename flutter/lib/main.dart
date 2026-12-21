@@ -2401,7 +2401,7 @@ class HelpPage extends StatelessWidget {
             '상단 탭에서 오늘/주간/월간/연간으로 나눠 볼 수 있습니다. 모든 보기는 잔디 형태로, 칸 색이 진할수록 그날 이벤트가 많습니다. 시작(초록)·마감(빨강)·발표(파랑) 세 종류로 나뉘며, 오늘 탭은 시작/마감/발표 내부 탭을 눌러 아래 목록을 종류별로 바꿔 보고 연간 탭은 연도를 골라 한 해를 세 표로 보여줍니다. 모바일에서 연간 표가 화면보다 넓으면 올해는 이번 달, 다른 해는 선택한 달 위치로 자동 스크롤됩니다. 연간 표에서 이벤트가 없는 칸은 채우지 않고 옅은 테두리만 표시하며, 지난 날짜 칸은 종류 색이 아니라 회색 농도로 건수를 표시합니다. 오늘 탭 목록 행을 누르면 모달 없이 이동 확인 후 이벤트 페이지로 이동하고, 주간/월간/연간 칸을 누르면 그날 이벤트 모달이 해당 종류 필터로 열립니다.',
             '날짜 칸 안에는 이벤트명 글자 없이 색 아이콘만 표시됩니다. 초록은 시작, 빨강은 마감, 파랑은 발표이고, 아이콘이 많으면 "+N건"으로 축약됩니다. 어떤 이벤트인지는 날짜를 눌러 모달에서 확인하세요.',
             '선택한 오늘/주간/월간/연간 탭, 오늘 탭의 전체/시작/마감/발표 칸, 날짜 모달의 종류 칩, 주간/월간에서 선택한 날짜 칸은 진한 테두리·배경색·체크 표시로 강조됩니다. 오늘 탭에서는 선택한 종류와 날짜(예: 마감 2026.12.21)가 칸과 목록 제목에 함께 표시됩니다. 목록 표 안에서도 선택한 종류의 날짜 줄만 종류 색 배경·왼쪽 색 막대·굵은 글자로 강조됩니다. 전체를 선택하면 어느 날짜 줄도 특별히 강조하지 않습니다.',
-            '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다. 즐겨찾기한 이벤트가 있는 날짜는 주간·월간 잔디 줄과 연간 표 칸에 별(★)로 표시됩니다. 즐겨찾기 별은 지난 날짜여도 노란색 마크로 표시됩니다(지난 날짜 칸 자체는 회색). 모달에서 즐겨찾기를 바꾸면 연간 표에도 바로 반영됩니다.',
+            '날짜를 누르면 그날의 이벤트가 표 형태 모달로 열립니다. 모달 안 검색창에서 엔터를 치거나 검색 버튼을 누르면 그 날짜 목록 안에서 경품명·이벤트명으로 걸러 보여주고, 지우면 전체로 돌아갑니다. 모달 위쪽 시작/마감/발표 칩을 눌러 종류별로 걸러 볼 수 있고(필터를 바꾸면 1페이지로 돌아갑니다), 목록은 모달 안에서 페이징으로 나눠 봅니다(모바일 페이지당 5개, 넓은 화면 8개). 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있습니다. 즐겨찾기한 이벤트가 있는 날짜는 주간·월간 잔디 줄과 연간 표 칸에 별(★)로 표시됩니다. 즐겨찾기 별은 지난 날짜여도 노란색 마크로 표시됩니다(지난 날짜 칸 자체는 회색). 모달에서 즐겨찾기를 바꾸면 연간 표에도 바로 반영됩니다.',
             '캘린더에는 날짜가 있는 이벤트만 표시됩니다. 시작/마감/발표 중 일부 날짜만 확인된 이벤트는 있는 날짜 칸에 표시되고, 없는 날짜는 기간 표시의 색상 칸 안 흰색 ?/!와 추적중 또는 직접 확인 필요 문구로 구분됩니다. 날짜가 하나도 없는 이벤트는 캘린더에 넣지 않습니다.',
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
@@ -4859,6 +4859,8 @@ class _CalendarViewState extends State<CalendarView> {
     // 모달 안에서 시작/발표/마감 종류로 걸러 볼 수 있게 한다 (빈 집합 = 전체).
     final typeFilter = <String>{if (initialType != null) initialType};
     final modalPage = [0]; // 모달 페이징 현재 페이지 (0부터)
+    final searchCtrl = TextEditingController();
+    final modalQuery = ['']; // 엔터/검색 버튼을 눌렀을 때만 반영
     showDialog<void>(
       context: context,
       barrierDismissible: true,
@@ -4876,13 +4878,20 @@ class _CalendarViewState extends State<CalendarView> {
               maxHeight: size.height * 0.88,
             ),
             child: StatefulBuilder(
-              builder: (context, setModalState) => _dayModalContent(context,
-                  day, dayEvents, setModalState, typeFilter, modalPage),
+              builder: (context, setModalState) => _dayModalContent(
+                  context,
+                  day,
+                  dayEvents,
+                  setModalState,
+                  typeFilter,
+                  modalPage,
+                  searchCtrl,
+                  modalQuery),
             ),
           ),
         );
       },
-    );
+    ).then((_) => searchCtrl.dispose());
   }
 
   Widget _dayModalContent(
@@ -4892,20 +4901,30 @@ class _CalendarViewState extends State<CalendarView> {
     StateSetter setModalState,
     Set<String> typeFilter,
     List<int> modalPage,
+    TextEditingController searchCtrl,
+    List<String> modalQuery,
   ) {
     final theme = Theme.of(context);
     const weekdays = ['월', '화', '수', '목', '금', '토', '일'];
+    String norm(String value) =>
+        value.toLowerCase().replaceAll(RegExp(r'\s+'), '');
+    final query = norm(modalQuery[0]);
+    bool matchesQuery(PrizeEvent e) =>
+        query.isEmpty ||
+        norm('${e.prizeName ?? ''} ${e.displayName} ${e.title}')
+            .contains(query);
+    final queryEvents = dayEvents.where(matchesQuery).toList();
     final startCount =
-        dayEvents.where((e) => _sameDay(e.startDate, day)).length;
-    final endCount = dayEvents.where((e) => _sameDay(e.endDate, day)).length;
+        queryEvents.where((e) => _sameDay(e.startDate, day)).length;
+    final endCount = queryEvents.where((e) => _sameDay(e.endDate, day)).length;
     final announceCount =
-        dayEvents.where((e) => _sameDay(e.announceDate, day)).length;
+        queryEvents.where((e) => _sameDay(e.announceDate, day)).length;
     bool matchesType(PrizeEvent e) =>
         typeFilter.isEmpty ||
         (typeFilter.contains('start') && _sameDay(e.startDate, day)) ||
         (typeFilter.contains('end') && _sameDay(e.endDate, day)) ||
         (typeFilter.contains('announce') && _sameDay(e.announceDate, day));
-    final shownEvents = dayEvents.where(matchesType).toList();
+    final shownEvents = queryEvents.where(matchesType).toList();
     // 모바일/짧은 화면에서는 페이지당 5개로 줄여 모달 안에서
     // 스크롤에 기대지 않고 페이징으로 넘겨 보게 한다. 넓은 화면은 기존 8개.
     final pageSize =
@@ -4968,7 +4987,7 @@ class _CalendarViewState extends State<CalendarView> {
               Text(
                 dayEvents.isEmpty
                     ? '이벤트 없음'
-                    : typeFilter.isEmpty
+                    : typeFilter.isEmpty && modalQuery[0].isEmpty
                         ? '${dayEvents.length}건'
                         : '${shownEvents.length}/${dayEvents.length}건',
                 style: TextStyle(
@@ -4994,7 +5013,7 @@ class _CalendarViewState extends State<CalendarView> {
               children: [
                 ChoiceChip(
                   label: Text(
-                    '전체 ${dayEvents.length}건',
+                    '전체 ${queryEvents.length}건',
                     softWrap: false,
                     style: TextStyle(
                       color: typeFilter.isEmpty ? Colors.white : null,
@@ -5024,6 +5043,36 @@ class _CalendarViewState extends State<CalendarView> {
               ],
             ),
           ),
+        if (dayEvents.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+            child: Row(
+              children: [
+                Expanded(
+                  child: SearchField(
+                    controller: searchCtrl,
+                    hintText: '이 날짜 안에서 경품명·이벤트명 검색',
+                    onSubmitted: (v) => setModalState(() {
+                      modalQuery[0] = v;
+                      modalPage[0] = 0;
+                    }),
+                    onCleared: () => setModalState(() {
+                      modalQuery[0] = '';
+                      modalPage[0] = 0;
+                    }),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                FilledButton(
+                  onPressed: () => setModalState(() {
+                    modalQuery[0] = searchCtrl.text.trim();
+                    modalPage[0] = 0;
+                  }),
+                  child: const Text('검색'),
+                ),
+              ],
+            ),
+          ),
         if (isCompactWidth(context) && dayEvents.isNotEmpty)
           const Padding(
             padding: EdgeInsets.fromLTRB(16, 0, 16, 10),
@@ -5044,8 +5093,10 @@ class _CalendarViewState extends State<CalendarView> {
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        typeFilter.isNotEmpty
-                            ? '선택한 종류의 이벤트가 없습니다.'
+                        modalQuery[0].isNotEmpty
+                            ? '검색 결과가 없습니다.'
+                            : typeFilter.isNotEmpty
+                                ? '선택한 종류의 이벤트가 없습니다.'
                             : _favoritesOnly
                                 ? '이 날짜에는 즐겨찾기 이벤트가 없습니다.'
                                 : '이 날짜에는 시작/마감/발표 이벤트가 없습니다.',
