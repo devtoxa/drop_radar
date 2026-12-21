@@ -188,3 +188,66 @@ create policy "bot_settings_admin_write" on public.bot_settings
 
 grant select on public.bot_settings to anon, authenticated;
 grant insert, update, delete on public.bot_settings to authenticated;
+
+-- ─────────────────────────────────────────────
+-- 7) 관리자 통계: 회원수·방문수
+--    방문 기록은 시각만 남긴다(이메일·IP 등 개인 식별 정보 없음).
+--    회원수/방문수 조회는 관리자 이메일만 가능하다.
+-- ─────────────────────────────────────────────
+create table if not exists public.app_visits (
+  id bigint generated always as identity primary key,
+  visited_at timestamptz not null default now()
+);
+
+alter table public.app_visits enable row level security;
+
+drop policy if exists "app_visits_insert" on public.app_visits;
+create policy "app_visits_insert" on public.app_visits
+  for insert to anon, authenticated with check (true);
+
+drop policy if exists "app_visits_admin_select" on public.app_visits;
+create policy "app_visits_admin_select" on public.app_visits
+  for select to authenticated
+  using ((auth.jwt() ->> 'email') in ('louis.develog@gmail.com', 'toxa-dev@naver.com'));
+
+grant insert on public.app_visits to anon, authenticated;
+grant select on public.app_visits to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+create or replace function public.admin_member_count()
+returns bigint
+language plpgsql
+security definer
+set search_path = public, auth
+as $$
+begin
+  if (auth.jwt() ->> 'email') not in ('louis.develog@gmail.com', 'toxa-dev@naver.com') then
+    raise exception 'admin only';
+  end if;
+  return (select count(*) from auth.users);
+end;
+$$;
+
+create or replace function public.admin_visit_stats()
+returns table (today_count bigint, total_count bigint)
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if (auth.jwt() ->> 'email') not in ('louis.develog@gmail.com', 'toxa-dev@naver.com') then
+    raise exception 'admin only';
+  end if;
+  return query select
+    count(*) filter (
+      where (visited_at at time zone 'Asia/Seoul')::date
+          = (now() at time zone 'Asia/Seoul')::date),
+    count(*)
+  from public.app_visits;
+end;
+$$;
+
+revoke all on function public.admin_member_count() from public;
+revoke all on function public.admin_visit_stats() from public;
+grant execute on function public.admin_member_count() to authenticated;
+grant execute on function public.admin_visit_stats() to authenticated;
