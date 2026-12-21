@@ -2509,10 +2509,10 @@ class SearchField extends StatelessWidget {
           // 흰 배경 검색창에서는 검은 커서로 대비를 준다.
           cursorColor: const Color(0xFF0F0F0F),
           textInputAction: TextInputAction.search,
-          style: const TextStyle(fontSize: 17),
+          style: const TextStyle(fontSize: 15),
           decoration: InputDecoration(
             hintText: hintText,
-            prefixIcon: const Icon(Icons.search, size: 24),
+            prefixIcon: const Icon(Icons.search, size: 20),
             suffixIcon: value.text.isEmpty
                 ? null
                 : IconButton(
@@ -2525,7 +2525,7 @@ class SearchField extends StatelessWidget {
                   ),
             border: InputBorder.none,
             contentPadding:
-                const EdgeInsets.symmetric(horizontal: 8, vertical: 18),
+                const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
           ),
           onSubmitted: (v) => onSubmitted(v.trim()),
         ),
@@ -2881,7 +2881,7 @@ class HelpPage extends StatelessWidget {
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색창 아래에는 관리자 봇 설정에서 켜진 수집 출처가 작은 글씨로 표시됩니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
             '타이핑하는 동안에는 목록이 바뀌지 않습니다. 엔터를 치거나 검색 버튼을 누르면 그때 검색 결과로 넘어갑니다. 검색은 먼저 키워드가 경품명·이벤트명 등에 정확히 일치하는 항목을 찾습니다. 정확히 일치하는 결과가 없으면 검색 태그·동의어·글자 유사도로 비슷한 항목을 찾아 "비슷한 검색 결과"라고 표시해 보여줍니다. 단, 카테고리나 즐겨찾기 필터가 걸린 상태에서는 비슷한 결과를 띄우지 않습니다. "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
-            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 각 행 아래에는 조회수와 즐겨찾기 수가 작은 숫자로 표시되고, 행 오른쪽 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본 이벤트 페이지가 열립니다.',
+            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 표에는 이벤트명·조회·즐겨찾기·상태 컬럼이 있고, 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본 이벤트 페이지가 열립니다.',
           ]),
           _section('캘린더 사용법', Icons.calendar_month, const [
             '캘린더 탭은 월간 보기만 있으며, 즐겨찾기한 이벤트만 표시됩니다. 목록 탭 검색·카테고리 필터와는 따로 동작해 검색 결과가 캘린더에 반영되지 않습니다. 캘린더 안에 따로 검색창은 없습니다. 비로그인이거나 즐겨찾기가 없으면 빈 캘린더와 안내 문구가 표시됩니다.',
@@ -3138,61 +3138,60 @@ class _SearchViewState extends State<SearchView> {
     widget.onQueryChanged(q);
   }
 
-  /// 상단 검색 영역. 검색 전에는 로고+큰 검색창(구글 느낌),
-  /// 검색 후에는 로고를 접고 검색창+결과 안내만 남겨 목록을 넓게 본다.
+  /// 상단 검색 영역: 오른쪽 위에 작게 배치하고 스크롤과 분리해 고정한다.
   Widget _searchHeader(String q, int total,
       {bool hasRecommendations = false, bool isSimilar = false}) {
+    final compact = isCompactWidth(context);
     return Padding(
-      padding: EdgeInsets.fromLTRB(16, q.isEmpty ? 16 : 12, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          if (q.isEmpty) ...[
-            Text(
-              '어떤 경품을 찾고 계세요?',
-              style: TextStyle(fontSize: 14, color: Colors.grey.shade600),
-            ),
-            const SizedBox(height: 10),
-          ],
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: SearchField(
-                  key: _searchFieldKey,
-                  controller: _searchCtrl,
-                  hintText: '상품명·이벤트·카테고리 검색',
-                  onSubmitted: _setQuery,
-                  onCleared: () => _setQuery(''),
-                ),
-              ),
-              const SizedBox(width: 8),
-              FilledButton(
-                onPressed: () => _setQuery(_searchCtrl.text.trim()),
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF0F0F0F),
-                  foregroundColor: Colors.white,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(999),
+          Align(
+            alignment: Alignment.centerRight,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(maxWidth: compact ? 9999 : 430),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SearchField(
+                      key: _searchFieldKey,
+                      controller: _searchCtrl,
+                      hintText: '상품명·이벤트·카테고리 검색',
+                      onSubmitted: _setQuery,
+                      onCleared: () => _setQuery(''),
+                    ),
                   ),
-                ),
-                child: const Text('검색',
-                    style:
-                        TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                  const SizedBox(width: 8),
+                  FilledButton(
+                    onPressed: () => _setQuery(_searchCtrl.text.trim()),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF0F0F0F),
+                      foregroundColor: Colors.white,
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 16, vertical: 12),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                    ),
+                    child: const Text('검색',
+                        style: TextStyle(
+                            fontSize: 14, fontWeight: FontWeight.bold)),
+                  ),
+                ],
               ),
-            ],
+            ),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 6),
           Text(
             _enabledSourceLabels.isEmpty
                 ? '수집 출처: 없음'
                 : '수집 출처: ${_enabledSourceLabels.join(' · ')}',
-            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+            textAlign: TextAlign.right,
+            style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
           ),
-          const SizedBox(height: 14),
-          if (q.isNotEmpty)
+          if (q.isNotEmpty) ...[
+            const SizedBox(height: 6),
             Row(
               children: [
                 Expanded(
@@ -3215,6 +3214,7 @@ class _SearchViewState extends State<SearchView> {
                 ),
               ],
             ),
+          ],
         ],
       ),
     );
@@ -3237,9 +3237,54 @@ class _SearchViewState extends State<SearchView> {
         constraints: const BoxConstraints(maxWidth: 900),
         child: Column(
           children: [
-            // 검색 영역부터 목록 행까지 한 스크롤로 이어진다.
-            // 추천 박스가 떠도 화면이 넘치지 않고, 아래로 내리면
-            // 검색 영역이 접히듯 지나가 목록만 넓게 보인다.
+            // 검색창·수집 출처·카테고리 필터·표 헤더는 위에 고정하고
+            // 목록 표만 스크롤한다.
+            _searchHeader(q, total,
+                hasRecommendations: recommendations.isNotEmpty,
+                isSimilar: isSimilar),
+            const SizedBox(height: 6),
+            EventFilterBar(
+              categories: categoriesOf(
+                widget.events
+                    .where(
+                      (e) =>
+                          e.hasActualPrize ||
+                          (widget.favoritesOnly &&
+                              widget.favoriteIds
+                                  .contains(e.id)),
+                    )
+                    .toList(),
+              ),
+              category: widget.category,
+              favoritesOnly: widget.favoritesOnly,
+              showFavorites: widget.isLoggedIn,
+              onCategory: (c) {
+                setState(() => _page = 0);
+                widget.onCategoryChanged(c);
+              },
+              onFavoritesOnly: (v) {
+                if (v && !widget.isLoggedIn) {
+                  widget.onLogin();
+                  return;
+                }
+                setState(() => _page = 0);
+                widget.onFavoritesOnlyChanged(v);
+              },
+            ),
+            if (isCompactWidth(context))
+              const Padding(
+                padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: DateLegend(compact: true),
+                ),
+              ),
+            Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: isCompactWidth(context) ? 10 : 16,
+                ),
+                child: _listHeader(),
+              ),
             Expanded(
               child: RefreshIndicator(
                 onRefresh: widget.onRefresh,
@@ -3250,58 +3295,6 @@ class _SearchViewState extends State<SearchView> {
                     controller: _scrollCtrl,
                     physics: const AlwaysScrollableScrollPhysics(),
                     slivers: [
-                      SliverToBoxAdapter(
-                        child: Column(
-                          children: [
-                            _searchHeader(q, total,
-                                hasRecommendations: recommendations.isNotEmpty,
-                                isSimilar: isSimilar),
-                            const SizedBox(height: 6),
-                            EventFilterBar(
-                              categories: categoriesOf(
-                                widget.events
-                                    .where(
-                                      (e) =>
-                                          e.hasActualPrize ||
-                                          (widget.favoritesOnly &&
-                                              widget.favoriteIds
-                                                  .contains(e.id)),
-                                    )
-                                    .toList(),
-                              ),
-                              category: widget.category,
-                              favoritesOnly: widget.favoritesOnly,
-                              showFavorites: widget.isLoggedIn,
-                              onCategory: (c) {
-                                setState(() => _page = 0);
-                                widget.onCategoryChanged(c);
-                              },
-                              onFavoritesOnly: (v) {
-                                if (v && !widget.isLoggedIn) {
-                                  widget.onLogin();
-                                  return;
-                                }
-                                setState(() => _page = 0);
-                                widget.onFavoritesOnlyChanged(v);
-                              },
-                            ),
-                            if (isCompactWidth(context))
-                              const Padding(
-                                padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
-                                child: Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: DateLegend(compact: true),
-                                ),
-                              ),
-                            Padding(
-                                padding: EdgeInsets.symmetric(
-                                  horizontal: isCompactWidth(context) ? 10 : 16,
-                                ),
-                                child: _listHeader(),
-                              ),
-                          ],
-                        ),
-                      ),
                       if (pageItems.isEmpty &&
                           recommendations.isNotEmpty) ...[
                         SliverToBoxAdapter(
@@ -3395,7 +3388,7 @@ class _SearchViewState extends State<SearchView> {
     return Expanded(
       flex: flex,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         decoration: const BoxDecoration(
           color: headerGreen,
           border: Border(right: BorderSide(color: Color(0xFFBFE6CF))),
@@ -3429,8 +3422,12 @@ class _SearchViewState extends State<SearchView> {
               child: const Icon(Icons.star, size: 17, color: favoriteStarColor),
             ),
           ),
-          _headerCell(compact ? '경품/이벤트' : '경품명 / 이벤트명', flex: 6),
-          _headerCell('상태', flex: 3),
+          _headerCell('이벤트명', flex: 6),
+          SizedBox(width: compact ? 42 : 54, child: _headerCell('조회', center: true)),
+          SizedBox(
+              width: compact ? 48 : 72,
+              child: _headerCell(compact ? '즐겨' : '즐겨찾기', center: true)),
+          SizedBox(width: compact ? 88 : 96, child: _headerCell('상태', center: true)),
         ],
       ),
     );
@@ -3438,8 +3435,8 @@ class _SearchViewState extends State<SearchView> {
 
   Widget _listRow(PrizeEvent e) {
     final isFav = widget.favoriteIds.contains(e.id);
-    final name = prizeLabel(e);
-    final sub = e.displayName != name ? e.displayName : e.category;
+    final name = e.displayName;
+    final sub = e.category;
     final expired = isExpiredEvent(e, widget.feedIds);
     // 지난 날짜가 하나라도 있으면 행 전체를 회색으로.
     // 기간 줄은 지난 날짜만 회색이고 남은 마감·발표는 색상을 유지한다.
@@ -3497,7 +3494,7 @@ class _SearchViewState extends State<SearchView> {
                   child: Container(
                     padding: const EdgeInsets.symmetric(
                       horizontal: 12,
-                      vertical: 12,
+                      vertical: 10,
                     ),
                     decoration: const BoxDecoration(
                       border:
@@ -3544,36 +3541,45 @@ class _SearchViewState extends State<SearchView> {
                                 pastRow ? TextDecoration.lineThrough : null,
                           ),
                         ),
-                        const SizedBox(height: 5),
-                        Wrap(
-                          spacing: 10,
-                          runSpacing: 2,
-                          children: [
-                            _countLabel(
-                              Icons.visibility_outlined,
-                              '조회',
-                              _groupCount(_viewCounts, e),
-                            ),
-                            _countLabel(
-                              Icons.star_border,
-                              '즐겨찾기',
-                              _groupCount(_favoriteCounts, e),
-                            ),
-                          ],
-                        ),
                       ],
                     ),
                   ),
                 ),
-                Expanded(
-                  flex: 3,
+                SizedBox(
+                  width: isCompactWidth(context) ? 42 : 54,
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      border:
+                          Border(right: BorderSide(color: Color(0xFFE3E3E6))),
+                    ),
+                    child: Text('${_groupCount(_viewCounts, e)}',
+                        style: TextStyle(
+                            fontSize: 13, color: Colors.grey.shade700)),
+                  ),
+                ),
+                SizedBox(
+                  width: isCompactWidth(context) ? 48 : 72,
+                  child: Container(
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(
+                      border:
+                          Border(right: BorderSide(color: Color(0xFFE3E3E6))),
+                    ),
+                    child: Text('${_groupCount(_favoriteCounts, e)}',
+                        style: TextStyle(
+                            fontSize: 13, color: Colors.grey.shade700)),
+                  ),
+                ),
+                SizedBox(
+                  width: isCompactWidth(context) ? 88 : 96,
                   child: Padding(
                     padding: const EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 12,
+                      horizontal: 9,
+                      vertical: 10,
                     ),
                     child: Align(
-                      alignment: Alignment.centerLeft,
+                      alignment: Alignment.center,
                       child: PeriodSquares(event: e, dimmed: expired),
                     ),
                   ),
@@ -3583,20 +3589,6 @@ class _SearchViewState extends State<SearchView> {
           ),
         ),
       ),
-    );
-  }
-
-  Widget _countLabel(IconData icon, String label, int count) {
-    return Row(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Icon(icon, size: 14, color: Colors.grey.shade600),
-        const SizedBox(width: 3),
-        Text(
-          '$label $count',
-          style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
-        ),
-      ],
     );
   }
 
@@ -3834,17 +3826,18 @@ class FavoritesView extends StatelessWidget {
     );
   }
 
-  Widget _headerCell(String text, {int flex = 1}) {
+  Widget _headerCell(String text, {int flex = 1, bool center = false}) {
     return Expanded(
       flex: flex,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 9),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
         decoration: const BoxDecoration(
           color: headerGreen,
           border: Border(right: BorderSide(color: Color(0xFFBFE6CF))),
         ),
         child: Text(
           text,
+          textAlign: center ? TextAlign.center : TextAlign.left,
           style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13.5),
         ),
       ),
@@ -3871,8 +3864,8 @@ class FavoritesView extends StatelessWidget {
               child: const Icon(Icons.star, size: 17, color: favoriteStarColor),
             ),
           ),
-          _headerCell(compact ? '경품/이벤트' : '경품명 / 이벤트명', flex: 6),
-          _headerCell('상태', flex: 3),
+          _headerCell('이벤트명', flex: 6),
+          SizedBox(width: compact ? 88 : 96, child: _headerCell('상태', center: true)),
         ],
       ),
     );
@@ -3880,8 +3873,8 @@ class FavoritesView extends StatelessWidget {
 
   Widget _row(BuildContext context, PrizeEvent e, DateTime today) {
     final past = _isPast(e, today);
-    final name = prizeLabel(e);
-    final sub = e.displayName != name ? e.displayName : e.category;
+    final name = e.displayName;
+    final sub = e.category;
     final nameStyle = TextStyle(
       fontSize: isCompactWidth(context) ? 14 : 15,
       height: 1.3,
@@ -3977,15 +3970,15 @@ class FavoritesView extends StatelessWidget {
                   ),
                 ),
               ),
-              Expanded(
-                flex: 3,
+              SizedBox(
+                width: isCompactWidth(context) ? 88 : 96,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 12,
+                    horizontal: 9,
+                    vertical: 10,
                   ),
                   child: Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: Alignment.center,
                     child: PeriodSquares(event: e, dimmed: past),
                   ),
                 ),
