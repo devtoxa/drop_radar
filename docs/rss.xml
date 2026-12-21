@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/</link>
     <description>사람들이 좋아할 만한 경품 응모 이벤트 모음 (구글 뉴스·다나와)</description>
     <language>ko-KR</language>
-    <lastBuildDate>Mon, 21 Dec 2026 11:42:24 +0900</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 15:54:06 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -631,7 +631,7 @@ https://news.google.com/rss/articles/CBMicEFVX3lxTFBxakZHd05RMjIwdFBMdThJM3hmUlh
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
       <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
       <description>이벤트명: PNY, HP 메모리카드&amp;USB 페이백 이벤트
-시작일: 2026-12-01
+시작일: 2026-11-30
 종료일: 2026-12-31
 발표일: 추적중
 경품명: 5% 페이백
@@ -640,7 +640,7 @@ https://news.google.com/rss/articles/CBMicEFVX3lxTFBxakZHd05RMjIwdFBMdThJM3hmUlh
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64758</description>
       <category>PC/IT</category>
       <dropradar:eventName>PNY, HP 메모리카드&amp;USB 페이백 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-12-01</dropradar:startDate>
+      <dropradar:startDate>2026-11-30</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
       <dropradar:announceDate />
       <dropradar:prizeName>5% 페이백</dropradar:prizeName>
@@ -655,7 +655,7 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64758</descrip
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
       <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
       <description>이벤트명: 레노버 Yoga x RTX Spark 사은품 이벤트
-시작일: 2026-11-26
+시작일: 2026-10-20
 종료일: 2026-12-31
 발표일: 추적중
 경품명: RTX Spark 노트북
@@ -664,7 +664,7 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64758</descrip
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64829</description>
       <category>PC/IT</category>
       <dropradar:eventName>레노버 Yoga x RTX Spark 사은품 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-11-26</dropradar:startDate>
+      <dropradar:startDate>2026-10-20</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
       <dropradar:announceDate />
       <dropradar:prizeName>RTX Spark 노트북</dropradar:prizeName>
