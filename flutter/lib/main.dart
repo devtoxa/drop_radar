@@ -753,6 +753,381 @@ class PeriodLines extends StatelessWidget {
   }
 }
 
+
+/// 목록 상태 레이블: 시작·마감·발표 사각형 3칸 [][][].
+/// 있는 날짜는 종류 색 채움, 추적중은 흰 ?, 확인 필요는 흰 !,
+/// 지난 날짜는 회색. 날짜 자체는 상세페이지에서 보여준다.
+class PeriodSquares extends StatelessWidget {
+  const PeriodSquares({super.key, required this.event, this.dimmed = false});
+
+  final PrizeEvent event;
+  final bool dimmed;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget cell(Color c, String label, DateTime? d) {
+      final missing = d == null;
+      final past = dimmed || isPastDate(d);
+      final failed = missing && (dimmed || isEventEnded(event));
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          SquareDot(
+            color: failed || (!missing && past) ? Colors.grey.shade400 : c,
+            size: 18,
+            symbol: missing ? event.missingDateSymbol : null,
+          ),
+          const SizedBox(height: 3),
+          Text(
+            label,
+            style: TextStyle(
+              fontSize: 10.5,
+              height: 1.1,
+              color: failed || (!missing && past)
+                  ? Colors.grey.shade500
+                  : c,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      );
+    }
+
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        cell(startColor, '시작', event.startDate),
+        const SizedBox(width: 8),
+        cell(endColor, '마감', event.endDate),
+        const SizedBox(width: 8),
+        cell(announceColor, '발표', event.announceDate),
+      ],
+    );
+  }
+}
+
+/// guid 접두사로 수집 출처를 표시한다 (RSS에 이미 있는 guid만 사용).
+String sourceLabelOf(PrizeEvent e) {
+  final prefix = e.id.split(':').first;
+  return switch (prefix) {
+    'bing_news' => '빙 뉴스',
+    'google_news' => '구글 뉴스',
+    'danawa' => '다나와',
+    'compuzone' => '컴퓨존',
+    'ppomppu' => '뽐뿌 이벤트게시판',
+    'quasarzone' => '퀘이사존',
+    _ => '웹 수집',
+  };
+}
+
+/// 게시글 상세페이지: 목록 행을 누르면 바로 원본으로 가지 않고
+/// 여기서 날짜·조회수·즐겨찾기 수·처리 과정을 보고,
+/// "이벤트 페이지로 이동" 버튼을 눌러야 확인 후 원본으로 이동한다.
+class EventDetailPage extends StatefulWidget {
+  const EventDetailPage({
+    super.key,
+    required this.event,
+    required this.allEvents,
+    required this.isFavorite,
+    required this.onToggleFavorite,
+    this.initialViewCount = 0,
+    this.initialFavoriteCount = 0,
+  });
+
+  final PrizeEvent event;
+  final List<PrizeEvent> allEvents; // 동일 이벤트 그룹 카운트용
+  final bool isFavorite;
+  final void Function(PrizeEvent) onToggleFavorite;
+  final int initialViewCount;
+  final int initialFavoriteCount;
+
+  @override
+  State<EventDetailPage> createState() => _EventDetailPageState();
+}
+
+class _EventDetailPageState extends State<EventDetailPage> {
+  late bool _isFavorite;
+  late int _viewCount;
+  late int _favoriteCount;
+
+  @override
+  void initState() {
+    super.initState();
+    _isFavorite = widget.isFavorite;
+    _viewCount = widget.initialViewCount;
+    _favoriteCount = widget.initialFavoriteCount;
+    _recordViewAndLoadCounts();
+  }
+
+  /// 상세페이지를 열 때 조회 1회를 기록하고 카운트를 다시 집계한다.
+  Future<void> _recordViewAndLoadCounts() async {
+    if (!supabaseConfigured) return;
+    try {
+      await ensureSupabase();
+      await supabase.from('event_views').insert({'event_id': widget.event.id});
+      final rows = await supabase.rpc('event_popularity_counts');
+      if (!mounted || rows is! List) return;
+      final groupIds = favoriteGroupIds(widget.event, widget.allEvents);
+      var views = 0;
+      var favorites = 0;
+      for (final row in rows) {
+        if (row is! Map) continue;
+        final id = row['event_id']?.toString();
+        if (id == null || !groupIds.contains(id)) continue;
+        views += (row['view_count'] as num?)?.toInt() ?? 0;
+        favorites += (row['favorite_count'] as num?)?.toInt() ?? 0;
+      }
+      setState(() {
+        _viewCount = views;
+        _favoriteCount = favorites;
+      });
+    } catch (_) {
+      // 기록·집계 실패가 상세 표시를 막지 않게 조용히 무시한다.
+    }
+  }
+
+  /// 수집→분석→상태 처리 과정. RSS에 이미 있는 필드
+  /// (guid 출처, pubDate, 날짜, 경품명, status)로만 표현한다.
+  Widget _processSteps(BuildContext context) {
+    final e = widget.event;
+    final theme = Theme.of(context);
+    final knownDates = [
+      if (e.startDate != null) '시작',
+      if (e.endDate != null) '마감',
+      if (e.announceDate != null) '발표',
+    ];
+    final missingDates = e.missingDateLabels;
+    final analyzed = e.hasActualPrize || knownDates.isNotEmpty;
+    final statusText = e.status == 'complete' ||
+            (e.hasActualPrize && missingDates.isEmpty)
+        ? '완료'
+        : e.missingDateText;
+    final steps = <(String, String, bool)>[
+      (
+        '수집됨',
+        '${sourceLabelOf(e)}${e.pubDate != null ? ' · ${fmtDate(e.pubDate!)} 발견' : ''}',
+        true,
+      ),
+      (
+        analyzed ? '분석됨' : '분석 중',
+        [
+          if (e.hasActualPrize) '경품 확인',
+          if (knownDates.isNotEmpty) '${knownDates.join('·')} 날짜 확인',
+          if (missingDates.isNotEmpty) '${missingDates.join('·')} 날짜 미확인',
+          if (!e.hasActualPrize && knownDates.isEmpty) '날짜·경품 확인 중',
+        ].join(' · '),
+        analyzed,
+      ),
+      ('상태', statusText, statusText == '완료'),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          '처리 과정',
+          style: theme.textTheme.titleSmall
+              ?.copyWith(fontWeight: FontWeight.bold),
+        ),
+        const SizedBox(height: 8),
+        for (var i = 0; i < steps.length; i++) ...[
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                steps[i].$3
+                    ? Icons.check_circle
+                    : Icons.radio_button_unchecked,
+                size: 18,
+                color: steps[i].$3
+                    ? const Color(0xFF03C75A)
+                    : Colors.grey.shade400,
+              ),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(
+                        text: '${steps[i].$1}  ',
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      TextSpan(
+                        text: steps[i].$2,
+                        style: TextStyle(color: Colors.grey.shade700),
+                      ),
+                    ],
+                  ),
+                  style: const TextStyle(fontSize: 13.5, height: 1.35),
+                ),
+              ),
+            ],
+          ),
+          if (i < steps.length - 1)
+            Padding(
+              padding: const EdgeInsets.only(left: 8.5, top: 2, bottom: 2),
+              child: Container(
+                width: 1.5,
+                height: 12,
+                color: Colors.grey.shade300,
+              ),
+            ),
+        ],
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final e = widget.event;
+    final theme = Theme.of(context);
+    final name = prizeLabel(e);
+    return Scaffold(
+      appBar: AppBar(title: const Text('상세')),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+            children: [
+              Card(
+                margin: EdgeInsets.zero,
+                child: Padding(
+                  padding: const EdgeInsets.all(18),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Expanded(
+                            child: Text(
+                              name,
+                              style: theme.textTheme.titleLarge?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                height: 1.3,
+                              ),
+                            ),
+                          ),
+                          IconButton(
+                            icon: Icon(
+                              _isFavorite
+                                  ? Icons.star
+                                  : Icons.star_border,
+                              color: _isFavorite
+                                  ? favoriteStarColor
+                                  : Colors.grey,
+                              size: 28,
+                            ),
+                            tooltip:
+                                _isFavorite ? '즐겨찾기 해제' : '즐겨찾기 추가',
+                            onPressed: () {
+                              widget.onToggleFavorite(e);
+                              setState(() => _isFavorite = !_isFavorite);
+                            },
+                          ),
+                        ],
+                      ),
+                      if (e.displayName != name) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          e.displayName,
+                          style: TextStyle(
+                            fontSize: 14,
+                            height: 1.35,
+                            color: Colors.grey.shade700,
+                          ),
+                        ),
+                      ],
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 12,
+                        runSpacing: 4,
+                        children: [
+                          Text(
+                            e.category,
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                          Text(
+                            '조회 $_viewCount',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                          Text(
+                            '즐겨찾기 $_favoriteCount',
+                            style: TextStyle(
+                              fontSize: 12.5,
+                              color: Colors.grey.shade600,
+                            ),
+                          ),
+                        ],
+                      ),
+                      const Divider(height: 28),
+                      Text(
+                        '기간',
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 6),
+                      PeriodLines(event: e, fontSize: 14.5),
+                      if (e.description != null &&
+                          e.description!.trim().isNotEmpty) ...[
+                        const Divider(height: 28),
+                        Text(
+                          e.description!.trim(),
+                          style: const TextStyle(fontSize: 14, height: 1.5),
+                        ),
+                      ],
+                      const Divider(height: 28),
+                      _processSteps(context),
+                      const Divider(height: 28),
+                      Text(
+                        '출처',
+                        style: theme.textTheme.titleSmall
+                            ?.copyWith(fontWeight: FontWeight.bold),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        '수집 출처: ${sourceLabelOf(e)}',
+                        style: const TextStyle(fontSize: 13.5, height: 1.35),
+                      ),
+                      const SizedBox(height: 4),
+                      // RSS에는 원본 링크 하나만 있어 수집 대상 페이지와
+                      // 실제 이벤트 페이지를 구분할 수 없다. 원본 링크
+                      // 하나로 표시하고 이동 버튼도 이 링크로 간다.
+                      SelectableText(
+                        '원본 링크: ${e.link}',
+                        style: TextStyle(
+                          fontSize: 12.5,
+                          height: 1.4,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+                      const SizedBox(height: 22),
+                      SizedBox(
+                        width: double.infinity,
+                        child: FilledButton.icon(
+                          onPressed: () => openEventLink(context, e),
+                          icon: const Icon(Icons.open_in_new, size: 18),
+                          label: const Text('이벤트 페이지로 이동'),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// 경품명이 있으면 경품명, 없거나 미확인('추적중'/'직접 확인 필요')이면 이벤트명
 String prizeLabel(PrizeEvent e) =>
     e.hasActualPrize ? e.prizeName!.trim() : e.displayName;
@@ -2469,7 +2844,7 @@ class HelpPage extends StatelessWidget {
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색창 아래에는 관리자 봇 설정에서 켜진 수집 출처가 작은 글씨로 표시됩니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
             '타이핑하는 동안에는 목록이 바뀌지 않습니다. 엔터를 치거나 검색 버튼을 누르면 그때 검색 결과로 넘어갑니다. 검색은 먼저 키워드가 경품명·이벤트명 등에 정확히 일치하는 항목을 찾습니다. 정확히 일치하는 결과가 없으면 검색 태그·동의어·글자 유사도로 비슷한 항목을 찾아 "비슷한 검색 결과"라고 표시해 보여줍니다. 단, 카테고리나 즐겨찾기 필터가 걸린 상태에서는 비슷한 결과를 띄우지 않습니다. "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
-            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 각 행 아래에는 조회수와 즐겨찾기 수가 작은 숫자로 표시됩니다. 행을 누르면 조회 1회가 기록되고 이동 확인 후 원본 이벤트 페이지가 열립니다. 기간은 모바일에서도 시작·마감·발표 세 줄로 년도까지 표시됩니다(예: 시작: 2026.12.21). 날짜가 없는 줄은 색상 칸 안의 흰색 ?/!와 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
+            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 각 행 아래에는 조회수와 즐겨찾기 수가 작은 숫자로 표시되고, 행 오른쪽 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼을 눌러야 확인 후 원본 이벤트 페이지가 열립니다.',
           ]),
           _section('캘린더 사용법', Icons.calendar_month, const [
             '캘린더 탭은 월간 보기만 있으며, 즐겨찾기한 이벤트만 표시됩니다. 목록 탭 검색·카테고리 필터와는 따로 동작해 검색 결과가 캘린더에 반영되지 않습니다. 캘린더 안에 따로 검색창은 없습니다. 비로그인이거나 즐겨찾기가 없으면 빈 캘린더와 안내 문구가 표시됩니다.',
@@ -2589,7 +2964,7 @@ class SearchView extends StatefulWidget {
   });
 
   final List<PrizeEvent> events; // 피드 + 만료 즐겨찾기 병합본
-  final List<PrizeEvent> filteredEvents; // 캘린더와 공유하는 검색 결과
+  final List<PrizeEvent> filteredEvents; // 목록 탭 검색 결과
   final bool isSimilar;
   final List<PrizeEvent> recommendations;
   final String query;
@@ -2703,20 +3078,6 @@ class _SearchViewState extends State<SearchView> {
     return total;
   }
 
-  Future<void> _recordView(PrizeEvent e) async {
-    if (!supabaseConfigured) return;
-    try {
-      await ensureSupabase();
-      await supabase.from('event_views').insert({'event_id': e.id});
-      if (!mounted) return;
-      setState(() {
-        _viewCounts ??= {};
-        _viewCounts![e.id] = (_viewCounts![e.id] ?? 0) + 1;
-      });
-    } catch (_) {
-      // 조회 기록 실패가 이동 확인을 막지 않게 조용히 무시한다.
-    }
-  }
 
   final _searchCtrl = TextEditingController();
   // 검색어가 생기면 헤더의 로고 영역이 접혀 위젯 트리 위치가 바뀌는데,
@@ -3057,7 +3418,7 @@ class _SearchViewState extends State<SearchView> {
             ),
           ),
           _headerCell(compact ? '경품/이벤트' : '경품명 / 이벤트명', flex: 6),
-          _headerCell('기간', flex: 3),
+          _headerCell('상태', flex: 3),
         ],
       ),
     );
@@ -3084,8 +3445,18 @@ class _SearchViewState extends State<SearchView> {
         ),
         child: InkWell(
           onTap: () {
-            _recordView(e);
-            openEventLink(context, e);
+            Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (_) => EventDetailPage(
+                  event: e,
+                  allEvents: widget.events,
+                  isFavorite: isFav,
+                  onToggleFavorite: widget.onToggleFavorite,
+                  initialViewCount: _groupCount(_viewCounts, e),
+                  initialFavoriteCount: _groupCount(_favoriteCounts, e),
+                ),
+              ),
+            ).then((_) => _loadCounts());
           },
           child: IntrinsicHeight(
             child: Row(
@@ -3189,7 +3560,10 @@ class _SearchViewState extends State<SearchView> {
                       horizontal: 12,
                       vertical: 12,
                     ),
-                    child: PeriodLines(event: e, dimmed: expired),
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: PeriodSquares(event: e, dimmed: expired),
+                    ),
                   ),
                 ),
               ],
@@ -3486,7 +3860,7 @@ class FavoritesView extends StatelessWidget {
             ),
           ),
           _headerCell(compact ? '경품/이벤트' : '경품명 / 이벤트명', flex: 6),
-          _headerCell('기간', flex: 3),
+          _headerCell('상태', flex: 3),
         ],
       ),
     );
@@ -3519,7 +3893,16 @@ class FavoritesView extends StatelessWidget {
         ),
       ),
       child: InkWell(
-        onTap: () => openEventLink(context, e),
+        onTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (_) => EventDetailPage(
+              event: e,
+              allEvents: events,
+              isFavorite: true,
+              onToggleFavorite: onToggleFavorite,
+            ),
+          ),
+        ),
         child: IntrinsicHeight(
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -3589,7 +3972,10 @@ class FavoritesView extends StatelessWidget {
                     horizontal: 12,
                     vertical: 12,
                   ),
-                  child: PeriodLines(event: e, dimmed: past),
+                  child: Align(
+                    alignment: Alignment.centerLeft,
+                    child: PeriodSquares(event: e, dimmed: past),
+                  ),
                 ),
               ),
             ],
