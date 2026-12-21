@@ -2616,7 +2616,7 @@ class _SearchViewState extends State<SearchView> {
   static const _pageSize = 8;
 
   // 이벤트별 조회수·즐겨찾기 수 (event_id 기준). RPC 집계 결과만 받으며
-  // 누가 조회/즐겨찾기했는지는 노출하지 않는다. null이면 아직 못 불러온 상태.
+  // 누가 조회/즐겨찾기했는지는 노출하지 않는다. 못 불러오면 0으로 표시한다.
   Map<String, int>? _viewCounts;
   Map<String, int>? _favoriteCounts;
 
@@ -2693,12 +2693,12 @@ class _SearchViewState extends State<SearchView> {
         _favoriteCounts = favorites;
       });
     } catch (_) {
-      // SQL 적용 전이거나 네트워크 오류면 숫자 자리에 –만 표시한다.
+      // SQL 적용 전이거나 네트워크 오류면 카운트는 0으로 표시한다.
     }
   }
 
-  int? _groupCount(Map<String, int>? counts, PrizeEvent e) {
-    if (counts == null) return null;
+  int _groupCount(Map<String, int>? counts, PrizeEvent e) {
+    if (counts == null) return 0;
     var total = 0;
     for (final id in favoriteGroupIds(e, widget.events)) {
       total += counts[id] ?? 0;
@@ -2711,8 +2711,11 @@ class _SearchViewState extends State<SearchView> {
     try {
       await ensureSupabase();
       await supabase.from('event_views').insert({'event_id': e.id});
-      if (!mounted || _viewCounts == null) return;
-      setState(() => _viewCounts![e.id] = (_viewCounts![e.id] ?? 0) + 1);
+      if (!mounted) return;
+      setState(() {
+        _viewCounts ??= {};
+        _viewCounts![e.id] = (_viewCounts![e.id] ?? 0) + 1;
+      });
     } catch (_) {
       // 조회 기록 실패가 이동 확인을 막지 않게 조용히 무시한다.
     }
@@ -3200,14 +3203,14 @@ class _SearchViewState extends State<SearchView> {
     );
   }
 
-  Widget _countLabel(IconData icon, String label, int? count) {
+  Widget _countLabel(IconData icon, String label, int count) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 14, color: Colors.grey.shade600),
         const SizedBox(width: 3),
         Text(
-          '$label ${count ?? '–'}',
+          '$label $count',
           style: TextStyle(fontSize: 11.5, color: Colors.grey.shade600),
         ),
       ],
