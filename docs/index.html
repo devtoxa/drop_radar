@@ -7,20 +7,21 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="apple-touch-icon" href="icon.svg">
 <link rel="alternate" type="application/rss+xml" title="DropRadar" href="rss.xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
 <style>
   * { box-sizing: border-box; }
   body {
-    font-family: -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+    font-family: "Pretendard", -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
     margin: 0;
     padding: 2.5rem 1rem 3rem;
-    background: #f5f6f7;
-    color: #222;
+    background: #fff;
+    color: #0f0f0f;
   }
   .card {
     max-width: 640px;
     margin: 0 auto;
     background: #fff;
-    border: 1px solid #e4e8eb;
+    border: 1px solid #e5e5e5;
     border-radius: 16px;
     padding: 2rem 1.75rem 1.75rem;
     box-shadow: 0 1px 4px rgba(0, 0, 0, .04);
@@ -37,11 +38,11 @@
   .logo-link:hover, .logo-link:focus-visible {
     opacity: .85;
     transform: translateY(-2px);
-    outline: 2px solid #03c75a;
+    outline: 2px solid #0f0f0f;
     outline-offset: 4px;
   }
   .tagline { margin: 1rem 0 0; color: #555; font-size: 1rem; line-height: 1.6; }
-  .tagline strong { color: #03c75a; }
+  .tagline strong { color: #ff0000; }
   .feeds {
     list-style: none;
     margin: 1.75rem 0 0;
@@ -62,14 +63,14 @@
     text-decoration: none;
     transition: background .15s ease, transform .15s ease;
   }
-  .feeds a:hover, .feeds a:focus-visible { background: #03c75a; transform: translateY(-1px); }
-  .feeds a.rss { background: #03c75a; }
-  .feeds a.rss:hover, .feeds a.rss:focus-visible { background: #02a94d; }
+  .feeds a:hover, .feeds a:focus-visible { background: #272727; transform: translateY(-1px); }
+  .feeds a.rss { background: #ff0000; }
+  .feeds a.rss:hover, .feeds a.rss:focus-visible { background: #cc0000; }
   .feeds .count { opacity: .75; font-weight: 500; }
   .footer {
     margin-top: 1.75rem;
     padding-top: 1.25rem;
-    border-top: 1px solid #eef1f3;
+    border-top: 1px solid #e5e5e5;
     font-size: .85rem;
     color: #888;
   }

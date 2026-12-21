@@ -1,9 +1,10 @@
 import 'dart:convert';
+import 'dart:typed_data' show ByteData;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart'
-    show KeyDownEvent, KeyEvent, LogicalKeyboardKey, SystemNavigator;
+    show FontLoader, KeyDownEvent, KeyEvent, LogicalKeyboardKey, SystemNavigator;
 import 'package:material_ui/material_ui.dart';
 
 import 'exit_app.dart';
@@ -48,8 +49,31 @@ Future<void> ensureSupabase() async {
   _supabaseReady = true;
 }
 
+/// Pretendard 웹폰트 로드 (SIL OFL 1.1, 개인·상업 무료).
+/// Flutter Web 캔버스에서도 실제로 적용되도록 FontLoader로 등록한다.
+/// 실패하면 기본 폰트로 동작한다.
+Future<void> loadPretendard() async {
+  const base = 'https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9'
+      '/packages/pretendard/dist/web/static/woff2';
+  final loader = FontLoader('Pretendard');
+  for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    loader.addFont(
+      http
+          .get(Uri.parse('$base/Pretendard-$weight.woff2'))
+          .timeout(const Duration(seconds: 8))
+          .then((r) => ByteData.sublistView(r.bodyBytes)),
+    );
+  }
+  await loader.load().timeout(const Duration(seconds: 10));
+}
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await loadPretendard();
+  } catch (_) {
+    // 폰트 로드 실패 시 기본 폰트로 계속한다.
+  }
   await ensureSupabase();
   runApp(const DropRadarApp());
 }
@@ -478,7 +502,7 @@ String fmtDate(DateTime? d, {bool robotsBlocked = false}) => d == null
 const startColor = Color(0xFF03C75A); // 시작일 초록
 const endColor = Color(0xFFE5484D); // 마감일 빨강
 const announceColor = Color(0xFF2F6FED); // 발표일 파랑
-const headerGreen = Color(0xFFDFF5E7); // Search 헤더 연녹색
+const headerGreen = Color(0xFFF2F2F2); // 표 헤더 연회색
 const expiredColor = Color(0xFF9AA0A6); // 지난 이벤트 회색 (Search·캘린더·즐겨찾기)
 
 /// 지난 이벤트인지: 마감일이 지났거나 피드에서 사라진 경우.
@@ -497,9 +521,25 @@ bool hasPastDate(PrizeEvent e, [DateTime? today]) =>
     isPastDate(e.announceDate, today);
 
 bool isExpiredEvent(PrizeEvent e, Set<String> feedIds, [DateTime? today]) {
-  if (!feedIds.contains(e.id)) return true;
+  // 마감일이 남아 있으면 피드에서 사라졌어도 만료가 아니다.
+  if (e.endDate != null && !isPastDate(e.endDate, today)) return false;
   if (isPastDate(e.endDate, today)) return true;
-  // 마감일이 없어도 알려진 날짜가 전부 지났으면 지난 이벤트다.
+  // 마감일이 없어도 발표일이 남아 있으면 만료가 아니다.
+  if (e.announceDate != null && !isPastDate(e.announceDate, today)) {
+    return false;
+  }
+  // 알려진 날짜가 전부 지났으면 지난 이벤트다.
+  final dates = [e.startDate, e.endDate, e.announceDate].whereType<DateTime>();
+  if (dates.isNotEmpty && dates.every((d) => isPastDate(d, today))) {
+    return true;
+  }
+  // 날짜로 판단할 수 없으면 피드에서 사라진 경우만 만료로 본다.
+  return !feedIds.contains(e.id);
+}
+
+/// 이벤트가 이미 끝난 시점인지 (추적실패 표시 기준).
+bool isEventEnded(PrizeEvent e, [DateTime? today]) {
+  if (isPastDate(e.endDate, today)) return true;
   final dates = [e.startDate, e.endDate, e.announceDate].whereType<DateTime>();
   return dates.isNotEmpty && dates.every((d) => isPastDate(d, today));
 }
@@ -677,7 +717,10 @@ class PeriodLines extends StatelessWidget {
       final past = dimmed || isPastDate(d);
       final missing = d == null;
       final highlighted = highlightLabels.contains(label);
-      final missingText = event.missingDateText;
+      // 이벤트가 끝난 뒤에도 날짜를 못 찾은 줄은 추적실패로 표시한다
+      // (추적중/직접 확인 필요 모두 통일, 회색 배경 흰 기호·회색 글자).
+      final failed = missing && (dimmed || isEventEnded(event));
+      final missingText = failed ? '추적실패' : event.missingDateText;
       return Container(
         margin: const EdgeInsets.symmetric(vertical: 1),
         padding: const EdgeInsets.fromLTRB(5, 2, 4, 2),
@@ -691,8 +734,7 @@ class PeriodLines extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             SquareDot(
-              // 누락 줄 아이콘은 만료 표시 중에도 종류 색을 유지한다.
-              color: !missing && past ? Colors.grey.shade400 : c,
+              color: failed || (!missing && past) ? Colors.grey.shade400 : c,
               size: missing ? 13 : 11,
               symbol: missing ? event.missingDateSymbol : null,
             ),
@@ -710,9 +752,11 @@ class PeriodLines extends StatelessWidget {
                       : missing
                           ? FontWeight.w700
                           : null,
-                  // 추적중/직접 확인 필요 줄은 하이라이팅·만료 표시와
-                  // 관계없이 종류 색으로 표시한다. 회색은 지난 날짜 줄만.
-                  color: !missing && past ? Colors.grey.shade500 : c,
+                  // 아직 안 지난 추적중/직접 확인 필요 줄은 종류 색상,
+                  // 지난 날짜 줄과 추적실패 줄만 회색이다.
+                  color: failed || (!missing && past)
+                      ? Colors.grey.shade500
+                      : c,
                   decoration:
                       dimmed && !missing ? TextDecoration.lineThrough : null,
                 ),
@@ -879,27 +923,67 @@ class DropRadarApp extends StatelessWidget {
       title: 'DropRadar',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        colorSchemeSeed: const Color(0xFF03C75A),
+        fontFamily: 'Pretendard',
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0F0F0F),
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: const Color(0xFF0F0F0F),
+          onPrimary: Colors.white,
+          secondary: const Color(0xFFFF0000),
+          surface: Colors.white,
+        ),
         useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF6F6F7),
+        scaffoldBackgroundColor: Colors.white,
         appBarTheme: const AppBarTheme(
           backgroundColor: Colors.white,
           surfaceTintColor: Colors.white,
+          foregroundColor: Color(0xFF0F0F0F),
+          elevation: 0,
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 0,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: const BorderSide(color: Color(0xFFE5E5E5)),
+          ),
+        ),
+        filledButtonTheme: FilledButtonThemeData(
+          style: FilledButton.styleFrom(
+            backgroundColor: const Color(0xFF0F0F0F),
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(999),
+            ),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: const Color(0xFF0F0F0F),
+          ),
         ),
         // 라벨 글자가 위아래로 잘리지 않게 줄 높이를 넉넉히
         chipTheme: const ChipThemeData(
-          labelStyle: TextStyle(height: 1.35),
+          labelStyle: TextStyle(height: 1.35, fontFamily: 'Pretendard'),
           padding: EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+          selectedColor: Color(0xFF0F0F0F),
+          backgroundColor: Color(0xFFF2F2F2),
+          side: BorderSide.none,
+          shape: StadiumBorder(),
         ),
         navigationBarTheme: const NavigationBarThemeData(
           height: 80,
+          backgroundColor: Colors.white,
+          indicatorColor: Color(0xFFF2F2F2),
           labelTextStyle: WidgetStatePropertyAll(
-            TextStyle(fontSize: 13, height: 1.35),
+            TextStyle(fontSize: 13, height: 1.35, fontFamily: 'Pretendard'),
           ),
         ),
         segmentedButtonTheme: const SegmentedButtonThemeData(
           style: ButtonStyle(
-            textStyle: WidgetStatePropertyAll(TextStyle(height: 1.35)),
+            textStyle: WidgetStatePropertyAll(
+                TextStyle(height: 1.35, fontFamily: 'Pretendard')),
             padding: WidgetStatePropertyAll(
               EdgeInsets.symmetric(horizontal: 16, vertical: 10),
             ),
@@ -1251,7 +1335,7 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.radar, size: 56, color: Color(0xFF03C75A)),
+                const Icon(Icons.radar, size: 56, color: Color(0xFFFF0000)),
                 const SizedBox(height: 16),
                 const Text('종료되었습니다.',
                     style:
@@ -1300,7 +1384,7 @@ class _HomePageState extends State<HomePage> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 4, vertical: 1),
                         decoration: BoxDecoration(
-                          color: const Color(0xFF03C75A),
+                          color: const Color(0xFFFF0000),
                           borderRadius: BorderRadius.circular(999),
                           border: Border.all(color: Colors.white, width: 1),
                         ),
@@ -2145,7 +2229,7 @@ class HelpPage extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(children: [
-              Icon(icon, color: const Color(0xFF03C75A), size: 20),
+              Icon(icon, color: const Color(0xFF0F0F0F), size: 20),
               const SizedBox(width: 8),
               Text(title,
                   style: const TextStyle(
@@ -2212,7 +2296,8 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  'Search·캘린더·즐겨찾기 공통 규칙입니다. 마감일이 지났거나 피드에서 사라진 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. 레이더에는 지난 이벤트를 표시하지 않습니다.',
+                  'Search·캘린더·즐겨찾기 공통 규칙입니다. 마감일이 지난 이벤트만 만료로 표시합니다. 마감일이나 발표일이 남아 있으면 피드에서 사라졌어도 만료가 아닙니다. 만료된 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. 레이더에는 지난 이벤트를 표시하지 않습니다.',
+                  '이벤트가 끝난 뒤에도 날짜를 못 찾은 줄은 추적중/직접 확인 필요가 아니라 "추적실패"로 회색 표시합니다(회색 칸에 흰 ?/! 유지). 아직 안 지난 추적중/직접 확인 필요 줄은 종류 색상을 유지합니다.',
                   style: TextStyle(height: 1.45)),
             ),
           ],
@@ -2454,7 +2539,7 @@ class _SearchViewState extends State<SearchView> {
               FilledButton(
                 onPressed: () => _setQuery(_searchCtrl.text.trim()),
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF03C75A),
+                  backgroundColor: const Color(0xFF0F0F0F),
                   foregroundColor: Colors.white,
                   padding:
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
@@ -2910,7 +2995,7 @@ class _SearchViewState extends State<SearchView> {
             ? FilledButton(
                 onPressed: () => setState(() => _page = p),
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFF03C75A),
+                  backgroundColor: const Color(0xFF0F0F0F),
                   minimumSize: Size(
                     isCompactWidth(context) ? 34 : 38,
                     38,
