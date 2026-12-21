@@ -92,17 +92,40 @@ guid 단위로 병합(`crawler.py --merge-archives`)해 출력물을 재생성�
 
 항목당 필드는 아래 **15개**뿐입니다.
 
-- 기본 7개: `title`, `link`, `guid`, `pubDate`, `atom:updated`(수정 시각),
-  `description`, `category`
-- `dropradar:` 네임스페이스 8개: `eventName`, `startDate`, `endDate`,
-  `announceDate`, `prizeName`, `searchTags`(검색 태그),
-  `status`(`tracking`/`robots_blocked`/`unverified`/`complete`),
-  `mergedGuids`(병합으로 흡수된 guid 목록, 쉼표 구분)
+### RSS 필드 설명 (DESC)
 
-실제 이벤트 판정(`is_event`/`event_signals`), robots 차단 여부
-(`robots_blocked`), 병합된 제목(`merged_titles`) 같은 내부 판정값은
+| 필드 | 뜻 | 형식 | 비어 있을 때 |
+|---|---|---|---|
+| `title` | 수집 원문 제목 | 문자열 | 비지 않음 |
+| `link` | 원본 이벤트/기사 주소 | URL | 비지 않음 |
+| `guid` | 항목 고정 ID(업데이트·즐겨찾기 키) | `소스:ID` 문자열, `isPermaLink=false` | 비지 않음 |
+| `pubDate` | 처음 발견한 날짜 | RFC 822, 발견일 09:00 KST | 비지 않음 |
+| `atom:updated` | 내용이 마지막으로 바뀐 날짜 | ISO 8601, 변경일 09:00 KST | 비지 않음 |
+| `description` | 사람이 읽는 요약(이벤트명·시작일·종료일·발표일·경품명·출처·태그·원본 주소) | 줄바꿈 문자열 | 날짜·경품이 없으면 그 줄에 `추적중`/`직접 확인 필요` |
+| `category` | 카테고리 표시명 | PC/IT·가전·디지털·생활·식품·여행·숙박·자동차·모빌리티·문화·티켓·뷰티·패션·기타 | 미분류면 `기타` |
+| `dropradar:eventName` | 이벤트명 | 문자열 | 없으면 제목, 그래도 없으면 `추적중`/`직접 확인 필요` |
+| `dropradar:startDate` | 이벤트 시작일 | `YYYY-MM-DD` | `추적중`(확인 중) 또는 `직접 확인 필요`(robots 차단) |
+| `dropradar:endDate` | 응모 마감일 | `YYYY-MM-DD` | 위와 같음 |
+| `dropradar:announceDate` | 당첨 발표일 | `YYYY-MM-DD` | 위와 같음 |
+| `dropradar:prizeName` | 실제 경품명(메인 상품 최대 3개) | 문자열 | `추적중`/`직접 확인 필요` (앱에서는 추적중·직접 확인 필요 항목만 예외 표시) |
+| `dropradar:searchTags` | 의미분석이 뽑은 검색 키워드 | 쉼표 구분, 최대 8개 | 빈 문자열 = 아직 의미분석 전이거나 태그 없음 |
+| `dropradar:status` | 항목 상태(아래 표) | 열거값 | 비지 않음 |
+| `dropradar:mergedGuids` | 중복 병합으로 이 항목에 흡수된 guid 목록 | 쉼표 구분 | 빈 문자열 = 병합 없음 |
+
+`dropradar:status` 값 (우선순위: robots_blocked > unverified > tracking > complete):
+
+| 값 | 뜻 | 앱 표시 |
+|---|---|---|
+| `tracking` | 날짜·경품 중 일부를 수집·의미분석으로 계속 확인 중 | 추적중, 누락 칸 흰 `?` |
+| `unverified` | 실제 이벤트로 보이지만 응모 방법·기간·경품 근거가 부족 | 직접 확인 필요, 누락 칸 흰 `!` |
+| `robots_blocked` | robots.txt 제한으로 원본을 열지 못함 | 직접 확인 필요, 누락 칸 흰 `!` |
+| `complete` | 시작·마감·발표일과 경품명이 모두 확인됨 | 누락 표시 없음 |
+
+내부 판정값(`is_event` 실제 이벤트 여부, `event_signals` 판정 근거,
+`robots_blocked` 차단 여부, `merged_titles` 병합된 제목 등)은
 아카이브(`data.json`) 내부용으로만 두고 RSS에는 내보내지 않습니다.
 상태는 RSS `dropradar:status` 하나로만 실립니다.
+
 날짜와 경품명은 문맥 패턴으로만 추출하고 추정해서 만들지 않습니다.
 
 ## 업데이트 규칙
@@ -269,6 +292,56 @@ flowchart LR
 - `prize_events`: 이벤트 정보 단일 보관(RSS guid가 PK), `category_id` → `event_categories.id`
 - `prize_favorites`: 회원↔이벤트 연결만, `user_id` → `auth.users.id`, `event_id` → `prize_events.id`
 - `bot_settings`: 관리자 봇 on/off(관계선 없음, 관리자 이메일만 쓰기)
+
+### Supabase 테이블·컬럼 설명 (DESC)
+
+실제 스키마는 `flutter/supabase.sql` 기준입니다. 회원 테이블은 따로
+만들지 않고 Supabase Auth의 `auth.users`를 그대로 씁니다.
+
+**`event_categories`** — 카테고리 이름만 보관
+
+| 컬럼 | 타입 | 뜻 |
+|---|---|---|
+| `id` | bigint, identity PK | 카테고리 번호(자동 증가) |
+| `name` | text, unique, not null | 카테고리 이름(예: PC/IT, 기타) |
+| `created_at` | timestamptz, default now() | 행 생성 시각 |
+
+**`prize_events`** — 이벤트 정보 단일 보관처(즐겨찾기할 때 앱이 upsert)
+
+| 컬럼 | 타입 | 뜻 |
+|---|---|---|
+| `id` | text PK | RSS `guid` 그대로(고정 ID) |
+| `title` | text, not null | 원문 제목 |
+| `event_name` | text, nullable | 이벤트명(없으면 null) |
+| `link` | text, not null, default '' | 원본 주소 |
+| `category_id` | bigint FK → `event_categories.id`, nullable | 카테고리(없으면 null) |
+| `prize_name` | text, nullable | 경품명(없으면 null) |
+| `start_date` | date, nullable | 시작일(없으면 null) |
+| `end_date` | date, nullable | 마감일(없으면 null) |
+| `announce_date` | date, nullable | 발표일(없으면 null) |
+| `created_at` | timestamptz, default now() | 행 생성 시각 |
+| `updated_at` | timestamptz, default now() | 마지막 갱신 시각 |
+
+**`prize_favorites`** — 회원↔이벤트 연결만 보관(이벤트 정보는 없음)
+
+| 컬럼 | 타입 | 뜻 |
+|---|---|---|
+| `user_id` | uuid FK → `auth.users.id`, on delete cascade, PK 일부 | 회원 id |
+| `event_id` | text FK → `prize_events.id`, on delete cascade, PK 일부 | 이벤트 guid |
+| `created_at` | timestamptz, default now() | 즐겨찾기 추가 시각 |
+
+**`bot_settings`** — 관리자 봇 on/off(관계선 없음)
+
+| 컬럼 | 타입 | 뜻 |
+|---|---|---|
+| `key` | text PK | 설정 이름(`bot_enabled`, `source_<소스>_enabled`) |
+| `value` | boolean, not null | 켜짐 true / 꺼짐 false |
+| `updated_at` | timestamptz, default now() | 마지막 변경 시각 |
+
+관계: `auth.users` ─1:N─ `prize_favorites` ─N:1─ `prize_events`
+─N:1─ `event_categories`. 즐겨찾기는 RLS로 본인 것만
+조회·추가·삭제하고, 이벤트·카테고리는 누구나 조회·로그인 회원만
+쓰기, `bot_settings`는 누구나 조회·관리자 이메일만 쓰기입니다.
 
 ## 파일 구조
 
