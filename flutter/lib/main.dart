@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data' show ByteData;
 import 'dart:math' as math;
@@ -43,7 +44,7 @@ bool _supabaseReady = false;
 bool debugDisableSupabaseLoads = false;
 
 /// 방문한 이벤트 id. DB 서버에는 저장하지 않고 기기 로컬에만 저장한다.
-/// 상세페이지를 열면 기록되고, 목록·피드·즐겨찾기 제목이 희미하게 보인다.
+/// 상세페이지를 열면 기록되고, 목록·즐겨찾기 제목이 희미하게 보인다.
 final Set<String> visitedEventIds = {};
 final ValueNotifier<int> visitedVersion = ValueNotifier<int>(0);
 const _visitedKey = 'visited_event_ids';
@@ -170,7 +171,7 @@ class PrizeEvent {
   bool get isTrackingOrBlocked =>
       status == 'tracking' || robotsBlocked || isUnverified;
 
-  /// 알려진 날짜가 하나라도 있는지. 피드·타임라인에는 날짜 있는 항목만 넣는다.
+  /// 알려진 날짜가 하나라도 있는지. 타임라인에는 날짜 있는 항목만 넣는다.
   bool get hasAnyDate =>
       startDate != null || endDate != null || announceDate != null;
 
@@ -546,10 +547,10 @@ const endColor = Color(0xFFE5484D); // 마감일 빨강
 const announceColor = Color(0xFF2F6FED); // 발표일 파랑
 const favoriteStarColor = Color(0xFFFFC107); // 즐겨찾기 별 노란색 (앱 전체 공통)
 const headerGreen = Color(0xFFF2F2F2); // 표 헤더 연회색
-const expiredColor = Color(0xFF9AA0A6); // 지난 이벤트 회색 (목록·피드·타임라인·알림·즐겨찾기)
+const expiredColor = Color(0xFF9AA0A6); // 지난 이벤트 회색 (목록·타임라인·즐겨찾기)
 
 /// 지난 이벤트인지: 마감일이 지났거나 피드에서 사라진 경우.
-/// 목록·피드·타임라인·알림·즐겨찾기 모두 이 판정으로 회색 표시한다.
+/// 목록·타임라인·즐겨찾기 모두 이 판정으로 회색 표시한다.
 bool isPastDate(DateTime? d, [DateTime? today]) {
   if (d == null) return false;
   final now = DateTime.now();
@@ -857,6 +858,70 @@ String sourceLabelOf(PrizeEvent e) {
   };
 }
 
+
+/// 이벤트 게시글 댓글. 지난 이벤트 댓글도 삭제하지 않고 남긴다.
+class EventComment {
+  const EventComment({
+    required this.id,
+    required this.eventId,
+    required this.userId,
+    required this.authorName,
+    required this.body,
+    required this.createdAt,
+    this.eventName,
+  });
+
+  final int id;
+  final String eventId;
+  final String userId;
+  final String authorName;
+  final String body;
+  final DateTime createdAt;
+  final String? eventName;
+
+  factory EventComment.fromRow(Map<dynamic, dynamic> row) => EventComment(
+        id: (row['id'] as num).toInt(),
+        eventId: row['event_id']?.toString() ?? '',
+        userId: row['user_id']?.toString() ?? '',
+        authorName: row['author_name']?.toString().trim().isNotEmpty == true
+            ? row['author_name'].toString().trim()
+            : '회원',
+        body: row['body']?.toString() ?? '',
+        createdAt:
+            DateTime.tryParse(row['created_at']?.toString() ?? '')?.toLocal() ??
+                DateTime.now(),
+        eventName: _commentEventName(row),
+      );
+
+  static String? _commentEventName(Map<dynamic, dynamic> row) {
+    final event = row['prize_events'];
+    if (event is! Map) return null;
+    final name = event['event_name']?.toString().trim();
+    if (name != null && name.isNotEmpty) return name;
+    final title = event['title']?.toString().trim();
+    return title == null || title.isEmpty ? null : title;
+  }
+}
+
+/// 댓글 작성자 표시명. 이메일 전체는 노출하지 않는다.
+String commentAuthorName(User user) {
+  final meta = user.userMetadata ?? const {};
+  for (final key in ['full_name', 'name', 'nickname', 'user_name']) {
+    final value = meta[key]?.toString().trim();
+    if (value != null && value.isNotEmpty) return value;
+  }
+  final prefix = (user.email ?? '회원').split('@').first.trim();
+  if (prefix.isEmpty) return '회원';
+  if (prefix.length <= 2) return '${prefix[0]}*';
+  return '${prefix.substring(0, 2)}***';
+}
+
+String fmtCommentTime(DateTime d) =>
+    '${d.year}.${d.month.toString().padLeft(2, '0')}.'
+    '${d.day.toString().padLeft(2, '0')} '
+    '${d.hour.toString().padLeft(2, '0')}:'
+    '${d.minute.toString().padLeft(2, '0')}';
+
 /// 상세 본문: description에서 위에 이미 표시한 이벤트명·날짜·경품명·
 /// 출처·링크 중복 줄을 빼고, 태그·검색태그 등 나머지만 남긴다.
 String detailBodyOf(PrizeEvent e) {
@@ -904,6 +969,13 @@ class _EventDetailPageState extends State<EventDetailPage> {
   late bool _isFavorite;
   late int _viewCount;
   late int _favoriteCount;
+  final _commentController = TextEditingController();
+  List<EventComment> _comments = [];
+  bool _commentsLoading = true;
+  bool _commentPosting = false;
+  String? _commentsError;
+  User? _commentUser;
+  StreamSubscription<AuthState>? _authSub;
 
   @override
   void initState() {
@@ -913,6 +985,283 @@ class _EventDetailPageState extends State<EventDetailPage> {
     _favoriteCount = widget.initialFavoriteCount;
     markVisitedEventIds(favoriteGroupIds(widget.event, widget.allEvents));
     _recordViewAndLoadCounts();
+    _loadComments();
+    if (supabaseConfigured && !debugDisableSupabaseLoads) {
+      _authSub = supabase.auth.onAuthStateChange.listen((state) {
+        if (!mounted) return;
+        setState(() => _commentUser = state.session?.user);
+      });
+    }
+  }
+
+  @override
+  void dispose() {
+    _authSub?.cancel();
+    _commentController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _loadComments() async {
+    if (!supabaseConfigured || debugDisableSupabaseLoads) {
+      if (mounted) setState(() => _commentsLoading = false);
+      return;
+    }
+    if (mounted) {
+      setState(() {
+        _commentsLoading = true;
+        _commentsError = null;
+      });
+    }
+    try {
+      await ensureSupabase();
+      _commentUser = supabase.auth.currentUser;
+      final groupIds = favoriteGroupIds(widget.event, widget.allEvents);
+      final rows = await supabase
+          .from('event_comments')
+          .select('id, event_id, user_id, author_name, body, created_at')
+          .inFilter('event_id', groupIds.toList())
+          .order('created_at', ascending: true)
+          .limit(500);
+      if (!mounted) return;
+      setState(() {
+        _comments = [
+          for (final row in rows as List)
+            if (row is Map) EventComment.fromRow(row),
+        ];
+        _commentsLoading = false;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() {
+        _commentsLoading = false;
+        _commentsError = '댓글을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.';
+      });
+    }
+  }
+
+  Future<void> _postComment() async {
+    final body = _commentController.text.trim();
+    if (body.isEmpty || _commentPosting) return;
+    if (body.length > 1000) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('댓글은 1000자까지 쓸 수 있어요.')),
+      );
+      return;
+    }
+    setState(() => _commentPosting = true);
+    try {
+      await ensureSupabase();
+      final user = supabase.auth.currentUser;
+      if (user == null) {
+        throw Exception('로그인이 필요합니다.');
+      }
+      final e = widget.event;
+      final cat = await supabase
+          .from('event_categories')
+          .upsert({'name': e.category}, onConflict: 'name')
+          .select('id')
+          .single();
+      await supabase
+          .from('prize_events')
+          .upsert(e.toEventRow(cat['id'] as int), onConflict: 'id');
+      final row = await supabase
+          .from('event_comments')
+          .insert({
+            'event_id': e.id,
+            'user_id': user.id,
+            'author_name': commentAuthorName(user),
+            'body': body,
+          })
+          .select('id, event_id, user_id, author_name, body, created_at')
+          .single();
+      if (!mounted) return;
+      setState(() {
+        _comments = [..._comments, EventComment.fromRow(row)];
+        _commentUser = user;
+        _commentsError = null;
+      });
+      _commentController.clear();
+    } catch (err) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('댓글 등록 실패: $err')),
+      );
+    } finally {
+      if (mounted) setState(() => _commentPosting = false);
+    }
+  }
+
+  Future<void> _deleteComment(EventComment comment) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('댓글을 삭제하시겠습니까?'),
+        content: Text(
+          isAdminEmail(supabase.auth.currentUser?.email)
+              ? '관리자 권한으로 댓글을 삭제합니다.'
+              : '본인이 쓴 댓글만 삭제할 수 있습니다.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('삭제'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await ensureSupabase();
+      final user = supabase.auth.currentUser;
+      if (user == null) return;
+      final query =
+          supabase.from('event_comments').delete().eq('id', comment.id);
+      if (isAdminEmail(user.email)) {
+        await query;
+      } else {
+        await query.eq('user_id', user.id);
+      }
+      if (!mounted) return;
+      setState(() {
+        _comments = _comments.where((c) => c.id != comment.id).toList();
+      });
+    } catch (err) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('댓글 삭제 실패: $err')),
+      );
+    }
+  }
+
+  Widget _commentsSection(BuildContext context) {
+    final theme = Theme.of(context);
+    final user = debugDisableSupabaseLoads
+        ? null
+        : (_commentUser ??
+            (supabaseConfigured ? supabase.auth.currentUser : null));
+    return Card(
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '댓글 ${_comments.length}',
+              style: theme.textTheme.titleMedium
+                  ?.copyWith(fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 12),
+            if (_commentsLoading)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Center(child: CircularProgressIndicator()),
+              )
+            else if (_commentsError != null) ...[
+              Text(
+                _commentsError!,
+                style: TextStyle(color: Colors.grey.shade700, height: 1.4),
+              ),
+              const SizedBox(height: 8),
+              OutlinedButton(
+                onPressed: _loadComments,
+                child: const Text('다시 불러오기'),
+              ),
+            ] else if (_comments.isEmpty)
+              Text(
+                '아직 댓글이 없어요.',
+                style: TextStyle(color: Colors.grey.shade600),
+              )
+            else
+              for (var i = 0; i < _comments.length; i++) ...[
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Wrap(
+                            spacing: 8,
+                            crossAxisAlignment: WrapCrossAlignment.center,
+                            children: [
+                              Text(
+                                _comments[i].authorName,
+                                style: const TextStyle(
+                                  fontWeight: FontWeight.w700,
+                                  fontSize: 13.5,
+                                ),
+                              ),
+                              Text(
+                                fmtCommentTime(_comments[i].createdAt),
+                                style: TextStyle(
+                                  color: Colors.grey.shade500,
+                                  fontSize: 12,
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          SelectableText(
+                            _comments[i].body,
+                            style: const TextStyle(fontSize: 14, height: 1.45),
+                          ),
+                        ],
+                      ),
+                    ),
+                    if (user != null &&
+                        (user.id == _comments[i].userId ||
+                            isAdminEmail(user.email)))
+                      IconButton(
+                        icon: const Icon(Icons.delete_outline, size: 20),
+                        tooltip: isAdminEmail(user.email) && user.id != _comments[i].userId
+                            ? '관리자 댓글 삭제'
+                            : '내 댓글 삭제',
+                        onPressed: () => _deleteComment(_comments[i]),
+                      ),
+                  ],
+                ),
+                if (i < _comments.length - 1) const Divider(height: 24),
+              ],
+            const SizedBox(height: 18),
+            if (user == null)
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFF2F2F2),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Text('로그인하면 댓글을 달 수 있어요.'),
+              )
+            else ...[
+              TextField(
+                controller: _commentController,
+                minLines: 2,
+                maxLines: 5,
+                maxLength: 1000,
+                decoration: const InputDecoration(
+                  hintText: '댓글을 입력하세요',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Align(
+                alignment: Alignment.centerRight,
+                child: FilledButton(
+                  onPressed: _commentPosting ? null : _postComment,
+                  child: Text(_commentPosting ? '등록 중…' : '댓글 등록'),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
   }
 
   /// 상세페이지를 열 때 조회 1회를 기록하고 카운트를 다시 집계한다.
@@ -1188,8 +1537,245 @@ class _EventDetailPageState extends State<EventDetailPage> {
                   ),
                 ),
               ),
+              const SizedBox(height: 16),
+              _commentsSection(context),
             ],
           ),
+        ),
+      ),
+    );
+  }
+}
+
+
+/// 내 댓글 관리 / 관리자 댓글 관리.
+/// 일반 회원은 본인 댓글만, 관리자는 모든 댓글을 보고 삭제할 수 있다.
+class CommentManagePage extends StatefulWidget {
+  const CommentManagePage({
+    super.key,
+    required this.allEvents,
+    required this.favoriteIds,
+    required this.onToggleFavorite,
+    this.adminMode = false,
+  });
+
+  final List<PrizeEvent> allEvents;
+  final Set<String> favoriteIds;
+  final void Function(PrizeEvent) onToggleFavorite;
+  final bool adminMode;
+
+  @override
+  State<CommentManagePage> createState() => _CommentManagePageState();
+}
+
+class _CommentManagePageState extends State<CommentManagePage> {
+  List<EventComment> _comments = [];
+  Map<String, PrizeEvent> _eventsById = {};
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    if (!supabaseConfigured || debugDisableSupabaseLoads) {
+      if (mounted) setState(() => _loading = false);
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await ensureSupabase();
+      final user = supabase.auth.currentUser;
+      if (user == null) throw Exception('로그인이 필요합니다.');
+      if (widget.adminMode && !isAdminEmail(user.email)) {
+        throw Exception('관리자만 접근할 수 있습니다.');
+      }
+      var query = supabase.from('event_comments').select(
+            'id, event_id, user_id, author_name, body, created_at, '
+            'prize_events(*, event_categories(name))',
+          );
+      if (!widget.adminMode) query = query.eq('user_id', user.id);
+      final rows = await query.order('created_at', ascending: false).limit(500);
+      if (!mounted) return;
+      final comments = <EventComment>[];
+      final eventsById = <String, PrizeEvent>{
+        for (final e in widget.allEvents) e.id: e,
+      };
+      for (final row in rows as List) {
+        if (row is! Map) continue;
+        comments.add(EventComment.fromRow(row));
+        final eventRow = row['prize_events'];
+        if (eventRow is Map) {
+          final event = PrizeEvent.fromEventRow(
+            Map<String, dynamic>.from(eventRow),
+          );
+          eventsById[event.id] = event;
+        }
+      }
+      setState(() {
+        _comments = comments;
+        _eventsById = eventsById;
+        _loading = false;
+      });
+    } catch (err) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = '댓글을 불러오지 못했어요: $err';
+      });
+    }
+  }
+
+  Future<void> _delete(EventComment comment) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('댓글을 삭제하시겠습니까?'),
+        content: Text(
+          widget.adminMode
+              ? '관리자 권한으로 댓글을 삭제합니다.'
+              : '본인이 쓴 댓글을 삭제합니다.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('취소'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('삭제'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+    try {
+      await ensureSupabase();
+      final user = supabase.auth.currentUser;
+      if (user == null) return;
+      final query =
+          supabase.from('event_comments').delete().eq('id', comment.id);
+      if (widget.adminMode && isAdminEmail(user.email)) {
+        await query;
+      } else {
+        await query.eq('user_id', user.id);
+      }
+      if (!mounted) return;
+      setState(() {
+        _comments = _comments.where((c) => c.id != comment.id).toList();
+      });
+    } catch (err) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('댓글 삭제 실패: $err')),
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(widget.adminMode ? '댓글 관리' : '내 댓글 관리'),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.refresh),
+            tooltip: '새로고침',
+            onPressed: _load,
+          ),
+        ],
+      ),
+      body: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: _loading
+              ? const Center(child: CircularProgressIndicator())
+              : _error != null
+                  ? Padding(
+                      padding: const EdgeInsets.all(24),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(_error!, textAlign: TextAlign.center),
+                          const SizedBox(height: 12),
+                          FilledButton(
+                            onPressed: _load,
+                            child: const Text('다시 불러오기'),
+                          ),
+                        ],
+                      ),
+                    )
+                  : _comments.isEmpty
+                      ? Center(
+                          child: Text(
+                            widget.adminMode
+                                ? '아직 댓글이 없어요.'
+                                : '작성한 댓글이 없어요.',
+                          ),
+                        )
+                      : ListView.separated(
+                          padding: const EdgeInsets.fromLTRB(16, 16, 16, 24),
+                          itemCount: _comments.length,
+                          separatorBuilder: (_, __) =>
+                              const SizedBox(height: 10),
+                          itemBuilder: (context, i) {
+                            final comment = _comments[i];
+                            final event = _eventsById[comment.eventId];
+                            return Card(
+                              margin: EdgeInsets.zero,
+                              child: ListTile(
+                                contentPadding:
+                                    const EdgeInsets.fromLTRB(16, 10, 8, 10),
+                                title: Text(
+                                  comment.eventName ?? '이벤트 게시글',
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w700,
+                                    height: 1.35,
+                                  ),
+                                ),
+                                subtitle: Padding(
+                                  padding: const EdgeInsets.only(top: 6),
+                                  child: Text(
+                                    '${widget.adminMode ? '${comment.authorName} · ' : ''}'
+                                    '${fmtCommentTime(comment.createdAt)}\n'
+                                    '${comment.body}',
+                                    style: const TextStyle(height: 1.45),
+                                  ),
+                                ),
+                                trailing: IconButton(
+                                  icon: const Icon(Icons.delete_outline),
+                                  tooltip: '댓글 삭제',
+                                  onPressed: () => _delete(comment),
+                                ),
+                                onTap: event == null
+                                    ? null
+                                    : () => Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => EventDetailPage(
+                                              event: event,
+                                              allEvents: widget.allEvents,
+                                              isFavorite: favoriteGroupIds(
+                                                event,
+                                                widget.allEvents,
+                                              ).any(
+                                                widget.favoriteIds.contains,
+                                              ),
+                                              onToggleFavorite:
+                                                  widget.onToggleFavorite,
+                                            ),
+                                          ),
+                                        ),
+                              ),
+                            );
+                          },
+                        ),
         ),
       ),
     );
@@ -1435,17 +2021,14 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  int _tab = 0; // 0: 목록 1: 피드 2: 타임라인 3: 알림 4: 즐겨찾기
+  int _tab = 0; // 0: 목록 1: 타임라인 2: 즐겨찾기
   int _resetCounter = 0;
   bool _exited = false;
   late Future<List<PrizeEvent>> _eventsFuture;
   Set<String> _favoriteIds = {};
   List<PrizeEvent> _favoriteEvents = []; // 피드에서 사라진 만료 즐겨찾기 포함
   User? _user;
-  // 목록 탭 전용 검색 상태. 피드·타임라인은 목록 검색과 무관하게 동작한다.
-  bool _feedFavoritesOnly = false;
-  // 알림 읽음 상태는 기기에 저장해 새로고침해도 유지한다.
-  Set<String> _readNotificationKeys = {};
+  // 목록 탭 전용 검색 상태. 타임라인은 목록 검색과 무관하게 동작한다.
   List<PrizeEvent> _loadedEvents = [];
   String _query = '';
   String? _category;
@@ -1455,7 +2038,6 @@ class _HomePageState extends State<HomePage> {
   void initState() {
     super.initState();
     _eventsFuture = _loadEvents();
-    _loadReadNotifications();
     loadVisitedEventIds();
     if (supabaseConfigured) {
       // 방문수 집계: 시각만 기록한다(개인 식별 정보 없음).
@@ -1468,10 +2050,9 @@ class _HomePageState extends State<HomePage> {
           _user = state.session?.user;
           // 즐겨찾기 탭은 로그인 상태에서만 보이므로,
           // 로그아웃하면 목록 메인으로 돌아간다.
-          if (_user == null && (_tab == 3 || _tab == 4)) _tab = 0;
+          if (_user == null && _tab == 2) _tab = 0;
           if (_user == null) {
             _favoritesOnly = false;
-            _feedFavoritesOnly = false;
           }
         });
         _loadFavoriteIds();
@@ -1555,76 +2136,28 @@ class _HomePageState extends State<HomePage> {
     return events;
   }
 
-  static const _readNotificationsKey = 'read_notification_keys';
-
-  Future<void> _loadReadNotifications() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      if (!mounted) return;
-      setState(() {
-        _readNotificationKeys =
-            (prefs.getStringList(_readNotificationsKey) ?? []).toSet();
-      });
-    } catch (_) {
-      // 저장소를 못 읽으면 읽음 상태 없이 동작한다.
-    }
-  }
-
-  Future<void> _setNotificationRead(String key, bool read) async {
-    setState(() {
-      _readNotificationKeys = {..._readNotificationKeys};
-      if (read) {
-        _readNotificationKeys.add(key);
-      } else {
-        _readNotificationKeys.remove(key);
-      }
-    });
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setStringList(
-          _readNotificationsKey, _readNotificationKeys.toList());
-    } catch (_) {
-      // 저장 실패해도 이번 화면에서는 읽음 표시를 유지한다.
-    }
-  }
-
-  /// 알림 목록: 즐겨찾기 중 오늘·내일 시작·마감·발표만.
-  List<MilestoneEntry> get _notifications {
-    if (_user == null) return const [];
-    final pool = [..._loadedEvents, ..._favoriteEvents];
-    final expanded = expandFavoriteIds(_favoriteIds, pool);
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final tomorrow = today.add(const Duration(days: 1));
-    return buildMilestoneEntries(
-      pool,
-      expanded,
-      favoritesOnly: true,
-      today: today,
-    ).where((e) => !e.date.isAfter(tomorrow)).toList();
-  }
-
-  /// 확인 필요·추적중 즐겨찾기 (알림 탭 별도 섹션용).
-  List<PrizeEvent> get _attentionFavorites {
-    if (_user == null) return const [];
-    final pool = [..._loadedEvents, ..._favoriteEvents];
-    final expanded = expandFavoriteIds(_favoriteIds, pool);
-    return dedupeSameEvents(
-      pool.where((e) => expanded.contains(e.id) && e.needsAttention).toList(),
-      pool,
-    );
-  }
-
-  int get _notificationCount => _notifications
-      .where((e) => !_readNotificationKeys.contains(e.key))
-      .length;
-
   /// 회원 탈퇴: 본인 즐겨찾기 데이터를 삭제하고 로그아웃한다.
   /// Supabase Auth 계정 자체 삭제는 publishable key만으로 할 수 없어
   /// (관리자 권한 필요) 계정은 남고, 다시 로그인하면 빈 상태로 시작한다.
   Future<void> _confirmWithdraw() async {
     final user = _user;
     if (user == null) return;
+    if (isAdminEmail(user.email)) {
+      await showDialog<void>(
+        context: context,
+        builder: (dialogContext) => AlertDialog(
+          title: const Text('회원 탈퇴 안내'),
+          content: const Text('관리자는 다른 관리자에게 위임한 뒤 탈퇴할 수 있습니다.'),
+          actions: [
+            FilledButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: const Text('확인'),
+            ),
+          ],
+        ),
+      );
+      return;
+    }
     final ok = await showDialog<bool>(
       context: context,
       builder: (dialogContext) => AlertDialog(
@@ -2005,8 +2538,21 @@ class _HomePageState extends State<HomePage> {
                 if (_user == null) {
                   await _showAuthDialog();
                 } else {
-                  setState(() => _tab = 4);
+                  setState(() => _tab = 2);
                 }
+              } else if (v == 'my-comments' || v == 'admin-comments') {
+                final pool = [..._loadedEvents, ..._favoriteEvents];
+                await Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => CommentManagePage(
+                      allEvents: pool,
+                      favoriteIds: expandFavoriteIds(_favoriteIds, pool),
+                      onToggleFavorite: _toggleFavorite,
+                      adminMode: v == 'admin-comments',
+                    ),
+                  ),
+                );
               } else if (v == 'admin') {
                 await Navigator.push(
                   context,
@@ -2039,6 +2585,28 @@ class _HomePageState extends State<HomePage> {
                       Icon(Icons.star, size: 18, color: favoriteStarColor),
                       SizedBox(width: 8),
                       Text('즐겨찾기 관리'),
+                    ],
+                  ),
+                ),
+              if (_user != null)
+                const PopupMenuItem(
+                  value: 'my-comments',
+                  child: Row(
+                    children: [
+                      Icon(Icons.comment_outlined, size: 18),
+                      SizedBox(width: 8),
+                      Text('내 댓글 관리'),
+                    ],
+                  ),
+                ),
+              if (isAdminEmail(_user?.email))
+                const PopupMenuItem(
+                  value: 'admin-comments',
+                  child: Row(
+                    children: [
+                      Icon(Icons.forum_outlined, size: 18),
+                      SizedBox(width: 8),
+                      Text('댓글 관리'),
                     ],
                   ),
                 ),
@@ -2158,17 +2726,6 @@ class _HomePageState extends State<HomePage> {
                 onRefresh: _refresh,
                 onLogin: _showAuthDialog,
               ),
-              FeedView(
-                key: ValueKey('feed-$_resetCounter'),
-                events: searchEvents,
-                favoriteIds: expandedFavoriteIds,
-                favoritesOnly: _feedFavoritesOnly,
-                isLoggedIn: _user != null,
-                onFavoritesOnlyChanged: (v) =>
-                    setState(() => _feedFavoritesOnly = v),
-                onToggleFavorite: _toggleFavorite,
-                onLogin: _showAuthDialog,
-              ),
               TimelineView(
                 key: ValueKey('timeline-$_resetCounter'),
                 // 목록 검색과 무관하게 전체 이벤트를 받고,
@@ -2176,17 +2733,6 @@ class _HomePageState extends State<HomePage> {
                 events: searchEvents,
                 favoriteIds: expandedFavoriteIds,
                 isLoggedIn: _user != null,
-                onToggleFavorite: _toggleFavorite,
-                onLogin: _showAuthDialog,
-              ),
-              NotificationView(
-                key: ValueKey('noti-$_resetCounter'),
-                entries: _notifications,
-                attentionEvents: _attentionFavorites,
-                allEvents: searchEvents,
-                readKeys: _readNotificationKeys,
-                isLoggedIn: _user != null,
-                onSetRead: _setNotificationRead,
                 onToggleFavorite: _toggleFavorite,
                 onLogin: _showAuthDialog,
               ),
@@ -2205,16 +2751,13 @@ class _HomePageState extends State<HomePage> {
         },
       ),
       bottomNavigationBar: NavigationBar(
-        selectedIndex: _user == null && (_tab == 3 || _tab == 4) ? 0 : _tab,
+        selectedIndex: _user == null && _tab == 2 ? 0 : _tab,
         onDestinationSelected: (i) {
-          // 비로그인에서 알림·즐겨찾기 탭을 누르면 로그인 안내를 띄운다.
-          if ((i == 3 || i == 4) && _user == null) {
+          // 비로그인에서 즐겨찾기 탭을 누르면 로그인 안내를 띄운다.
+          if (i == 2 && _user == null) {
             _showAuthDialog(
-              notice: i == 3
-                  ? '알림은 로그인이 필요합니다. '
-                      '즐겨찾기한 이벤트의 오늘·내일 시작·마감·발표를 알려드려요.'
-                  : '즐겨찾기는 로그인이 필요합니다. '
-                      '로그인하면 즐겨찾기 탭과 필터를 사용할 수 있어요.',
+              notice: '즐겨찾기는 로그인이 필요합니다. '
+                  '로그인하면 즐겨찾기 탭과 필터를 사용할 수 있어요.',
             );
             return;
           }
@@ -2227,33 +2770,9 @@ class _HomePageState extends State<HomePage> {
             label: '목록',
           ),
           const NavigationDestination(
-            icon: Icon(Icons.dynamic_feed),
-            selectedIcon: Icon(Icons.dynamic_feed),
-            label: '피드',
-          ),
-          const NavigationDestination(
             icon: Icon(Icons.timeline_outlined),
             selectedIcon: Icon(Icons.timeline),
             label: '타임라인',
-          ),
-          NavigationDestination(
-            icon: Badge(
-              isLabelVisible: _notificationCount > 0,
-              label: Text('$_notificationCount'),
-              child: Icon(
-                _notificationCount > 0
-                    ? Icons.notifications
-                    : Icons.notifications_none,
-                color:
-                    _user == null ? Colors.grey.withValues(alpha: 0.4) : null,
-              ),
-            ),
-            selectedIcon: Badge(
-              isLabelVisible: _notificationCount > 0,
-              label: Text('$_notificationCount'),
-              child: const Icon(Icons.notifications),
-            ),
-            label: '알림',
           ),
           // 즐겨찾기 탭은 비로그인에서 희미하게, 로그인하면 선명하게.
           NavigationDestination(
@@ -2275,7 +2794,7 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-/// 목록 탭 전용 검색·필터 결과. 피드·타임라인에는 반영되지 않는다.
+/// 목록 탭 전용 검색·필터 결과. 타임라인에는 반영되지 않는다.
 ({List<PrizeEvent> filtered, bool isSimilar, List<PrizeEvent> recommendations})
     filterListEvents({
   required List<PrizeEvent> events,
@@ -3069,7 +3588,7 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '목록·상세·즐겨찾기 범례는 같은 체계입니다. 시작(초록)·마감(빨강)·발표(파랑)마다 날짜 있음(꽉 찬 사각형)·추적(종류 색 배경 흰 ?)·확인 필요(종류 색 배경 흰 !)를 묶어 표시하고, 지난 날짜는 회색 사각형·회색 글자입니다. 피드·타임라인 즐겨찾기 별은 노란색 마크입니다.',
+                  '목록·상세·즐겨찾기 범례는 같은 체계입니다. 시작(초록)·마감(빨강)·발표(파랑)마다 날짜 있음(꽉 찬 사각형)·추적(종류 색 배경 흰 ?)·확인 필요(종류 색 배경 흰 !)를 묶어 표시하고, 지난 날짜는 회색 사각형·회색 글자입니다. 타임라인 즐겨찾기 별은 노란색 마크입니다.',
                   style: TextStyle(height: 1.45)),
             ),
             const Padding(
@@ -3081,7 +3600,7 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '목록·피드·타임라인·알림·즐겨찾기 공통 규칙입니다. 마감일이 지난 이벤트만 만료로 표시합니다. 마감일이나 발표일이 남아 있으면 피드에서 사라졌어도 만료가 아닙니다. 만료된 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. '
+                  '목록·타임라인·즐겨찾기 공통 규칙입니다. 마감일이 지난 이벤트만 만료로 표시합니다. 마감일이나 발표일이 남아 있으면 피드에서 사라졌어도 만료가 아닙니다. 만료된 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. '
                   '이벤트가 끝난 뒤에도 날짜를 못 찾은 줄은 추적중/직접 확인 필요가 아니라 "추적실패"로 회색 표시합니다(회색 칸에 흰 ?/! 유지). 아직 안 지난 추적중/직접 확인 필요 줄은 종류 색상을 유지합니다.',
                   style: TextStyle(height: 1.45)),
             ),
@@ -3101,36 +3620,26 @@ class HelpPage extends StatelessWidget {
           _section('DropRadar 소개', Icons.radar, const [
             '경품 응모 이벤트 소식을 모아 보여주는 앱입니다.',
             '이벤트 정보는 RSS 피드로 수집됩니다. 이미 있는 이벤트가 다시 수집되면 새 항목을 쌓지 않고 기존 항목이 수정되는 업데이트 방식이며, 앱을 열 때마다 최신 피드를 가져와 표시합니다.',
-            '앱을 열면 목록이 메인으로 먼저 나옵니다. 하단 탭은 목록·피드·타임라인·알림·즐겨찾기이며, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 목록 탭 상단 검색 영역 아래에 이벤트 목록이 바로 이어지고, 아래 탭에서 피드로 바꾸면 전체 이벤트가 날짜별로 간단히 뜨고 위에서 전체/즐겨찾기로 나눌 수 있으며, 타임라인은 목록 검색과 무관하게 즐겨찾기한 이벤트만 표시됩니다. 아래 알림 탭에는 즐겨찾기 중 오늘·내일 시작·마감·발표가 표시되고, 안 읽은 개수가 탭 배지로 표시됩니다. 상단 DropRadar 로고를 누르면 목록 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
+            '앱을 열면 목록이 메인으로 먼저 나옵니다. 하단 탭은 목록·타임라인·즐겨찾기이며, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 목록 탭 상단 검색 영역 아래에 이벤트 목록이 바로 이어지고, 타임라인은 목록 검색과 무관하게 즐겨찾기한 이벤트만 표시됩니다. 상단 DropRadar 로고를 누르면 목록 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
           ]),
           _section('목록 사용법', Icons.search, const [
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색창 아래에는 관리자 봇 설정에서 켜진 수집 출처가 작은 글씨로 표시됩니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
             '타이핑하는 동안에는 목록이 바뀌지 않습니다. 엔터를 치거나 검색 버튼을 누르면 그때 검색 결과로 넘어갑니다. 검색은 먼저 키워드가 경품명·이벤트명 등에 정확히 일치하는 항목을 찾습니다. 정확히 일치하는 결과가 없으면 검색 태그·동의어·글자 유사도로 비슷한 항목을 찾아 "비슷한 검색 결과"라고 표시해 보여줍니다. 단, 카테고리나 즐겨찾기 필터가 걸린 상태에서는 비슷한 결과를 띄우지 않습니다. "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
-            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 표에는 이벤트명·조회·즐겨찾기·상태 컬럼이 있고, 이벤트명 아래 작은 글씨에는 수집 출처와 카테고리가 함께 표시되며, 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본 이벤트 페이지가 열립니다.',
-          ]),
-          _section('피드 사용법', Icons.dynamic_feed, const [
-            '피드 탭은 전체 이벤트가 날짜별로 간단히 뜹니다. 위에서 전체/즐겨찾기로 나눌 수 있고, 목록 탭 검색·카테고리 필터와는 따로 동작합니다.',
-            '날짜 그룹 헤더는 "12월 22일 5건" 형식이고, 각 줄에는 시작(초록)·마감(빨강)·발표(파랑) 구분과 이벤트명이 표시됩니다. 즐겨찾기면 이벤트명 바로 옆에 노란 별이 붙고, 아니면 아무 표시도 없습니다.',
-            '줄을 누르면 상세페이지로 이동합니다. 피드에서 노란 별을 누르면 즐겨찾기가 해제되며, 같은 이벤트의 시작·마감·발표 줄은 함께 해제됩니다.',
-          ]),
-          _section('알림 사용법', Icons.notifications, const [
-            '아래 알림 탭에서 즐겨찾기한 이벤트의 오늘·내일 시작·마감·발표만 표시합니다. 피드 탭과는 분리돼 있습니다.',
-            '안 읽은 알림 개수가 알림 탭 배지로 표시됩니다. 각 항목 왼쪽 체크박스를 체크하면 읽음 상태로 희미하게·취소선으로 바뀌고, 해제하면 안 읽음으로 돌아갑니다. 읽음 상태는 기기에만 저장돼 새로고침해도 유지됩니다. 날짜가 추적중이거나 직접 확인 필요한 즐겨찾기는 알림 탭 아래 "확인 필요·추적중" 섹션과 즐겨찾기 탭의 같은 섹션에 따로 표시됩니다.',
-            '알림 항목을 누르면 상세페이지로 이동합니다. 상세페이지를 방문한 이벤트는 목록·피드·즐겨찾기 제목이 희미하게 표시되며, 방문·읽음 상태는 DB 서버가 아닌 기기에만 저장됩니다.',
+            '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 표에는 이벤트명·조회·즐겨찾기·상태 컬럼이 있고, 이벤트명 아래 작은 글씨에는 수집 출처와 카테고리가 함께 표시되며, 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본 이벤트 페이지가 열립니다. 상세 하단에서는 이벤트마다 댓글을 볼 수 있고, 로그인한 회원만 댓글을 달 수 있으며 본인 댓글만 삭제할 수 있습니다. 지난 이벤트 댓글도 삭제하지 않고 남습니다. 회원 메뉴의 "내 댓글 관리"에서 본인 댓글을 모아 보고 삭제할 수 있고, 관리자는 모든 댓글을 삭제할 수 있습니다. 관리자 계정은 다른 관리자에게 위임한 뒤 탈퇴할 수 있습니다.',
           ]),
           _section('타임라인 사용법', Icons.timeline, const [
             '타임라인 탭은 즐겨찾기한 이벤트만 이벤트마다 한 줄 레이어로 표시합니다. 목록 탭 검색·카테고리 필터와는 따로 동작합니다. 비로그인이거나 즐겨찾기가 없으면 안내 문구가 표시됩니다.',
             '날짜는 점으로만 표시합니다. 시작은 초록, 마감은 빨강, 발표는 파랑, 지난 날짜는 회색입니다. 확정 구간은 검은 실선으로 잇고, 가이드선과 화살표는 없습니다.',
             '날짜를 모르는 점은 표시하지 않고 ?/!도 넣지 않습니다. 점선은 아직 추적 중인 미확인 구간만 오늘 이후 부분에 표시하며, 직접 확인 필요와 이미 지난 추적실패 구간은 점선으로 그리지 않습니다.',
-            '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 위쪽 칩으로 표시 범위를 지난 1개월·지난 1주·1주·2주·1개월·3개월·전체 중 골라 확대·축소하고, 아래 range 슬라이더는 기본 7일 구간으로 보여주고 값을 키울수록 표시 구간이 넓어지며, 범위 밖 날짜 점은 표시하지 않고 연결선은 범위 안에서만 그립니다. 지난 1주·지난 1개월 칩으로는 오늘 이전 구간도 볼 수 있습니다. 행을 누르면 상세페이지로 이동합니다.',
+            '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 오늘 선은 화면 가운데에 고정되고, - / + 버튼으로 볼 수 있는 범위만 단계별로 확대·축소합니다. 기본값은 7일 구간이며 +를 누를수록 표시 구간이 넓어지고, 범위 밖 날짜 점은 표시하지 않으며 연결선은 범위 안에서만 그립니다. 행을 누르면 상세페이지로 이동합니다.',
           ]),
           _dateColorSection(),
           _section('추적중·직접 확인 필요', Icons.help_outline, const [
             '실제 경품명이 확인된 이벤트와 함께, 날짜를 아직 확인 중인 항목도 목록 검색 결과에 함께 나옵니다. 날짜가 없는 칸은 종류 색 배경에 흰색 ?/!를 넣고, 기간 줄에는 추적중 또는 직접 확인 필요로 표시됩니다.',
             '날짜를 아직 찾지 못해 수집·의미분석으로 계속 확인 중인 항목은 "추적중"으로 표시되고, 누락 칸에는 흰색 ?가 들어갑니다.',
             'robots.txt 제한으로 날짜를 확인하지 못했거나, 의미분석 후에도 응모 방법·기간·경품 근거가 부족한 항목은 "직접 확인 필요"로 표시되고, 누락 칸에는 흰색 !가 들어갑니다. 링크를 눌러 직접 확인하세요.',
-            '날짜가 하나도 없는 이벤트는 피드·타임라인에 날짜 줄로 표시하지 않고, 목록·즐겨찾기 목록에서는 세 줄 모두 흰색 ?/! 아이콘으로 보입니다. 타임라인에서는 날짜 없는 점과 ?/!를 표시하지 않고, 추적 중인 미확인 구간만 점선으로 표시합니다.',
+            '날짜가 하나도 없는 이벤트는 타임라인에 날짜 줄로 표시하지 않고, 목록·즐겨찾기 목록에서는 세 줄 모두 흰색 ?/! 아이콘으로 보입니다. 타임라인에서는 날짜 없는 점과 ?/!를 표시하지 않고, 추적 중인 미확인 구간만 점선으로 표시합니다.',
             '의미분석이 주기적으로 원본을 읽어 빈 날짜·상품명을 채워 나갑니다.',
           ]),
           _section('즐겨찾기와 로그인', Icons.star, const [
@@ -4304,81 +4813,33 @@ class FavoritesView extends StatelessWidget {
 //    검은 점선으로 강조한다. 가이드선·화살표·?/! 표시는 없다.
 // ─────────────────────────────────────────────────────────────
 
-/// 타임라인 표시 범위. 즐겨찾기 날짜와 오늘을 모두 포함하고,
-/// 양쪽에 조금 여유를 둬 점이 가장자리에 붙지 않게 한다.
+/// 타임라인 전체 표시 범위. 오늘 선을 가운데에 고정하기 위해
+/// 오늘을 기준으로 양쪽 같은 일수만큼 넓힌다.
 ({DateTime start, DateTime end}) timelineRange(
   List<PrizeEvent> events,
   DateTime today,
 ) {
   final t = DateTime(today.year, today.month, today.day);
-  var start = t;
-  var end = t;
+  var maxDistanceDays = 7;
   for (final e in events) {
     for (final d in [e.startDate, e.endDate, e.announceDate]) {
       if (d == null) continue;
       final day = DateTime(d.year, d.month, d.day);
-      if (day.isBefore(start)) start = day;
-      if (day.isAfter(end)) end = day;
+      maxDistanceDays =
+          math.max(maxDistanceDays, day.difference(t).inDays.abs());
     }
   }
-  final spanDays = end.difference(start).inDays;
-  final padDays = spanDays == 0 ? 7 : math.max(2, (spanDays * 0.06).ceil());
-  return (
-    start: start.subtract(Duration(days: padDays)),
-    end: end.add(Duration(days: padDays)),
-  );
+  final span = Duration(days: maxDistanceDays + 2);
+  return (start: t.subtract(span), end: t.add(span));
 }
 
-/// 타임라인 확대·축소 범위. 칩으로 고른다.
-enum TimelineZoom {
-  pastMonth('지난 1개월', -30),
-  pastWeek('지난 1주', -7),
-  week('1주', 7),
-  twoWeeks('2주', 14),
-  month('1개월', 30),
-  quarter('3개월', 90),
-  all('전체', null);
-
-  const TimelineZoom(this.label, this.days);
-  final String label;
-
-  /// 표시 일수. 음수는 오늘 이전 구간, 전체는 null이라 즐겨찾기 날짜 전체 범위를 쓴다.
-  final int? days;
-}
-
-/// 선택한 확대 범위의 날짜 구간. 오늘을 왼쪽 1/4 지점에 두고
-/// 앞으로의 일정을 더 넓게 보여준다. 전체는 [timelineRange]를 쓴다.
-({DateTime start, DateTime end}) timelineZoomRange(
-  TimelineZoom zoom,
-  List<PrizeEvent> events,
-  DateTime today, {
-  int offsetDays = 0,
-}) {
-  final days = zoom.days;
-  if (days == null) return timelineRange(events, today);
-  final t = DateTime(today.year, today.month, today.day)
-      .add(Duration(days: offsetDays));
-  if (days < 0) {
-    return (start: t.add(Duration(days: days)), end: t);
-  }
-  final before = days ~/ 4;
-  return (
-    start: t.subtract(Duration(days: before)),
-    end: t.add(Duration(days: days - before)),
-  );
-}
-
-/// range 슬라이더 값(일수)으로 잡은 표시 구간.
-/// 오늘 축은 화면 가운데에 고정되고, 값이 클수록 구간이
-/// 오늘을 기준으로 양쪽으로 넓어진다. 기본값 7.
-/// 음수(지난 구간 칩)는 오늘 이전 구간을 보여준다.
+/// +/- 단계 값(일수)으로 잡은 표시 구간.
+/// 오늘 선은 화면 가운데에 고정되고, +/- 버튼으로
+/// 볼 수 있는 범위만 확대·축소한다. 기본값 7일.
 ({DateTime start, DateTime end}) timelineSpanRange(
     int spanDays, DateTime today) {
   final t = DateTime(today.year, today.month, today.day);
-  if (spanDays < 0) {
-    return (start: t.add(Duration(days: spanDays)), end: t);
-  }
-  final days = spanDays < 1 ? 1 : spanDays;
+  final days = spanDays.abs() < 1 ? 1 : spanDays.abs();
   final half = Duration(hours: days * 12);
   return (start: t.subtract(half), end: t.add(half));
 }
@@ -4485,8 +4946,9 @@ class TimelineView extends StatefulWidget {
 }
 
 class _TimelineViewState extends State<TimelineView> {
-  TimelineZoom _zoom = TimelineZoom.week;
-  int _spanDays = 7; // range 슬라이더 기본 7일, 클수록 구간이 넓어진다
+  static const _spanSteps = [7, 14, 30, 60, 90, 180];
+  int _spanIndex = 0; // 기본 7일, +/-로 단계별 확대·축소
+  int get _spanDays => _spanSteps[_spanIndex];
 
   List<PrizeEvent> _favorites(DateTime today) {
     final favorites = dedupeSameEvents(
@@ -4544,9 +5006,7 @@ class _TimelineViewState extends State<TimelineView> {
       );
     }
 
-    final range = _zoom == TimelineZoom.all
-        ? timelineRange(favorites, today)
-        : timelineSpanRange(_spanDays, today);
+    final range = timelineSpanRange(_spanDays, today);
     final compact = isCompactWidth(context);
     final nameWidth = compact ? 132.0 : 200.0;
 
@@ -4583,53 +5043,32 @@ class _TimelineViewState extends State<TimelineView> {
               ),
             ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
-              child: Wrap(
-                spacing: 6,
-                runSpacing: 6,
-                children: [
-                  for (final zoom in TimelineZoom.values)
-                    ChoiceChip(
-                      label: Text(zoom.label),
-                      selected: _zoom == zoom,
-                      visualDensity: VisualDensity.compact,
-                      onSelected: (_) => setState(() {
-                        _zoom = zoom;
-                        if (zoom.days != null) _spanDays = zoom.days!;
-                      }),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
               child: Row(
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('7일',
-                      style:
-                          TextStyle(fontSize: 12, color: Colors.grey.shade600)),
-                  Expanded(
-                    child: Slider(
-                      value: _spanDays.toDouble().clamp(-180, 180),
-                      min: -180,
-                      max: 180,
-                      divisions: 360,
-                      label:
-                          _spanDays < 0 ? '지난 ${-_spanDays}일' : '$_spanDays일',
-                      onChanged: _zoom == TimelineZoom.all
-                          ? null
-                          : (v) => setState(() {
-                                _spanDays = v.round() == 0 ? 1 : v.round();
-                                _zoom = TimelineZoom.values.firstWhere(
-                                  (z) => z.days == _spanDays,
-                                  orElse: () => _zoom,
-                                );
-                              }),
+                  IconButton(
+                    icon: const Icon(Icons.remove),
+                    tooltip: '범위 축소',
+                    onPressed: _spanIndex <= 0
+                        ? null
+                        : () => setState(() => _spanIndex--),
+                  ),
+                  SizedBox(
+                    width: 72,
+                    child: Text(
+                      '$_spanDays일',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
                   ),
-                  Text('넓게',
-                      style:
-                          TextStyle(fontSize: 12, color: Colors.grey.shade600)),
+                  IconButton(
+                    icon: const Icon(Icons.add),
+                    tooltip: '범위 확대',
+                    onPressed: _spanIndex >= _spanSteps.length - 1
+                        ? null
+                        : () => setState(() => _spanIndex++),
+                  ),
                 ],
               ),
             ),
@@ -4979,683 +5418,4 @@ class _TimelineRowPainter extends CustomPainter {
       oldDelegate.today != today ||
       oldDelegate.rangeStart != rangeStart ||
       oldDelegate.rangeEnd != rangeEnd;
-}
-
-// ─────────────────────────────────────────────────────────────
-// 4) 피드·알림: 일정 줄을 날짜별로 표시한다. 알림은 즐겨찾기만 모달로 연다.
-//    읽음 표시는 기기에 저장되고, 읽은 알림은 회색으로 보인다.
-// ─────────────────────────────────────────────────────────────
-
-enum MilestoneKind {
-  start('시작', startColor),
-  end('마감', endColor),
-  announce('발표', announceColor);
-
-  const MilestoneKind(this.label, this.color);
-  final String label;
-  final Color color;
-}
-
-class MilestoneEntry {
-  const MilestoneEntry(
-      {required this.event, required this.date, required this.kind});
-  final PrizeEvent event;
-  final DateTime date;
-  final MilestoneKind kind;
-
-  /// 읽음 상태 저장 키.
-  String get key =>
-      '${event.id}|${kind.name}|${date.year}-${date.month}-${date.day}';
-}
-
-/// 일정 줄 목록. 오늘 이후 시작·마감·발표 날짜만 날짜순으로 만든다.
-/// favoritesOnly면 즐겨찾기한 이벤트만, 아니면 실제 경품이 확인된
-/// 이벤트만 표시한다.
-List<MilestoneEntry> buildMilestoneEntries(
-  List<PrizeEvent> events,
-  Set<String> favoriteIds, {
-  required bool favoritesOnly,
-  required DateTime today,
-}) {
-  final deduped = dedupeSameEvents(events, events);
-  final entries = <MilestoneEntry>[];
-  for (final e in deduped) {
-    final isFav = favoriteIds.contains(e.id);
-    if (favoritesOnly && !isFav) continue;
-    if (!favoritesOnly && !e.hasActualPrize) continue;
-    final dates = <(DateTime?, MilestoneKind)>[
-      (e.startDate, MilestoneKind.start),
-      (e.endDate, MilestoneKind.end),
-      (e.announceDate, MilestoneKind.announce),
-    ];
-    for (final (date, kind) in dates) {
-      if (date == null) continue;
-      final day = DateTime(date.year, date.month, date.day);
-      if (day.isBefore(today)) continue;
-      entries.add(MilestoneEntry(event: e, date: day, kind: kind));
-    }
-  }
-  entries.sort((a, b) {
-    final byDate = a.date.compareTo(b.date);
-    if (byDate != 0) return byDate;
-    final byKind = a.kind.index.compareTo(b.kind.index);
-    if (byKind != 0) return byKind;
-    return a.event.displayName.compareTo(b.event.displayName);
-  });
-  return entries;
-}
-
-/// 알림 배지 개수: 즐겨찾기 중 오늘·내일 시작·마감·발표 중 안 읽은 줄 수.
-int countUpcomingFavoriteMilestones(
-  List<PrizeEvent> events,
-  Set<String> favoriteIds,
-  DateTime today, {
-  Set<String> readKeys = const {},
-}) {
-  final tomorrow = today.add(const Duration(days: 1));
-  return buildMilestoneEntries(
-    events,
-    favoriteIds,
-    favoritesOnly: true,
-    today: today,
-  ).where((e) => !e.date.isAfter(tomorrow) && !readKeys.contains(e.key)).length;
-}
-
-/// 피드 뷰: 전체 이벤트가 날짜별로 간단히 뜬다.
-/// 위에서 전체/즐겨찾기로 나누고, 각 줄은 시작·마감·발표 구분과
-/// 이벤트명만 표시한다. 즐겨찾기면 이름 바로 옆에 노란 별.
-class FeedView extends StatelessWidget {
-  const FeedView({
-    super.key,
-    required this.events,
-    required this.favoriteIds,
-    required this.favoritesOnly,
-    required this.isLoggedIn,
-    required this.onFavoritesOnlyChanged,
-    required this.onToggleFavorite,
-    required this.onLogin,
-  });
-
-  final List<PrizeEvent> events;
-  final Set<String> favoriteIds;
-  final bool favoritesOnly;
-  final bool isLoggedIn;
-  final void Function(bool) onFavoritesOnlyChanged;
-  final void Function(PrizeEvent) onToggleFavorite;
-  final VoidCallback onLogin;
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final entries = buildMilestoneEntries(
-      events,
-      favoriteIds,
-      favoritesOnly: favoritesOnly,
-      today: today,
-    );
-    final groups = <DateTime, List<MilestoneEntry>>{};
-    for (final entry in entries) {
-      groups.putIfAbsent(entry.date, () => []).add(entry);
-    }
-    final days = groups.keys.toList()..sort();
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 10),
-              child: Row(
-                children: [
-                  const Icon(Icons.dynamic_feed, size: 22),
-                  const SizedBox(width: 8),
-                  const Text(
-                    '피드',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
-                  ),
-                  const Spacer(),
-                  ChoiceChip(
-                    label: const Text('전체'),
-                    selected: !favoritesOnly,
-                    onSelected: (_) => onFavoritesOnlyChanged(false),
-                  ),
-                  const SizedBox(width: 8),
-                  ChoiceChip(
-                    label: const Text('즐겨찾기'),
-                    selected: favoritesOnly,
-                    onSelected: (_) {
-                      if (!isLoggedIn) {
-                        onLogin();
-                        return;
-                      }
-                      onFavoritesOnlyChanged(true);
-                    },
-                  ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: entries.isEmpty
-                  ? _empty(context)
-                  : ListView.builder(
-                      padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
-                      itemCount: days.length,
-                      itemBuilder: (context, i) {
-                        final day = days[i];
-                        final dayEntries = groups[day]!;
-                        return Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
-                              child: Row(
-                                children: [
-                                  Text(
-                                    '${day.month}월 ${day.day}일',
-                                    style: const TextStyle(
-                                      fontSize: 15,
-                                      fontWeight: FontWeight.bold,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Text(
-                                    '${dayEntries.length}건',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      color: Colors.grey.shade600,
-                                    ),
-                                  ),
-                                  if (day == today) ...[
-                                    const SizedBox(width: 6),
-                                    Text(
-                                      '오늘',
-                                      style: TextStyle(
-                                        fontSize: 12,
-                                        fontWeight: FontWeight.w700,
-                                        color: Colors.amber.shade800,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            for (final entry in dayEntries)
-                              _row(context, entry),
-                          ],
-                        );
-                      },
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _empty(BuildContext context) {
-    return Center(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Icon(Icons.dynamic_feed, size: 56, color: Colors.grey.shade400),
-            const SizedBox(height: 16),
-            Text(
-              favoritesOnly ? '즐겨찾기한 다가오는 이벤트가 없습니다.' : '표시할 이벤트가 없습니다.',
-              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              favoritesOnly
-                  ? '목록에서 별을 눌러 즐겨찾기하면\n피드에 날짜별로 표시됩니다.'
-                  : '오늘 이후 시작·마감·발표 일정이 있는 이벤트가 없습니다.',
-              textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey.shade600, height: 1.4),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _row(BuildContext context, MilestoneEntry entry) {
-    final event = entry.event;
-    final isFav = favoriteIds.contains(event.id);
-    return InkWell(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => EventDetailPage(
-            event: event,
-            allEvents: events,
-            isFavorite: isFav,
-            onToggleFavorite: onToggleFavorite,
-          ),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            SizedBox(
-              width: 38,
-              child: Text(
-                entry.kind.label,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: entry.kind.color,
-                ),
-              ),
-            ),
-            Expanded(
-              child: ValueListenableBuilder<int>(
-                valueListenable: visitedVersion,
-                builder: (context, _, __) => Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: event.displayName),
-                      if (isFav)
-                        WidgetSpan(
-                          alignment: PlaceholderAlignment.middle,
-                          child: GestureDetector(
-                            onTap: () => onToggleFavorite(event),
-                            child: const Text(
-                              ' ★',
-                              style: TextStyle(color: favoriteStarColor),
-                            ),
-                          ),
-                        ),
-                    ],
-                  ),
-                  style: TextStyle(
-                    fontSize: 14.5,
-                    height: 1.35,
-                    color: visitedTitleColor(event),
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class NotificationView extends StatefulWidget {
-  const NotificationView({
-    super.key,
-    required this.entries,
-    this.attentionEvents = const [],
-    required this.allEvents,
-    required this.readKeys,
-    required this.isLoggedIn,
-    required this.onSetRead,
-    required this.onToggleFavorite,
-    required this.onLogin,
-  });
-
-  final List<MilestoneEntry> entries;
-
-  /// 확인 필요·추적중 즐겨찾기 (일반 일정 알림과 구분해 따로 표시).
-  final List<PrizeEvent> attentionEvents;
-  final List<PrizeEvent> allEvents;
-  final Set<String> readKeys;
-  final bool isLoggedIn;
-
-  /// 읽음 상태 토글. 기기 로컬에만 저장된다.
-  final Future<void> Function(String, bool) onSetRead;
-  final void Function(PrizeEvent) onToggleFavorite;
-  final VoidCallback onLogin;
-
-  @override
-  State<NotificationView> createState() => _NotificationViewState();
-}
-
-class _NotificationViewState extends State<NotificationView> {
-  late Set<String> _readKeys = {...widget.readKeys};
-
-  Future<void> _setRead(MilestoneEntry entry, bool read) async {
-    setState(() {
-      _readKeys = {..._readKeys};
-      if (read) {
-        _readKeys.add(entry.key);
-      } else {
-        _readKeys.remove(entry.key);
-      }
-    });
-    await widget.onSetRead(entry.key, read);
-  }
-
-  @override
-  void didUpdateWidget(NotificationView oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    _readKeys = {...widget.readKeys};
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final groups = <DateTime, List<MilestoneEntry>>{};
-    for (final entry in widget.entries) {
-      groups.putIfAbsent(entry.date, () => []).add(entry);
-    }
-    final days = groups.keys.toList()..sort();
-    final unread =
-        widget.entries.where((e) => !_readKeys.contains(e.key)).length;
-
-    if (!widget.isLoggedIn) {
-      return Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(32),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(Icons.notifications_none,
-                  size: 56, color: Colors.grey.shade400),
-              const SizedBox(height: 16),
-              const Text(
-                '알림은 로그인이 필요합니다.',
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                textAlign: TextAlign.center,
-              ),
-              const SizedBox(height: 8),
-              Text(
-                '로그인하면 즐겨찾기한 이벤트의\n오늘·내일 시작·마감·발표를 알려드려요.',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey.shade600, height: 1.4),
-              ),
-              const SizedBox(height: 20),
-              FilledButton.icon(
-                onPressed: widget.onLogin,
-                icon: const Icon(Icons.login, size: 18),
-                label: const Text('로그인'),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-              child: Row(
-                children: [
-                  const Icon(Icons.notifications, size: 22),
-                  const SizedBox(width: 8),
-                  const Text('알림',
-                      style:
-                          TextStyle(fontSize: 17, fontWeight: FontWeight.bold)),
-                  const Spacer(),
-                  if (unread > 0)
-                    TextButton(
-                      onPressed: () async {
-                        for (final entry in widget.entries) {
-                          await _setRead(entry, true);
-                        }
-                      },
-                      child: const Text('모두 읽음'),
-                    ),
-                ],
-              ),
-            ),
-            Expanded(
-              child: widget.entries.isEmpty && widget.attentionEvents.isEmpty
-                  ? Center(
-                      child: SingleChildScrollView(
-                        padding: const EdgeInsets.all(32),
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.notifications_none,
-                                size: 56, color: Colors.grey.shade400),
-                            const SizedBox(height: 16),
-                            const Text(
-                              '새 알림이 없습니다.',
-                              style: TextStyle(
-                                  fontSize: 16, fontWeight: FontWeight.w600),
-                              textAlign: TextAlign.center,
-                            ),
-                            const SizedBox(height: 8),
-                            Text(
-                              '즐겨찾기한 이벤트의 오늘·내일\n시작·마감·발표가 여기에 표시됩니다.',
-                              textAlign: TextAlign.center,
-                              style: TextStyle(
-                                  color: Colors.grey.shade600, height: 1.4),
-                            ),
-                          ],
-                        ),
-                      ),
-                    )
-                  : Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 760),
-                        child: ListView(
-                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 20),
-                          children: [
-                            for (final day in days)
-                              Builder(builder: (context) {
-                                final dayEntries = groups[day]!;
-                                return Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    Padding(
-                                      padding: const EdgeInsets.fromLTRB(
-                                          2, 14, 2, 6),
-                                      child: Row(
-                                        children: [
-                                          Text(
-                                            '${day.month}월 ${day.day}일',
-                                            style: const TextStyle(
-                                              fontSize: 15,
-                                              fontWeight: FontWeight.bold,
-                                            ),
-                                          ),
-                                          const SizedBox(width: 6),
-                                          Text(
-                                            '${dayEntries.length}건',
-                                            style: TextStyle(
-                                              fontSize: 13,
-                                              color: Colors.grey.shade600,
-                                            ),
-                                          ),
-                                          if (day == today) ...[
-                                            const SizedBox(width: 6),
-                                            Text(
-                                              '오늘',
-                                              style: TextStyle(
-                                                fontSize: 12,
-                                                fontWeight: FontWeight.w700,
-                                                color: Colors.amber.shade800,
-                                              ),
-                                            ),
-                                          ],
-                                        ],
-                                      ),
-                                    ),
-                                    for (final entry in dayEntries) _row(entry),
-                                  ],
-                                );
-                              }),
-                            if (widget.attentionEvents.isNotEmpty) ...[
-                              const Divider(height: 28),
-                              _attentionHeader(widget.attentionEvents.length),
-                              for (final event in widget.attentionEvents)
-                                _attentionRow(event),
-                            ],
-                          ],
-                        ),
-                      ),
-                    ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _attentionHeader(int count) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 4, 2, 6),
-      child: Row(
-        children: [
-          Icon(Icons.help_outline, size: 18, color: Colors.amber.shade800),
-          const SizedBox(width: 6),
-          const Text(
-            '확인 필요·추적중',
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(width: 6),
-          Text(
-            '$count건',
-            style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _attentionRow(PrizeEvent event) {
-    return InkWell(
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (_) => EventDetailPage(
-            event: event,
-            allEvents: widget.allEvents,
-            isFavorite: true,
-            onToggleFavorite: widget.onToggleFavorite,
-          ),
-        ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 7),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              width: 22,
-              height: 22,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.amber.shade700,
-                borderRadius: BorderRadius.circular(4),
-              ),
-              child: Text(
-                event.missingDateSymbol,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text.rich(
-                    TextSpan(
-                      children: [
-                        TextSpan(text: event.displayName),
-                        const TextSpan(
-                          text: ' ★',
-                          style: TextStyle(color: favoriteStarColor),
-                        ),
-                      ],
-                    ),
-                    style: const TextStyle(fontSize: 14.5, height: 1.35),
-                  ),
-                  Text(
-                    '${event.missingDateText} · ${event.missingDateLabels.join('·')} 날짜 미확인',
-                    style:
-                        TextStyle(fontSize: 12.5, color: Colors.grey.shade600),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _row(MilestoneEntry entry) {
-    final event = entry.event;
-    final read = _readKeys.contains(entry.key);
-    final grey = Colors.grey.shade400;
-    return InkWell(
-      onTap: () async {
-        await _setRead(entry, true);
-        if (!mounted) return;
-        await Navigator.of(context).push(
-          MaterialPageRoute(
-            builder: (_) => EventDetailPage(
-              event: event,
-              allEvents: widget.allEvents,
-              isFavorite: true,
-              onToggleFavorite: widget.onToggleFavorite,
-            ),
-          ),
-        );
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 4),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            Checkbox(
-              value: read,
-              visualDensity: VisualDensity.compact,
-              onChanged: (v) => _setRead(entry, v ?? false),
-            ),
-            SizedBox(
-              width: 38,
-              child: Text(
-                entry.kind.label,
-                style: TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w700,
-                  color: read ? grey : entry.kind.color,
-                  decoration: read ? TextDecoration.lineThrough : null,
-                ),
-              ),
-            ),
-            Expanded(
-              child: Text.rich(
-                TextSpan(
-                  children: [
-                    TextSpan(text: event.displayName),
-                    TextSpan(
-                      text: ' ★',
-                      style: TextStyle(color: read ? grey : favoriteStarColor),
-                    ),
-                  ],
-                ),
-                style: TextStyle(
-                  fontSize: 14.5,
-                  height: 1.35,
-                  color: read ? grey : null,
-                  decoration: read ? TextDecoration.lineThrough : null,
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
 }

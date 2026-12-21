@@ -7,6 +7,7 @@
 --   event_categories  카테고리 (이름만, 중복 없음)
 --   prize_events      경품 이벤트 정보는 여기 한 곳에만 (RSS guid가 PK)
 --   prize_favorites   회원↔이벤트 연결만 (user_id, event_id, 추가일)
+--   event_comments    이벤트 게시글 댓글 (지난 이벤트 댓글도 삭제 안 함)
 --
 -- 같은 이벤트를 여러 회원이 즐겨찾기해도 이벤트 정보는 1행만 저장됩니다.
 
@@ -300,3 +301,52 @@ $$;
 revoke all on function public.event_popularity_counts() from public;
 grant execute on function public.event_popularity_counts()
   to anon, authenticated;
+
+-- ─────────────────────────────────────────────
+-- 9) 이벤트 게시글 댓글
+--    상세페이지 하단에 이벤트마다 댓글을 남긴다.
+--    지난 이벤트 댓글이어도 삭제하지 않으며, 이벤트가 피드에서
+--    사라져도 prize_events 행과 댓글이 남는다.
+--    읽기: 누구나 / 작성: 로그인 회원 본인
+--    삭제: 본인 댓글 또는 관리자 계정의 모든 댓글
+-- ─────────────────────────────────────────────
+create table if not exists public.event_comments (
+  id bigint generated always as identity primary key,
+  event_id text not null
+    references public.prize_events (id) on delete restrict,
+  user_id uuid not null
+    references auth.users (id) on delete cascade,
+  author_name text not null default '회원',
+  body text not null check (char_length(btrim(body)) between 1 and 1000),
+  created_at timestamptz not null default now()
+);
+
+create index if not exists event_comments_event_created_idx
+  on public.event_comments (event_id, created_at);
+create index if not exists event_comments_user_idx
+  on public.event_comments (user_id);
+
+alter table public.event_comments enable row level security;
+
+drop policy if exists "event_comments_select" on public.event_comments;
+create policy "event_comments_select" on public.event_comments
+  for select to anon, authenticated using (true);
+
+drop policy if exists "event_comments_insert_own" on public.event_comments;
+create policy "event_comments_insert_own" on public.event_comments
+  for insert to authenticated with check (auth.uid() = user_id);
+
+drop policy if exists "event_comments_delete_own" on public.event_comments;
+drop policy if exists "event_comments_delete_own_or_admin"
+  on public.event_comments;
+create policy "event_comments_delete_own_or_admin" on public.event_comments
+  for delete to authenticated
+  using (
+    auth.uid() = user_id
+    or (auth.jwt() ->> 'email')
+       in ('louis.develog@gmail.com', 'toxa-dev@naver.com')
+  );
+
+grant select on public.event_comments to anon, authenticated;
+grant insert, delete on public.event_comments to authenticated;
+grant usage, select on all sequences in schema public to authenticated;

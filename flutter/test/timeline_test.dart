@@ -224,40 +224,21 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('타임라인 확대 범위는 오늘을 포함해 선택 일수만큼 잡힌다', () {
+  test('타임라인 범위를 바꿔도 오늘은 가운데에 고정된다', () {
     final today = DateTime(2026, 12, 21);
-    final events = [
-      event('test:zoom', '범위 이벤트',
-          start: DateTime(2026, 11, 1), announce: DateTime(2027, 3, 1)),
-    ];
-    for (final zoom in [
-      TimelineZoom.week,
-      TimelineZoom.twoWeeks,
-      TimelineZoom.month,
-      TimelineZoom.quarter,
-    ]) {
-      final range = timelineZoomRange(zoom, events, today);
-      expect(range.end.difference(range.start).inDays, zoom.days);
-      expect(range.start.isAfter(today), isFalse);
-      expect(range.end.isBefore(today), isFalse);
+    for (final span in [7, 14, 30, 90, 180]) {
+      final range = timelineSpanRange(span, today);
+      expect(range.end.difference(today), today.difference(range.start));
+      expect(range.end.difference(range.start).inDays, span);
     }
-    final pastWeek = timelineZoomRange(TimelineZoom.pastWeek, events, today);
-    expect(pastWeek.end, today);
-    expect(pastWeek.start, today.subtract(const Duration(days: 7)));
-    final pastMonth = timelineZoomRange(TimelineZoom.pastMonth, events, today);
-    expect(pastMonth.end, today);
-    expect(pastMonth.start, today.subtract(const Duration(days: 30)));
-    final shifted =
-        timelineZoomRange(TimelineZoom.week, events, today, offsetDays: 7);
-    final base = timelineZoomRange(TimelineZoom.week, events, today);
-    expect(shifted.start.difference(base.start).inDays, 7);
-    expect(shifted.end.difference(base.end).inDays, 7);
-    final all = timelineZoomRange(TimelineZoom.all, events, today);
-    expect(all.start.isAfter(DateTime(2026, 11, 1)), isFalse);
-    expect(all.end.isBefore(DateTime(2027, 3, 1)), isFalse);
+    final all = timelineRange([
+      event('test:all', '전체 범위',
+          start: DateTime(2026, 11, 1), announce: DateTime(2027, 3, 1)),
+    ], today);
+    expect(all.end.difference(today), today.difference(all.start));
   });
 
-  testWidgets('타임라인 범위 칩을 누르면 날짜 축이 바뀐다', (tester) async {
+  testWidgets('타임라인 +/- 버튼으로 날짜 축이 바뀐다', (tester) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -283,19 +264,23 @@ void main() {
     );
     await tester.pump();
     for (final label in ['지난 1개월', '지난 1주', '1주', '2주', '1개월', '3개월', '전체']) {
-      expect(find.text(label), findsOneWidget);
+      expect(find.text(label), findsNothing);
     }
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.byType(Slider), findsNothing);
     // 기본 구간은 7일이다.
     final weekEnd = fmtDate(timelineSpanRange(7, today).end);
     expect(find.text(weekEnd), findsOneWidget);
-    expect(tester.widget<Slider>(find.byType(Slider)).value, 7);
+    expect(find.text('7일'), findsOneWidget);
 
-    await tester.tap(find.text('1개월'));
+    await tester.tap(find.byTooltip('범위 확대'));
+    await tester.pump();
+    await tester.tap(find.byTooltip('범위 확대'));
     await tester.pump();
     final monthEnd = fmtDate(timelineSpanRange(30, today).end);
     expect(find.text(monthEnd), findsOneWidget);
     expect(find.text(weekEnd), findsNothing);
-    expect(tester.widget<Slider>(find.byType(Slider)).value, 30);
+    expect(find.text('30일'), findsOneWidget);
     // 구간을 넓혀도 오늘은 가운데에 고정된다.
     for (final span in [7, 30, 90, 180]) {
       final r = timelineSpanRange(span, today);
