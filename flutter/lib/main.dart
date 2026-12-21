@@ -2018,23 +2018,61 @@ class _AdminPageState extends State<AdminPage> {
     if (mounted) setState(() => _loading = false);
   }
 
-  Future<void> _toggle(String key, bool value) async {
-    setState(() => _values[key] = value);
+  List<String> get _sourceKeys =>
+      [for (final name in _sources.keys) 'source_${name}_enabled'];
+
+  int get _enabledSourceCount =>
+      _sourceKeys.where((k) => _values[k] == true).length;
+
+  /// 전체 토글 표시: 전부 켜짐 true / 전부 꺼짐 false / 일부만 켜짐 null.
+  bool? get _allValue {
+    final count = _enabledSourceCount;
+    if (count == _sourceKeys.length) return true;
+    if (count == 0) return false;
+    return null;
+  }
+
+  Future<void> _save(Map<String, bool> changes) async {
+    final previous = {for (final k in changes.keys) k: _values[k]!};
+    setState(() => _values.addAll(changes));
     try {
-      await supabase
-          .from('bot_settings')
-          .upsert({'key': key, 'value': value}, onConflict: 'key');
+      await supabase.from('bot_settings').upsert(
+            [
+              for (final e in changes.entries)
+                {'key': e.key, 'value': e.value},
+            ],
+            onConflict: 'key',
+          );
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('저장됐어요. 다음 수집 실행부터 반영됩니다.')));
       }
     } catch (e) {
       if (mounted) {
-        setState(() => _values[key] = !value);
+        setState(() => _values.addAll(previous));
         ScaffoldMessenger.of(context)
             .showSnackBar(SnackBar(content: Text('저장 실패: $e')));
       }
     }
+  }
+
+  /// 전체 토글: 소스별 토글까지 모두 켜거나 모두 끈다.
+  Future<void> _toggleAll(bool value) => _save({
+        'bot_enabled': value,
+        for (final k in _sourceKeys) k: value,
+      });
+
+  /// 소스 개별 토글: 전부 켜지면 봇 전체도 켜고, 전부 꺼지면 봇
+  /// 전체도 끈다. 일부만 켜진 상태에서는 봇 전체 설정을 그대로 둔다.
+  Future<void> _toggleSource(String key, bool value) {
+    final states = [
+      for (final k in _sourceKeys) k == key ? value : _values[k] == true,
+    ];
+    if (states.every((v) => v)) return _save({'bot_enabled': true, key: value});
+    if (states.every((v) => !v)) {
+      return _save({'bot_enabled': false, key: value});
+    }
+    return _save({key: value});
   }
 
   @override
@@ -2063,9 +2101,16 @@ class _AdminPageState extends State<AdminPage> {
                   ),
                 SwitchListTile(
                   title: const Text('수집 봇 전체'),
-                  subtitle: const Text('끄면 수집 실행이 건너뛰어집니다'),
-                  value: _values['bot_enabled']!,
-                  onChanged: (v) => _toggle('bot_enabled', v),
+                  subtitle: Text(switch (_allValue) {
+                    true => '소스 전부 켜짐 · 누르면 전부 꺼집니다',
+                    false => '소스 전부 꺼짐 · 수집 실행이 건너뛰어집니다',
+                    null =>
+                      '소스 일부만 켜짐 ($_enabledSourceCount/${_sourceKeys.length}) · 봇 전체는 ${_values['bot_enabled']! ? '켜짐' : '꺼짐'} · 누르면 전부 켜집니다',
+                  }),
+                  tristate: true,
+                  value: _allValue,
+                  // 전부 켜진 상태면 전부 끄고, 그 외에는 전부 켠다.
+                  onChanged: (_) => _toggleAll(_allValue != true),
                 ),
                 const Divider(),
                 for (final e in _sources.entries)
@@ -2073,7 +2118,7 @@ class _AdminPageState extends State<AdminPage> {
                     title: Text(e.value),
                     subtitle: Text(e.key),
                     value: _values['source_${e.key}_enabled']!,
-                    onChanged: (v) => _toggle('source_${e.key}_enabled', v),
+                    onChanged: (v) => _toggleSource('source_${e.key}_enabled', v),
                   ),
                 const Divider(),
                 const ListTile(
