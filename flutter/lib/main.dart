@@ -2417,7 +2417,7 @@ class HelpPage extends StatelessWidget {
             '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 마커는 카테고리 구역 없이 검색 태그·경품명·이벤트명이 비슷한 항목끼리 근처에 모여 배치되고, 중심에서의 거리는 남은 기간이 정합니다. 지난 날짜 마커와 날짜 없는 추적중/확인 필요 마커는 레이더에 표시하지 않습니다. 즐겨찾기한 이벤트는 중심 쪽 메인 위치에 별(★)과 함께 배치됩니다. 마커 위치는 랜덤이 아니라 의미 유사도·남은 기간·즐겨찾기 여부로 결정돼 새로고침해도 같은 위치에 찍힙니다. 전체 필터에서는 이벤트마다 시작·마감·발표 마커가 찍혀 점선으로 이어지고, 종류 필터에서는 그 종류 마커만 찍힙니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 중심 쪽 사각형 테두리 구역은 오늘 영역으로, 가장 가까운 날짜가 오늘인 이벤트는 이 안에 찍힙니다. 왼쪽 위 범례는 전체·오늘 영역 뒤에 ■ 시작 ■ 마감 ■ 발표만 표시됩니다. 전체 필터에서는 같은 이벤트의 시작·마감·발표 마커를 가까운 위치에 찍어 수평·수직으로 직각으로 꺾이는 점선으로 연결합니다. 종류 필터는 복수 선택할 수 있고, 2개 이상 고르면 선택된 종류 마커끼리 같은 방식으로 연결하며, 1개만 고르면 연결선 없이 그 마커만 표시합니다.',
             '레이더 배경은 검은색이고, 마커는 전부 사각형입니다. 날짜가 있는 이벤트는 가장 가까운 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)으로 꽉 채우고, 날짜가 하나도 없는 이벤트는 초록 칸에 흰색 ?(추적중) 또는 빨강 칸에 흰색 !(직접 확인 필요)를 넣습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 상품명·이벤트명은 마커를 눌렀을 때 모달에서 확인하세요.',
             '레이더 위쪽 검색창에서 엔터를 치거나 검색 버튼을 누르면 검색 결과만 마커로 남습니다(타이핑 중에는 바뀌지 않고 추천도 없습니다). 정확히 일치하는 결과가 없으면 비슷한 검색 결과를 보여주며, 검색을 지우거나 전체를 누르면 전체로 돌아옵니다. 레이더는 검은 배경에 오늘 기준점에서 사각형 파동이 퍼집니다. 왼쪽 범례(■ 시작 ■ 마감 ■ 발표)를 누르면 해당 항목만 걸러 보고 다시 누르면 해제됩니다. 시작·마감·발표는 복수 선택할 수 있습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 범례 맨 앞 전체를 누르면 날짜 종류·추적중/직접 확인 필요·즐겨찾기 필터가 모두 해제되어 전체 상태로 돌아갑니다(기간 필터는 유지). 즐겨찾기를 누르면 즐겨찾기한 이벤트만 볼 수 있습니다(로그인 필요). 왼쪽 위 토글 버튼으로 필터 그룹 패널 전체를 접어 레이더를 넓게 볼 수 있고, 접힌 상태에서는 적용 중 필터 개수가 배지로 표시됩니다.',
-            '날짜 선택은 오늘(오늘만)·내일(내일까지)·일주일(7일 이내, 기본값)·한달(한달 이내)·한달↑(한달 이상 날짜와 날짜 없는 항목) 중 하나만 선택할 수 있습니다.',
+            '날짜 선택은 오늘(오늘만)·내일(내일까지)·일주일(7일 이내, 기본값)·한달(한달 이내)·한달↑(한달 이상) 중 하나만 선택하며, 선택한 범위에 해당하는 마커와 구역만 선명하게 강조하고 나머지는 흐리게 표시합니다(숨기지 않습니다).',
             '핀치·마우스 휠로 확대/축소하고 드래그로 이동할 수 있습니다. 확대·이동 중에도 패널 배경색이 화면 전체를 채워 흰 여백이 드러나지 않습니다.',
             '사각 마커를 누르면 모달로 이벤트 상세가 열립니다. 모달 아래 이전/다음 버튼으로 탐지된 이벤트를 페이징해 넘겨 볼 수 있습니다. 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있고, 모달에서 즐겨찾기와 이벤트 페이지 이동도 할 수 있습니다.',
           ]),
@@ -5742,13 +5742,13 @@ List<_RadarMarker> buildRadarMarkers(
     // 오늘 영역 마커도 같은 반발 보정을 받되, 좁은 영역에서
     // 서로 겹치지 않도록 최소 간격을 조금 더 크게 잡는다.
     final minDistance = entry.key == 99
-        ? (math.sqrt(bandArea * scaleX * scaleY / count) * 0.85).clamp(
-            0.034,
-            0.10,
+        ? (math.sqrt(bandArea * scaleX * scaleY / count) * 0.95).clamp(
+            0.05,
+            0.12,
           )
-        : (math.sqrt(bandArea * scaleX * scaleY / count) * 0.72).clamp(
-            0.026,
-            0.10,
+        : (math.sqrt(bandArea * scaleX * scaleY / count) * 0.88).clamp(
+            0.042,
+            0.12,
           );
 
     for (var i = 0; i < count; i++) {
@@ -5787,38 +5787,42 @@ List<_RadarMarker> buildRadarMarkers(
   }
 
   // 점끼리 겹치지 않게 서로 밀어내되, 각 점은 자기 날짜 구간 안에 머문다.
-  for (var iteration = 0; iteration < 90; iteration++) {
-    var moved = false;
-    for (var i = 0; i < placements.length; i++) {
-      for (var j = i + 1; j < placements.length; j++) {
-        final a = placements[i];
-        final b = placements[j];
-        final wanted = math.min(a.minDistance, b.minDistance);
-        var dx = (b.x - a.x) * scaleX;
-        var dy = (b.y - a.y) * scaleY;
-        var distance = math.sqrt(dx * dx + dy * dy);
-        if (distance >= wanted) continue;
-        if (distance < 0.0001) {
-          final angle = radarCategoryAngle(a.candidate.event.category);
-          dx = math.cos(angle);
-          dy = math.sin(angle);
-          distance = 0.0001;
+  void repel(int iterations) {
+    for (var iteration = 0; iteration < iterations; iteration++) {
+      var moved = false;
+      for (var i = 0; i < placements.length; i++) {
+        for (var j = i + 1; j < placements.length; j++) {
+          final a = placements[i];
+          final b = placements[j];
+          final wanted = math.min(a.minDistance, b.minDistance);
+          var dx = (b.x - a.x) * scaleX;
+          var dy = (b.y - a.y) * scaleY;
+          var distance = math.sqrt(dx * dx + dy * dy);
+          if (distance >= wanted) continue;
+          if (distance < 0.0001) {
+            final angle = radarCategoryAngle(a.candidate.event.category);
+            dx = math.cos(angle);
+            dy = math.sin(angle);
+            distance = 0.0001;
+          }
+          final push = (wanted - distance) * 0.35;
+          final ux = dx / distance / scaleX;
+          final uy = dy / distance / scaleY;
+          a.x -= ux * push;
+          a.y -= uy * push;
+          b.x += ux * push;
+          b.y += uy * push;
+          moved = true;
         }
-        final push = (wanted - distance) * 0.28;
-        final ux = dx / distance / scaleX;
-        final uy = dy / distance / scaleY;
-        a.x -= ux * push;
-        a.y -= uy * push;
-        b.x += ux * push;
-        b.y += uy * push;
-        moved = true;
       }
+      for (final placement in placements) {
+        placement.clampToBand();
+      }
+      if (!moved) break;
     }
-    for (final placement in placements) {
-      placement.clampToBand();
-    }
-    if (!moved) break;
   }
+
+  repel(160);
 
   // 오늘 마커는 반발 보정만으로는 좁은 영역에서 겹칠 수 있어
   // 오늘 영역 안에 격자로 펼쳐 최소 간격을 보장한다.
@@ -5868,6 +5872,9 @@ List<_RadarMarker> buildRadarMarkers(
       placement.y *= target / radius;
     }
   }
+
+  // 즐겨찾기 이동으로 다시 겹친 마커를 한 번 더 밀어낸다.
+  repel(80);
 
   // 한 이벤트의 시작·마감·발표 마커는 각각 자기 날짜 구간 영역에
   // 따로 위치한다. 이벤트 단위로 한곳에 모아 찍지 않는다.
@@ -5932,7 +5939,7 @@ class _RadarViewState extends State<RadarView>
   _RadarMarker? _selected;
   String? _category;
   bool _favoritesOnly = false;
-  final Set<_RadarRange> _ranges = {_RadarRange.week}; // 기본 일주일, 하나만 선택
+  final Set<_RadarRange> _ranges = {_RadarRange.week}; // 기본 일주일, 하나만 선택해 강조
   final Set<_RadarKind> _kindFilters = {}; // 비어 있으면 전체, 복수 선택
   String? _missingSymbolFilter; // '?' 추적중 / '!' 직접 확인 필요
   _RadarKind? _missingKindFilter; // 누락 날짜 종류
@@ -6343,9 +6350,11 @@ class _RadarViewState extends State<RadarView>
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, constraints.maxHeight);
         final plotRect = _plotRect(size);
+        // 날짜 토글은 거르는 필터가 아니라 강조다: 모든 구간 마커를
+        // 표시하고 선택한 범위에 해당하는 것만 선명하게 한다.
         final markers = buildRadarMarkers(
           filtered,
-          _ranges,
+          _RadarRange.values.toSet(),
           kindFilters: _kindFilters,
           favoriteIds: widget.favoriteIds,
           missingSymbolFilter: _missingSymbolFilter,
@@ -6360,11 +6369,11 @@ class _RadarViewState extends State<RadarView>
             ? (_query.isNotEmpty
                 ? '"$_query" 검색 결과가 없습니다.'
                 : _favoritesOnly
-                    ? '$rangeText 범위 즐겨찾기 이벤트가 없습니다.'
-                    : '$rangeText 범위 탐지된 이벤트가 없습니다.')
+                    ? '즐겨찾기 이벤트가 없습니다.'
+                    : '탐지된 이벤트가 없습니다.')
             : size.width < 520
                 ? '${markers.map((m) => m.event.id).toSet().length}개 탐지 중'
-                : '${_query.isNotEmpty ? '"$_query" ${_similarOnly ? '비슷한 검색 결과' : '검색 결과'} · ' : ''}${_favoritesOnly ? '즐겨찾기 · ' : ''}$rangeText · '
+                : '${_query.isNotEmpty ? '"$_query" ${_similarOnly ? '비슷한 검색 결과' : '검색 결과'} · ' : ''}${_favoritesOnly ? '즐겨찾기 · ' : ''}$rangeText 강조 · '
                     '${_kindFilters.isNotEmpty ? (_RadarKind.values.where(_kindFilters.contains).map((k) => k.shortLabel).join('·')) : (_missingSymbolFilter != null ? '${_missingKindFilter?.shortLabel ?? ''} ${_missingSymbolFilter == '?' ? '추적중' : '직접 확인 필요'}' : '전체')} · '
                     '이벤트 ${markers.map((m) => m.event.id).toSet().length}개 탐지 중 · 사각 마커를 눌러 상세를 보세요.';
         return Stack(
@@ -6404,17 +6413,14 @@ class _RadarViewState extends State<RadarView>
                       painter: _RadarPainter(
                         markers: markers,
                         selected: _selected,
-                        rings: _ranges
-                            .reduce((a, b) => a.index > b.index ? a : b)
-                            .rings,
+                        rings: _RadarRange.overMonth.rings,
+                        highlightRange: _ranges.first,
                         plotRect: plotRect,
                         sweepAngle: _scan.value * 2 * math.pi - math.pi / 2,
                         showGroupLines: _missingSymbolFilter == null &&
                             _kindFilters.length != 1,
                         favoriteIds: widget.favoriteIds,
-                        todayFraction: _ranges
-                            .reduce((a, b) => a.index > b.index ? a : b)
-                            .todayFraction,
+                        todayFraction: _RadarRange.overMonth.todayFraction,
                       ),
                     ),
                   ),
@@ -6655,7 +6661,7 @@ class _RadarViewState extends State<RadarView>
                                       height: 16,
                                       color: const Color(0xFF1E7A46),
                                     ),
-                                    // 날짜 구간은 하나만 선택
+                                    // 날짜 구간은 하나만 선택해 강조 (숨기지 않음)
                                     for (final r in _RadarRange.values)
                                       _legendToggle(
                                         marker: const SizedBox.shrink(),
@@ -6719,6 +6725,7 @@ class _RadarPainter extends CustomPainter {
     this.showGroupLines = false,
     this.todayFraction = 0.26,
     this.favoriteIds = const {},
+    this.highlightRange = _RadarRange.week,
   });
 
   final List<_RadarMarker> markers;
@@ -6739,6 +6746,10 @@ class _RadarPainter extends CustomPainter {
   /// 즐겨찾기 마커 별 표기용.
   final Set<String> favoriteIds;
 
+  /// 날짜 토글로 선택한 강조 범위. 해당 마커·구역만 선명하게 표시하고
+  /// 나머지는 흐리게 표시한다(숨기지 않음).
+  final _RadarRange highlightRange;
+
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
@@ -6755,6 +6766,50 @@ class _RadarPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1,
     );
+
+    // 선택한 날짜 범위 구역 강조 (해당 구역만 옅게 채우고 테두리를 진하게)
+    {
+      final highlightFraction = switch (highlightRange) {
+        _RadarRange.today => todayFraction,
+        _RadarRange.day1 => 0.36,
+        _RadarRange.week => 0.62,
+        _RadarRange.month => 0.85,
+        _RadarRange.overMonth => 0.95,
+      };
+      final highlightRect = Rect.fromCenter(
+        center: center,
+        width: plotRect.width * highlightFraction,
+        height: plotRect.height * highlightFraction,
+      );
+      if (highlightRange == _RadarRange.overMonth) {
+        // 한달↑은 바깥 띠만 강조한다.
+        final innerRect = Rect.fromCenter(
+          center: center,
+          width: plotRect.width * 0.85,
+          height: plotRect.height * 0.85,
+        );
+        final band = Path()
+          ..fillType = PathFillType.evenOdd
+          ..addRect(highlightRect)
+          ..addRect(innerRect);
+        canvas.drawPath(
+          band,
+          Paint()..color = const Color(0xFF4DFF9D).withValues(alpha: 0.07),
+        );
+      } else {
+        canvas.drawRect(
+          highlightRect,
+          Paint()..color = const Color(0xFF4DFF9D).withValues(alpha: 0.07),
+        );
+      }
+      canvas.drawRect(
+        highlightRect,
+        Paint()
+          ..color = const Color(0xFF4DFF9D).withValues(alpha: 0.85)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    }
 
     // 동심 사각형 링 + 라벨
     final ringPaint = Paint()
@@ -6801,8 +6856,9 @@ class _RadarPainter extends CustomPainter {
     {
       // 마인드맵 다이어그램을 그리는 게 아니라, 오늘 기준점에서
       // 마커로 잇는 선만 가지 느낌의 직각 점선으로 그린다.
-      void drawElbow(Offset from, Offset to, Paint paint) {
-        final elbow = Offset(to.dx, from.dy);
+      void drawElbow(Offset from, Offset to, Paint paint, [double shift = 0]) {
+        // 꺾임 위치를 이벤트마다 조금씩 어긋나게 해 선끼리 겹치지 않게 한다.
+        final elbow = Offset(to.dx + shift, from.dy - shift);
         void dashed(Offset a, Offset b) {
           final total = (b - a).distance;
           if (total < 1) return;
@@ -6823,13 +6879,17 @@ class _RadarPainter extends CustomPainter {
       }
 
       // 가지 영역 박스 없이 오늘 기준점에서 마커로만 선을 잇는다.
-      final twigPaint = Paint()
-        ..color = const Color(0xFF2F8F5B).withValues(alpha: 0.20)
-        ..strokeWidth = 1;
       final anchored = <String>{};
       for (final m in markers) {
         if (!anchored.add(m.event.id)) continue;
-        drawElbow(center, m.position(plotRect), twigPaint);
+        final highlighted = highlightRange.includes(m.daysLeft);
+        final twigPaint = Paint()
+          ..color = const Color(0xFF2F8F5B)
+              .withValues(alpha: highlighted ? 0.28 : 0.05)
+          ..strokeWidth = 1;
+        final shift =
+            ((m.event.id.codeUnits.fold(0, (a, b) => a + b) % 5) - 2) * 7.0;
+        drawElbow(center, m.position(plotRect), twigPaint, shift);
       }
     }
 
@@ -6914,10 +6974,13 @@ class _RadarPainter extends CustomPainter {
         if (m.kind == null) continue;
         byEvent.putIfAbsent(m.event.id, () => []).add(m);
       }
-      final linePaint = Paint()
-        ..color = const Color(0xFFD9F7E5).withValues(alpha: 0.55)
-        ..strokeWidth = 1.4;
       for (final group in byEvent.values) {
+        final groupHighlighted =
+            group.any((m) => highlightRange.includes(m.daysLeft));
+        final linePaint = Paint()
+          ..color = const Color(0xFFD9F7E5)
+              .withValues(alpha: groupHighlighted ? 0.55 : 0.12)
+          ..strokeWidth = 1.4;
         if (group.length < 2) continue;
         group.sort((a, b) => a.kind!.index.compareTo(b.kind!.index));
         final isSelectedGroup =
@@ -6932,9 +6995,14 @@ class _RadarPainter extends CustomPainter {
             continue;
           }
           // GRID 가정: 대각선이 아니라 수평·수직으로 직각으로 꺾는다.
+          // 꺾임 위치를 이벤트마다 어긋나게 해 선끼리 겹치지 않게 한다.
+          final shift =
+              ((group.first.event.id.codeUnits.fold(0, (a, b) => a + b) % 5) -
+                      2) *
+                  6.0;
           final elbow = (to.dx - from.dx).abs() >= (to.dy - from.dy).abs()
-              ? Offset(to.dx, from.dy)
-              : Offset(from.dx, to.dy);
+              ? Offset(to.dx + shift, from.dy - shift)
+              : Offset(from.dx + shift, to.dy - shift);
           final points = [from, elbow, to];
           const dash = 5.0;
           const gap = 4.0;
@@ -6970,7 +7038,8 @@ class _RadarPainter extends CustomPainter {
     for (final m in markers) {
       final pos = m.position(plotRect);
       final isSelected = selected != null && m.event.id == selected!.event.id;
-      const alpha = 1.0;
+      final highlighted = highlightRange.includes(m.daysLeft);
+      final alpha = isSelected || highlighted ? 1.0 : 0.16;
       final markerSize = favoriteIds.contains(m.event.id)
           ? 17.0
           : m.kind == null
@@ -7053,5 +7122,6 @@ class _RadarPainter extends CustomPainter {
       old.markers != markers ||
       old.selected != selected ||
       old.plotRect != plotRect ||
+      old.highlightRange != highlightRange ||
       old.rings != rings;
 }
