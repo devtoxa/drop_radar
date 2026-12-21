@@ -691,7 +691,8 @@ class PeriodLines extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             SquareDot(
-              color: past ? Colors.grey.shade400 : c,
+              // 누락 줄 아이콘은 만료 표시 중에도 종류 색을 유지한다.
+              color: !missing && past ? Colors.grey.shade400 : c,
               size: missing ? 13 : 11,
               symbol: missing ? event.missingDateSymbol : null,
             ),
@@ -706,13 +707,14 @@ class PeriodLines extends StatelessWidget {
                   height: 1.3,
                   fontWeight: highlighted
                       ? FontWeight.w900
-                      : missing && !past
+                      : missing
                           ? FontWeight.w700
                           : null,
-                  // 날짜 유무와 관계없이 종류 색으로 통일한다.
-                  // 지난 날짜 줄만 회색이다.
-                  color: past ? Colors.grey.shade500 : c,
-                  decoration: dimmed ? TextDecoration.lineThrough : null,
+                  // 추적중/직접 확인 필요 줄은 하이라이팅·만료 표시와
+                  // 관계없이 종류 색으로 표시한다. 회색은 지난 날짜 줄만.
+                  color: !missing && past ? Colors.grey.shade500 : c,
+                  decoration:
+                      dimmed && !missing ? TextDecoration.lineThrough : null,
                 ),
               ),
             ),
