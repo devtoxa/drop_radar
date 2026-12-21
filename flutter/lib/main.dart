@@ -5154,17 +5154,17 @@ enum _RadarRange {
   /// 범위별 링 (비율, 라벨). 구간 배치(bandFor)와 같은 경계를 쓴다.
   List<(double, String)> get rings => switch (this) {
         _RadarRange.week => const [
-            (0.24, '1일'),
-            (0.48, '3일'),
-            (0.71, '5일'),
+            (0.34, '1일'),
+            (0.52, '3일'),
+            (0.72, '5일'),
             (0.95, '7일'),
           ],
         _RadarRange.month => const [
-            (0.30, '7일'),
-            (0.53, '15일'),
+            (0.38, '7일'),
+            (0.58, '15일'),
             (0.95, '한달'),
           ],
-        _RadarRange.all => const [(0.40, '7일'), (0.70, '한달'), (0.95, '전체')],
+        _RadarRange.all => const [(0.45, '7일'), (0.70, '한달'), (0.95, '전체')],
       };
 
   /// 남은 일수가 속한 날짜 링 구간.
@@ -5177,28 +5177,28 @@ enum _RadarRange {
     if (days == null) {
       // 날짜 없는 항목은 바깥쪽 구간에 [?]/[!] 사각 마커로 표시한다.
       return switch (this) {
-        _RadarRange.week => (3, 0.71, 0.95, 0.5),
-        _RadarRange.month => (2, 0.53, 0.95, 0.5),
+        _RadarRange.week => (3, 0.72, 0.95, 0.5),
+        _RadarRange.month => (2, 0.58, 0.95, 0.5),
         _RadarRange.all => (2, 0.70, 0.95, 0.5),
       };
     }
     // 오늘(D-0)은 중심 쪽 사각형 오늘 영역 안에 따로 찍는다.
-    if (days == 0) return (99, 0.07, 0.17, 0.5);
+    if (days == 0) return (99, 0.06, 0.26, 0.5);
     return switch (this) {
       _RadarRange.week => days <= 1
-          ? (0, 0.19, 0.24, 0.5)
+          ? (0, 0.28, 0.34, 0.5)
           : days <= 3
-              ? (1, 0.24, 0.48, (days - 2 + 0.5) / 2)
+              ? (1, 0.34, 0.52, (days - 2 + 0.5) / 2)
               : days <= 5
-                  ? (2, 0.48, 0.71, (days - 4 + 0.5) / 2)
-                  : (3, 0.71, 0.95, (days - 6 + 0.5) / 2),
+                  ? (2, 0.52, 0.72, (days - 4 + 0.5) / 2)
+                  : (3, 0.72, 0.95, (days - 6 + 0.5) / 2),
       _RadarRange.month => days <= 7
-          ? (0, 0.19, 0.30, days / 8)
+          ? (0, 0.28, 0.38, days / 8)
           : days <= 15
-              ? (1, 0.30, 0.53, (days - 8 + 0.5) / 8)
-              : (2, 0.53, 0.95, (days - 16 + 0.5) / 15),
+              ? (1, 0.38, 0.58, (days - 8 + 0.5) / 8)
+              : (2, 0.58, 0.95, (days - 16 + 0.5) / 15),
       _RadarRange.all => days <= 7
-          ? (0, 0.19, 0.40, days / 8)
+          ? (0, 0.28, 0.45, days / 8)
           : days <= 30
               ? (1, 0.40, 0.70, (days - 8 + 0.5) / 23)
               : (
@@ -5438,11 +5438,17 @@ List<_RadarMarker> buildRadarMarkers(
     final bandArea = 4 *
         (bandCandidates.first.outer * bandCandidates.first.outer -
             bandCandidates.first.inner * bandCandidates.first.inner);
-    final minDistance =
-        (math.sqrt(bandArea * scaleX * scaleY / count) * 0.72).clamp(
-      0.026,
-      0.10,
-    );
+    // 오늘 영역 마커도 같은 반발 보정을 받되, 좁은 영역에서
+    // 서로 겹치지 않도록 최소 간격을 조금 더 크게 잡는다.
+    final minDistance = entry.key == 99
+        ? (math.sqrt(bandArea * scaleX * scaleY / count) * 0.85).clamp(
+            0.034,
+            0.10,
+          )
+        : (math.sqrt(bandArea * scaleX * scaleY / count) * 0.72).clamp(
+            0.026,
+            0.10,
+          );
     final angleOffset = hash01('band-${entry.key}', range.name);
 
     for (var i = 0; i < count; i++) {
@@ -5511,6 +5517,37 @@ List<_RadarMarker> buildRadarMarkers(
       placement.clampToBand();
     }
     if (!moved) break;
+  }
+
+  // 오늘 마커는 반발 보정만으로는 좁은 영역에서 겹칠 수 있어
+  // 오늘 영역 안에 격자로 펼쳐 최소 간격을 보장한다.
+  final todayPlacements = placements
+      .where((p) => p.candidate.band == 99)
+      .toList()
+    ..sort((a, b) => hash01(a.candidate.event.id, 'today-grid')
+        .compareTo(hash01(b.candidate.event.id, 'today-grid')));
+  if (todayPlacements.isNotEmpty) {
+    final count = todayPlacements.length;
+    // 패널 가로/세로 비율에 맞춰 열 수를 정한다.
+    final cols = math.max(
+      1,
+      math.sqrt(count * math.max(0.6, math.min(1.8, aspect))).ceil(),
+    );
+    final rows = (count / cols).ceil();
+    const extent = 0.20; // 오늘 영역(0.26) 안쪽 여백
+    for (var i = 0; i < count; i++) {
+      final col = i % cols;
+      final row = i ~/ cols;
+      final placement = todayPlacements[i];
+      placement.x =
+          cols == 1 ? 0 : -extent + (2 * extent) * col / (cols - 1);
+      placement.y =
+          rows == 1 ? 0 : -extent + (2 * extent) * row / (rows - 1);
+      // 중심 마커와 정확히 겹치지 않게 살짝 비킨다.
+      if (placement.x.abs() < 0.02 && placement.y.abs() < 0.02) {
+        placement.x = 0.035;
+      }
+    }
   }
 
   placements.sort(
@@ -6362,8 +6399,8 @@ class _RadarPainter extends CustomPainter {
     // 오늘 날짜 이벤트 마커는 이 영역 안에 찍힌다.
     final todayRect = Rect.fromCenter(
       center: center,
-      width: plotRect.width * 0.17,
-      height: plotRect.height * 0.17,
+      width: plotRect.width * 0.26,
+      height: plotRect.height * 0.26,
     );
     canvas.drawRect(
       todayRect,
@@ -6388,9 +6425,10 @@ class _RadarPainter extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
+    // 레이블은 오늘 영역 밖에 두어 마커와 겹치지 않게 한다.
     todayTp.paint(
       canvas,
-      Offset(todayRect.left + 4, todayRect.top + 3),
+      Offset(todayRect.left, todayRect.top - todayTp.height - 3),
     );
 
     // 스캐너: 회전하는 빛줄기 + 잔상 부채꼴
@@ -6425,7 +6463,9 @@ class _RadarPainter extends CustomPainter {
       Paint()..color = const Color(0xFF4DFF9D),
     );
 
-    // 이벤트 마커: 사각형 점 3색, 스캔이 지나갈 때 진하게
+    // 이벤트 마커: 사각형 3색, 스캔이 지나갈 때 진하게.
+    // 오늘 마커가 많으면 크기를 줄여 격자 간격 안에서 겹치지 않게 한다.
+    final todayCount = markers.where((m) => m.daysLeft == 0).length;
     for (final m in markers) {
       final pos = m.position(plotRect);
       // 직사각형으로 늘어난 실제 화면 각도 기준으로 스캔 강조를 계산한다.
@@ -6435,8 +6475,18 @@ class _RadarPainter extends CustomPainter {
       final glow = math.exp(-diff * 1.1); // 스윕 직후 1, 멀어지면 0
       final isSelected = selected != null && m.event.id == selected!.event.id;
       final alpha = (0.65 + 0.35 * glow).clamp(0.0, 1.0);
-      final markerSize =
-          (m.kind == null ? 16.0 : 10.0) + 5.0 * glow; // 즐겨찾기 강조 없음
+      final markerSize = m.kind == null
+          ? 16.0 + 5.0 * glow
+          : m.daysLeft == 0
+              ? (todayCount > 36
+                      ? 6.0
+                      : todayCount > 20
+                          ? 7.5
+                          : todayCount > 10
+                              ? 8.5
+                              : 9.5) +
+                  3.0 * glow
+              : 10.0 + 5.0 * glow;
 
       if (isSelected) {
         canvas.drawRect(
