@@ -370,6 +370,20 @@ class ColumnTest(unittest.TestCase):
         kept = crawler.prune_disabled_sources(existing, config)
         self.assertEqual(list(kept), ["google_news:1"])
 
+    def test_google_news_excluded_even_if_admin_setting_true(self):
+        config = json.loads(
+            (Path(__file__).resolve().parent.parent / "config.json")
+            .read_text(encoding="utf-8"))
+        google = config["sources"]["google_news"]
+        self.assertFalse(google["enabled"])
+        self.assertTrue(crawler.source_blocked(google))
+
+        applied = crawler.apply_bot_settings(
+            config, {"source_google_news_enabled": True})
+        self.assertFalse(applied["sources"]["google_news"]["enabled"])
+        for name in ("bing_news", "ppomppu", "danawa", "compuzone"):
+            self.assertIn(name, applied["sources"])
+
 
 def make_google(title, guid, end=None, announce=None, prize="",
                 first_seen="2026-12-18"):

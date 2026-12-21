@@ -13,8 +13,10 @@
       "max_pages": 10
     },
     "google_news": {
+      "blocked": true,
+      "blocked_reason": "사용자 지시로 수집 제외 - 토글 불가",
       "delay": 1.5,
-      "enabled": true,
+      "enabled": false,
       "queries": [
         "\"경품 이벤트\" 응모 when:7d",
         "\"경품 추첨\" 이벤트 when:7d",

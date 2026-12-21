@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """DropRadar 경품 이벤트 RSS 수집기.
 
-구글 뉴스·빙 뉴스 검색 RSS를 주력으로, 다나와 이벤트와 뽐뿌 이벤트게시판
+빙 뉴스 검색 RSS를 주력으로, 다나와·컴퓨존 이벤트와 뽐뿌 이벤트게시판
 RSS를 함께 모아
 docs/rss.xml, docs/feeds/<category>.xml, docs/data.json 을 생성한다.
-(컴퓨존·퀘이사존 파서는 남아 있지만 config에서 비활성화돼 있다.)
+(구글 뉴스는 수집 대상에서 제외했고, 퀘이사존은 차단돼 있다.)
 Python 표준 라이브러리만 사용한다.
 
 업데이트 규칙:
@@ -2025,10 +2025,11 @@ def ensure_item_fields(item: dict) -> dict:
 
 
 def source_blocked(cfg: dict) -> bool:
-    """robots 정책/403 등으로 차단 확인된 소스인지.
+    """차단됐거나 수집 대상에서 제외된 소스인지.
 
-    차단 소스는 관리자 토글·config에서 켜져 있어도 수집하지 않는다.
+    이런 소스는 관리자 토글·config에서 켜져 있어도 수집하지 않는다.
     config에 "blocked": true와 "blocked_reason"으로 표시한다.
+    기존 아카이브 항목은 삭제하지 않는다.
     """
     return bool(cfg.get("blocked"))
 
@@ -2464,7 +2465,8 @@ def write_outputs(all_items: list[dict], config: dict, now: datetime,
     image_url = f"{base_url}icon.svg"
     (docs / "rss.xml").write_bytes(build_rss(
         feed_items, site_title, base_url,
-        "사람들이 좋아할 만한 경품 응모 이벤트 모음 (구글 뉴스·다나와)", now,
+        "사람들이 좋아할 만한 경품 응모 이벤트 모음 "
+        "(빙 뉴스·뽐뿌·다나와·컴퓨존)", now,
         image_url=image_url, image_link=base_url))
     for slug, label in CATEGORIES.items():
         cat_items = [i for i in feed_items if i.get("category") == slug]
