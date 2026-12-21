@@ -2333,7 +2333,7 @@ class HelpPage extends StatelessWidget {
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
           _section('레이더 사용법', Icons.radar, const [
-            '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 전체 필터에서는 이벤트마다 시작·마감·발표 마커가 찍혀 점선으로 이어지고, 종류 필터에서는 그 종류 마커만 찍힙니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 중심 쪽 사각형 테두리 구역은 오늘 영역으로, 가장 가까운 날짜가 오늘인 이벤트는 이 안에 찍힙니다. 왼쪽 위 범례는 전체·오늘 영역 뒤에 ■ 시작 ■ 마감 ■ 발표 ? 추적중 ! 확인 필요 한 줄로 표시됩니다. 날짜가 하나도 없는 이벤트는 바깥쪽 구간에 [?] 또는 [!] 사각 마커로 표시됩니다. 전체 필터에서는 같은 이벤트의 시작·마감·발표 마커를 가까운 위치에 찍어 수평·수직으로 직각으로 꺾이는 점선으로 연결합니다. 종류 필터는 복수 선택할 수 있고, 2개 이상 고르면 선택된 종류 마커끼리 같은 방식으로 연결하며, 1개만 고르면 연결선 없이 그 마커만 표시합니다.',
+            '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 마커는 카테고리별 구역(PC/IT·가전·디지털·생활·식품·여행·숙박·자동차·모빌리티·문화·티켓·뷰티·패션·기타)으로 나뉘어 배치되고 구역마다 카테고리 이름이 표시됩니다. 즐겨찾기한 이벤트는 중심 쪽 메인 위치에 별(★)과 함께 배치됩니다. 전체 필터에서는 이벤트마다 시작·마감·발표 마커가 찍혀 점선으로 이어지고, 종류 필터에서는 그 종류 마커만 찍힙니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 중심 쪽 사각형 테두리 구역은 오늘 영역으로, 가장 가까운 날짜가 오늘인 이벤트는 이 안에 찍힙니다. 왼쪽 위 범례는 전체·오늘 영역 뒤에 ■ 시작 ■ 마감 ■ 발표 ? 추적중 ! 확인 필요 한 줄로 표시됩니다. 날짜가 하나도 없는 이벤트는 바깥쪽 구간에 [?] 또는 [!] 사각 마커로 표시됩니다. 전체 필터에서는 같은 이벤트의 시작·마감·발표 마커를 가까운 위치에 찍어 수평·수직으로 직각으로 꺾이는 점선으로 연결합니다. 종류 필터는 복수 선택할 수 있고, 2개 이상 고르면 선택된 종류 마커끼리 같은 방식으로 연결하며, 1개만 고르면 연결선 없이 그 마커만 표시합니다.',
             '레이더 배경은 검은색이고, 마커는 전부 사각형입니다. 날짜가 있는 이벤트는 가장 가까운 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)으로 꽉 채우고, 날짜가 하나도 없는 이벤트는 초록 칸에 흰색 ?(추적중) 또는 빨강 칸에 흰색 !(직접 확인 필요)를 넣습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 상품명·이벤트명은 마커를 눌렀을 때 모달에서 확인하세요.',
             '레이더는 검은 배경에 녹색 스캔이 돕니다. 왼쪽 범례(■ 시작 ■ 마감 ■ 발표 ? 추적중 ! 확인 필요)를 누르면 해당 항목만 걸러 보고 다시 누르면 해제됩니다. 시작·마감·발표는 복수 선택할 수 있습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 범례 맨 앞 전체를 누르면 날짜 종류·추적중/직접 확인 필요·즐겨찾기 필터가 모두 해제되어 전체 상태로 돌아갑니다(기간 필터는 유지). 즐겨찾기를 누르면 즐겨찾기한 이벤트만 볼 수 있습니다(로그인 필요). 왼쪽 위 토글 버튼으로 필터 그룹 패널 전체를 접어 레이더를 넓게 볼 수 있고, 접힌 상태에서는 적용 중 필터 개수가 배지로 표시됩니다.',
             '날짜 선택은 오늘(오늘만)·내일(내일까지)·이번주(7일 이내, 기본값)·한달(한달 이내)·한달↑(한달 이상 날짜와 날짜 없는 항목)이며 복수 선택하면 선택한 구간들의 합집합을 표시합니다.',
@@ -5193,6 +5193,27 @@ class _CalendarViewState extends State<CalendarView> {
 //    7일이며, 핀치/휠/패널 버튼으로 확대·이동할 수 있다.
 //    스캐너 회전 애니메이션, 사각형 점 3색 마커 (레이블 텍스트 없음, 상세는 점 탭)
 // ─────────────────────────────────────────────────────────────
+/// 레이더 카테고리 구역: 8개 카테고리를 45도씩 나눠 배치한다.
+const radarCategories = [
+  'PC/IT',
+  '가전·디지털',
+  '생활·식품',
+  '여행·숙박',
+  '자동차·모빌리티',
+  '문화·티켓',
+  '뷰티·패션',
+  '기타',
+];
+
+int radarCategoryIndex(String category) {
+  final i = radarCategories.indexOf(category);
+  return i < 0 ? radarCategories.length - 1 : i;
+}
+
+/// 카테고리 구역 중심 각도 (위쪽부터 시계 방향).
+double radarCategoryAngle(String category) =>
+    -math.pi / 2 + radarCategoryIndex(category) * math.pi / 4;
+
 enum _RadarKind { start, end, announce }
 
 /// 날짜 종류 필터 공용 (레이더·즐겨찾기): 라벨·색·이벤트 날짜
@@ -5420,6 +5441,7 @@ List<_RadarMarker> buildRadarMarkers(
   List<PrizeEvent> events,
   Set<_RadarRange> ranges, {
   Set<_RadarKind> kindFilters = const {}, // 비어 있으면 전체, 복수 선택 가능
+  Set<String> favoriteIds = const {},
   String? missingSymbolFilter, // '?' 추적중 / '!' 직접 확인 필요만 보기
   _RadarKind? missingKindFilter, // 누락 날짜 종류(시작/마감/발표)
   double aspect = 1, // 마커 영역 가로/세로 비율 (직사각형 패널 간격 보정용)
@@ -5594,12 +5616,15 @@ List<_RadarMarker> buildRadarMarkers(
       final candidate = bandCandidates[i];
       final jitter = (hash01(candidate.key, 'angle-jitter') - 0.5) *
           math.min(0.35 / count, 0.08);
-      // 전체 필터에서는 같은 이벤트 마커가 같은 각도 근처에 모여
-      // 점선 연결이 짧아지게 한다(날짜 구간 반경은 그대로 지킨다).
-      final angle = groupMode && candidate.kind != null
-          ? hash01(candidate.event.id, 'group-angle') * 2 * math.pi +
-              (candidate.kind!.index - 1) * 0.045
-          : ((angleOffset + i * 0.61803398875 + jitter) % 1.0) * 2 * math.pi;
+      // 카테고리 구역(45도) 안에 배치하고, 같은 이벤트 마커는 같은
+      // 각도 근처에 모여 점선 연결이 짧아지게 한다.
+      final sectorSpread =
+          (hash01(candidate.event.id, 'sector-angle') - 0.5) * 0.62;
+      final angle = radarCategoryAngle(candidate.event.category) +
+          sectorSpread +
+          (candidate.kind == null
+              ? 0
+              : (candidate.kind!.index - 1) * 0.045);
       final areaUnit = ((radiusRank[candidate.key] ?? i) + 0.5) / count;
       // 날짜가 먼 쪽이 조금 더 바깥에 오는 경향만 약하게 남긴다.
       final blendedUnit = (0.72 * areaUnit + 0.28 * candidate.dateUnit).clamp(
@@ -5696,6 +5721,20 @@ List<_RadarMarker> buildRadarMarkers(
       if (placement.x.abs() < 0.02 && placement.y.abs() < 0.02) {
         placement.x = 0.035;
       }
+    }
+  }
+
+  // 즐겨찾기는 메인(중심 쪽)에 배치해 먼저 눈에 띄게 한다.
+  // 오늘 영역 마커는 격자 배치를 유지한다.
+  for (final placement in placements) {
+    if (placement.candidate.band == 99) continue;
+    if (!favoriteIds.contains(placement.candidate.event.id)) continue;
+    final radius = math.max(placement.x.abs(), placement.y.abs());
+    if (radius < 0.0001) continue;
+    final target = math.max(0.30, radius * 0.55);
+    if (target < radius) {
+      placement.x *= target / radius;
+      placement.y *= target / radius;
     }
   }
 
@@ -6207,6 +6246,7 @@ class _RadarViewState extends State<RadarView>
           filtered,
           _ranges,
           kindFilters: _kindFilters,
+          favoriteIds: widget.favoriteIds,
           missingSymbolFilter: _missingSymbolFilter,
           missingKindFilter: _missingKindFilter,
           aspect: plotRect.width / plotRect.height,
@@ -6267,6 +6307,7 @@ class _RadarViewState extends State<RadarView>
                         showGroupLines:
                             _missingSymbolFilter == null &&
                                 _kindFilters.length != 1,
+                        favoriteIds: widget.favoriteIds,
                         todayFraction: _ranges.length == 1 &&
                                 _ranges.contains(_RadarRange.today)
                             ? 0.90
@@ -6583,6 +6624,7 @@ class _RadarPainter extends CustomPainter {
     required this.sweepAngle,
     this.showGroupLines = false,
     this.todayFraction = 0.26,
+    this.favoriteIds = const {},
   });
 
   final List<_RadarMarker> markers;
@@ -6599,6 +6641,9 @@ class _RadarPainter extends CustomPainter {
 
   /// 오늘 영역 크기 비율 (오늘 범위에서는 넓게).
   final double todayFraction;
+
+  /// 즐겨찾기 마커 별 표기용.
+  final Set<String> favoriteIds;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -6649,6 +6694,38 @@ class _RadarPainter extends CustomPainter {
         textDirection: TextDirection.ltr,
       )..layout();
       tp.paint(canvas, Offset(r.right - tp.width - 4, r.top + 3));
+    }
+
+    // 카테고리 구역 경계선과 레이블 (45도씩 8구역).
+    final sectorPaint = Paint()
+      ..color = const Color(0xFF1F2937)
+      ..strokeWidth = 1;
+    for (var i = 0; i < radarCategories.length; i++) {
+      final boundary = -math.pi / 2 + i * math.pi / 4 - math.pi / 8;
+      canvas.drawLine(
+        center,
+        center +
+            Offset(math.cos(boundary) * plotRect.width / 2,
+                math.sin(boundary) * plotRect.height / 2),
+        sectorPaint,
+      );
+      final mid = radarCategoryAngle(radarCategories[i]);
+      final labelPos = center +
+          Offset(math.cos(mid) * plotRect.width * 0.44,
+              math.sin(mid) * plotRect.height * 0.44);
+      final tp = TextPainter(
+        text: TextSpan(
+          text: radarCategories[i],
+          style: const TextStyle(
+            color: Color(0xFF9FB3A8),
+            fontSize: 10.5,
+            fontWeight: FontWeight.w700,
+            fontFamily: 'Pretendard',
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, labelPos - Offset(tp.width / 2, tp.height / 2));
     }
 
     // 오늘 영역: 중심 쪽 사각형 테두리 구역 + 레이블.
@@ -6818,6 +6895,24 @@ class _RadarPainter extends CustomPainter {
         markerRect,
         Paint()..color = m.color.withValues(alpha: alpha),
       );
+      if (favoriteIds.contains(m.event.id)) {
+        final starTp = TextPainter(
+          text: TextSpan(
+            text: '★',
+            style: TextStyle(
+              color: Colors.amber.withValues(alpha: alpha),
+              fontSize: 11,
+              height: 1,
+              fontFamily: 'Pretendard',
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        starTp.paint(
+          canvas,
+          pos + Offset(-starTp.width / 2, -markerSize / 2 - starTp.height),
+        );
+      }
       if (m.kind == null) {
         final tp = TextPainter(
           text: TextSpan(
