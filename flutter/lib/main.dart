@@ -2234,7 +2234,7 @@ class HelpPage extends StatelessWidget {
           _section('레이더 사용법', Icons.radar, const [
             '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 사각 마커 하나가 이벤트 하나입니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 왼쪽 위 범례(시작·마감·발표·[?] 추적중·[!] 직접 확인 필요)를 눌러 토글 필터로 거를 수 있습니다. 날짜가 하나도 없는 이벤트는 바깥쪽 구간에 [?] 또는 [!] 사각 마커로 표시됩니다.',
             '레이더 배경은 검은색이고, 마커는 전부 사각형입니다. 날짜가 있는 이벤트는 가장 가까운 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)으로 꽉 채우고, 날짜가 하나도 없는 이벤트는 초록 칸에 흰색 ?(추적중) 또는 빨강 칸에 흰색 !(직접 확인 필요)를 넣습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 상품명·이벤트명은 마커를 눌렀을 때 모달에서 확인하세요.',
-            '레이더는 검은 배경에 녹색 스캔이 돕니다. 왼쪽 범례(시작/마감/발표/[?] 추적중/[!] 직접 확인 필요)를 누르면 해당 항목만 걸러 보고 다시 누르면 해제됩니다. 지난 이벤트는 레이더에 표시하지 않습니다. 범례 오른쪽 전체/즐겨찾기 토글로 전체 이벤트와 즐겨찾기한 이벤트만 보기를 바꿀 수 있습니다(즐겨찾기는 로그인 필요). 왼쪽 위 토글 버튼으로 필터 그룹 패널 전체를 접어 레이더를 넓게 볼 수 있고, 접힌 상태에서는 적용 중 필터 개수가 배지로 표시됩니다.',
+            '레이더는 검은 배경에 녹색 스캔이 돕니다. 왼쪽 범례(시작/마감/발표/[?] 추적중/[!] 직접 확인 필요)를 누르면 해당 항목만 걸러 보고 다시 누르면 해제됩니다. 지난 이벤트는 레이더에 표시하지 않습니다. 범례 오른쪽 전체를 누르면 날짜 종류·추적중/직접 확인 필요·즐겨찾기 필터가 모두 해제되어 전체 상태로 돌아갑니다(기간 필터는 유지). 즐겨찾기를 누르면 즐겨찾기한 이벤트만 볼 수 있습니다(로그인 필요). 왼쪽 위 토글 버튼으로 필터 그룹 패널 전체를 접어 레이더를 넓게 볼 수 있고, 접힌 상태에서는 적용 중 필터 개수가 배지로 표시됩니다.',
             '핀치·마우스 휠로 확대/축소하고 드래그로 이동할 수 있습니다. 확대·이동 중에도 패널 배경색이 화면 전체를 채워 흰 여백이 드러나지 않습니다.',
             '사각 마커를 누르면 모달로 이벤트 상세가 열립니다. 모달 아래 이전/다음 버튼으로 탐지된 이벤트를 페이징해 넘겨 볼 수 있습니다. 오른쪽 위 X 버튼이나 바깥 영역을 눌러 닫을 수 있고, 모달에서 즐겨찾기와 이벤트 페이지 이동도 할 수 있습니다.',
           ]),
@@ -6100,7 +6100,28 @@ class _RadarViewState extends State<RadarView>
                                   crossAxisAlignment: WrapCrossAlignment.center,
                                   children: [
                                     // 왼쪽 범례 자체가 토글 필터다.
-                                    // 시작/마감/발표=날짜 종류, [?]/[!]=날짜 없음 상태
+                                    // 전체가 첫 번째, 그다음 시작/마감/발표와
+                                    // [?]/[!] 날짜 없음 상태 순서다.
+                                    _legendToggle(
+                                      marker: const Icon(Icons.radar,
+                                          size: 13, color: Color(0xFF7FE3A8)),
+                                      label: '전체',
+                                      // 전체는 종류·상태·즐겨찾기 필터가
+                                      // 모두 해제된 상태일 때만 선택 표시.
+                                      // 기간 필터(7일/한달/전체)는 유지한다.
+                                      selected: !_favoritesOnly &&
+                                          _kindFilter == null &&
+                                          _missingSymbolFilter == null &&
+                                          _category == null,
+                                      color: const Color(0xFF03C75A),
+                                      onTap: () => setState(() {
+                                        _favoritesOnly = false;
+                                        _kindFilter = null;
+                                        _missingSymbolFilter = null;
+                                        _category = null;
+                                        _selected = null;
+                                      }),
+                                    ),
                                     for (final k in _RadarKind.values)
                                       _legendToggle(
                                         marker:
@@ -6151,22 +6172,11 @@ class _RadarViewState extends State<RadarView>
                                         _selected = null;
                                       }),
                                     ),
-                                    // 전체/즐겨찾기 토글
+                                    // 즐겨찾기 토글
                                     Container(
                                       width: 1,
                                       height: 16,
                                       color: const Color(0xFF1E7A46),
-                                    ),
-                                    _legendToggle(
-                                      marker: const Icon(Icons.radar,
-                                          size: 13, color: Color(0xFF7FE3A8)),
-                                      label: '전체',
-                                      selected: !_favoritesOnly,
-                                      color: const Color(0xFF03C75A),
-                                      onTap: () => setState(() {
-                                        _favoritesOnly = false;
-                                        _selected = null;
-                                      }),
                                     ),
                                     _legendToggle(
                                       marker: const Icon(Icons.star,
