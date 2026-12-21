@@ -2333,7 +2333,7 @@ class HelpPage extends StatelessWidget {
             '로그인하면 나타나는 "즐겨찾기만" 토글을 켜면 즐겨찾기 이벤트만 칸과 목록에 표시됩니다.',
           ]),
           _section('레이더 사용법', Icons.radar, const [
-            '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 마커는 카테고리별 구역(PC/IT·가전·디지털·생활·식품·여행·숙박·자동차·모빌리티·문화·티켓·뷰티·패션·기타)으로 나뉘어 배치되고 구역마다 카테고리 이름이 표시됩니다. 즐겨찾기한 이벤트는 중심 쪽 메인 위치에 별(★)과 함께 배치됩니다. 전체 필터에서는 이벤트마다 시작·마감·발표 마커가 찍혀 점선으로 이어지고, 종류 필터에서는 그 종류 마커만 찍힙니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 중심 쪽 사각형 테두리 구역은 오늘 영역으로, 가장 가까운 날짜가 오늘인 이벤트는 이 안에 찍힙니다. 왼쪽 위 범례는 전체·오늘 영역 뒤에 ■ 시작 ■ 마감 ■ 발표 ? 추적중 ! 확인 필요 한 줄로 표시됩니다. 날짜가 하나도 없는 이벤트는 바깥쪽 구간에 [?] 또는 [!] 사각 마커로 표시됩니다. 전체 필터에서는 같은 이벤트의 시작·마감·발표 마커를 가까운 위치에 찍어 수평·수직으로 직각으로 꺾이는 점선으로 연결합니다. 종류 필터는 복수 선택할 수 있고, 2개 이상 고르면 선택된 종류 마커끼리 같은 방식으로 연결하며, 1개만 고르면 연결선 없이 그 마커만 표시합니다.',
+            '레이더는 화면 전체를 채우는 직사각형 패널로 표시됩니다. 마커는 카테고리별 구역(PC/IT·가전·디지털·생활·식품·여행·숙박·자동차·모빌리티·문화·티켓·뷰티·패션·기타)으로 나뉘어 배치되고 구역마다 카테고리 이름이 표시됩니다. 즐겨찾기한 이벤트는 중심 쪽 메인 위치에 별(★)과 함께 배치됩니다. 마커 위치는 랜덤이 아니라 카테고리 구역·남은 기간·즐겨찾기 여부로 결정돼 새로고침해도 같은 위치에 찍힙니다. 전체 필터에서는 이벤트마다 시작·마감·발표 마커가 찍혀 점선으로 이어지고, 종류 필터에서는 그 종류 마커만 찍힙니다. 날짜가 속한 링 구간이 가까울수록 날짜가 가깝고, 같은 구간 안에서는 마커들이 구간 전체에 골고루 퍼져 표시됩니다. 중심 쪽 사각형 테두리 구역은 오늘 영역으로, 가장 가까운 날짜가 오늘인 이벤트는 이 안에 찍힙니다. 왼쪽 위 범례는 전체·오늘 영역 뒤에 ■ 시작 ■ 마감 ■ 발표 ? 추적중 ! 확인 필요 한 줄로 표시됩니다. 날짜가 하나도 없는 이벤트는 바깥쪽 구간에 [?] 또는 [!] 사각 마커로 표시됩니다. 전체 필터에서는 같은 이벤트의 시작·마감·발표 마커를 가까운 위치에 찍어 수평·수직으로 직각으로 꺾이는 점선으로 연결합니다. 종류 필터는 복수 선택할 수 있고, 2개 이상 고르면 선택된 종류 마커끼리 같은 방식으로 연결하며, 1개만 고르면 연결선 없이 그 마커만 표시합니다.',
             '레이더 배경은 검은색이고, 마커는 전부 사각형입니다. 날짜가 있는 이벤트는 가장 가까운 날짜 종류 색상(시작 초록·마감 빨강·발표 파랑)으로 꽉 채우고, 날짜가 하나도 없는 이벤트는 초록 칸에 흰색 ?(추적중) 또는 빨강 칸에 흰색 !(직접 확인 필요)를 넣습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 상품명·이벤트명은 마커를 눌렀을 때 모달에서 확인하세요.',
             '레이더는 검은 배경에 녹색 스캔이 돕니다. 왼쪽 범례(■ 시작 ■ 마감 ■ 발표 ? 추적중 ! 확인 필요)를 누르면 해당 항목만 걸러 보고 다시 누르면 해제됩니다. 시작·마감·발표는 복수 선택할 수 있습니다. 지난 이벤트는 레이더에 표시하지 않습니다. 범례 맨 앞 전체를 누르면 날짜 종류·추적중/직접 확인 필요·즐겨찾기 필터가 모두 해제되어 전체 상태로 돌아갑니다(기간 필터는 유지). 즐겨찾기를 누르면 즐겨찾기한 이벤트만 볼 수 있습니다(로그인 필요). 왼쪽 위 토글 버튼으로 필터 그룹 패널 전체를 접어 레이더를 넓게 볼 수 있고, 접힌 상태에서는 적용 중 필터 개수가 배지로 표시됩니다.',
             '날짜 선택은 오늘(오늘만)·내일(내일까지)·이번주(7일 이내, 기본값)·한달(한달 이내)·한달↑(한달 이상 날짜와 날짜 없는 항목)이며 복수 선택하면 선택한 구간들의 합집합을 표시합니다.',
@@ -5425,18 +5425,6 @@ List<_RadarMarker> buildRadarMarkers(
   final today = DateTime(now.year, now.month, now.day);
   final candidates = <_RadarCandidate>[];
 
-  // guid와 용도(salt)를 섞은 결정적 해시. 새로고침해도 같은 값이 나온다.
-  double hash01(String seed, String salt) {
-    var h = 0x2545f491;
-    for (final c in '$seed:$salt'.codeUnits) {
-      h = ((h * 31) + c) & 0x7fffffff;
-    }
-    h ^= (h << 13) & 0x7fffffff;
-    h ^= h >> 17;
-    h ^= (h << 5) & 0x7fffffff;
-    return (h & 0x7fffffff) / 0x80000000;
-  }
-
   // 점 하나 = 이벤트 하나. 시작/마감/발표 중 가장 가까운 다가오는 날짜가
   // 속한 링 구간과 색을 정하고, 스캔 강조도 이벤트 단위로 일어난다.
   for (var index = 0; index < events.length; index++) {
@@ -5541,6 +5529,36 @@ List<_RadarMarker> buildRadarMarkers(
   // 같은 날짜 구간 안에서는 중심 근처 한 줄에 몰지 않고 구간 전체 면적에
   // 퍼뜨린다. 각도는 황금각 순서로, 반경은 해시 순위의 면적 분위수로 정해
   // guid 기준 결정성을 유지하면서 구간을 고르게 채운다.
+  // 데이터 기반 배치: 카테고리 구역 안에서 남은 기간이 짧은 순,
+  // 같으면 제목순으로 각도를 고르게 나눈다. 해시/랜덤 산포는 쓰지 않아
+  // 같은 데이터면 새로고침해도 같은 위치에 찍힌다.
+  final categoryRank = <String, double>{};
+  {
+    final byCategory = <String, Map<String, _RadarCandidate>>{};
+    for (final c in candidates) {
+      final events = byCategory.putIfAbsent(c.event.category, () => {});
+      final prev = events[c.event.id];
+      if (prev == null ||
+          (c.daysLeft ?? 9999) < (prev.daysLeft ?? 9999)) {
+        events[c.event.id] = c;
+      }
+    }
+    for (final events in byCategory.values) {
+      final sorted = events.values.toList()
+        ..sort((a, b) {
+          final byDays =
+              (a.daysLeft ?? 9999).compareTo(b.daysLeft ?? 9999);
+          if (byDays != 0) return byDays;
+          final byTitle = a.event.title.compareTo(b.event.title);
+          return byTitle != 0 ? byTitle : a.event.id.compareTo(b.event.id);
+        });
+      for (var i = 0; i < sorted.length; i++) {
+        categoryRank[sorted[i].event.id] =
+            sorted.length == 1 ? 0.5 : i / (sorted.length - 1);
+      }
+    }
+  }
+
   final byBand = <int, List<_RadarCandidate>>{};
   for (final candidate in candidates) {
     byBand.putIfAbsent(candidate.band, () => []).add(candidate);
@@ -5549,23 +5567,12 @@ List<_RadarMarker> buildRadarMarkers(
   final placements = <_RadarPlacement>[];
   for (final entry in byBand.entries) {
     final bandCandidates = [...entry.value]..sort((a, b) {
-        final byHash = hash01(
-          a.key,
-          'angle-order',
-        ).compareTo(hash01(b.key, 'angle-order'));
-        return byHash != 0 ? byHash : a.key.compareTo(b.key);
+        final byDays = (a.daysLeft ?? 9999).compareTo(b.daysLeft ?? 9999);
+        if (byDays != 0) return byDays;
+        final byTitle = a.event.title.compareTo(b.event.title);
+        if (byTitle != 0) return byTitle;
+        return a.key.compareTo(b.key);
       });
-    final radiusRank = <String, int>{};
-    final byRadius = [...bandCandidates]..sort((a, b) {
-        final byHash = hash01(
-          a.key,
-          'radius-order',
-        ).compareTo(hash01(b.key, 'radius-order'));
-        return byHash != 0 ? byHash : a.key.compareTo(b.key);
-      });
-    for (var i = 0; i < byRadius.length; i++) {
-      radiusRank[byRadius[i].key] = i;
-    }
 
     final count = bandCandidates.length;
     final bandArea = 4 *
@@ -5582,27 +5589,19 @@ List<_RadarMarker> buildRadarMarkers(
             0.026,
             0.10,
           );
-    final angleOffset = hash01('band-${entry.key}', range.name);
 
     for (var i = 0; i < count; i++) {
       final candidate = bandCandidates[i];
-      final jitter = (hash01(candidate.key, 'angle-jitter') - 0.5) *
-          math.min(0.35 / count, 0.08);
-      // 카테고리 구역(45도) 안에 배치하고, 같은 이벤트 마커는 같은
-      // 각도 근처에 모여 점선 연결이 짧아지게 한다.
+      // 카테고리 구역(45도) 안에서 데이터 순위대로 각도를 나누고,
+      // 반경은 남은 기간(dateUnit)만으로 정한다.
       final sectorSpread =
-          (hash01(candidate.event.id, 'sector-angle') - 0.5) * 0.62;
+          ((categoryRank[candidate.event.id] ?? 0.5) - 0.5) * 0.62;
       final angle = radarCategoryAngle(candidate.event.category) +
           sectorSpread +
           (candidate.kind == null
               ? 0
               : (candidate.kind!.index - 1) * 0.045);
-      final areaUnit = ((radiusRank[candidate.key] ?? i) + 0.5) / count;
-      // 날짜가 먼 쪽이 조금 더 바깥에 오는 경향만 약하게 남긴다.
-      final blendedUnit = (0.72 * areaUnit + 0.28 * candidate.dateUnit).clamp(
-        0.0,
-        1.0,
-      );
+      final blendedUnit = candidate.dateUnit.clamp(0.0, 1.0);
       final inner = candidate.inner + 0.018;
       final outer = candidate.outer - 0.018;
       final fraction = math.sqrt(
@@ -5635,10 +5634,7 @@ List<_RadarMarker> buildRadarMarkers(
         var distance = math.sqrt(dx * dx + dy * dy);
         if (distance >= wanted) continue;
         if (distance < 0.0001) {
-          final angle = hash01(
-                  '${a.candidate.key}:${b.candidate.key}', 'push') *
-              2 *
-              math.pi;
+          final angle = radarCategoryAngle(a.candidate.event.category);
           dx = math.cos(angle);
           dy = math.sin(angle);
           distance = 0.0001;
@@ -5665,8 +5661,8 @@ List<_RadarMarker> buildRadarMarkers(
       .where((p) => p.candidate.band == 99)
       .toList()
     ..sort((a, b) {
-      final byEvent = hash01(a.candidate.event.id, 'today-grid')
-          .compareTo(hash01(b.candidate.event.id, 'today-grid'));
+      final byEvent = a.candidate.event.title
+          .compareTo(b.candidate.event.title);
       if (byEvent != 0) return byEvent;
       return (a.candidate.kind?.index ?? 3)
           .compareTo(b.candidate.kind?.index ?? 3);
