@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/pc-it.xml</link>
     <description>PC/IT 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Mon, 21 Dec 2026 08:38:44 +0900</lastBuildDate>
+    <lastBuildDate>Mon, 21 Dec 2026 11:42:24 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -50,6 +50,7 @@ https://event.danawa.com/pineinfoa_261215</description>
 경품명: 네이버페이 포인트 1만원권 10 명
 출처: 다나와
 태그: 퀴즈
+검색태그: GIGABYTE, B850M, AORUS, ELITE, WIFI6E, ICE, 제이씨현, 제품찾기
 https://event.danawa.com/jch1_261215</description>
       <category>PC/IT</category>
       <dropradar:eventName>GIGABYTE B850M AORUS ELITE WIFI6E ICE 제이씨현 제품찾기 이벤트!</dropradar:eventName>
@@ -57,7 +58,7 @@ https://event.danawa.com/jch1_261215</description>
       <dropradar:endDate>2026-12-21</dropradar:endDate>
       <dropradar:announceDate>2026-12-22</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 1만원권 10 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>GIGABYTE, B850M, AORUS, ELITE, WIFI6E, ICE, 제이씨현, 제품찾기</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -71,17 +72,18 @@ https://event.danawa.com/jch1_261215</description>
 시작일: 2026-11-22
 종료일: 2026-12-22
 발표일: 추적중
-경품명: 추적중
+경품명: HP 프린터 적립혜택
 출처: 컴퓨존
 태그: 구매필요
+검색태그: HP, 프린터, 상품권, 사은품, 구매왕, 특가
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64517</description>
       <category>PC/IT</category>
       <dropradar:eventName>[현대일렉트릭] 11월 구매왕+특가 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-11-22</dropradar:startDate>
       <dropradar:endDate>2026-12-22</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:announceDate />
+      <dropradar:prizeName>HP 프린터 적립혜택</dropradar:prizeName>
+      <dropradar:searchTags>HP, 프린터, 상품권, 사은품, 구매왕, 특가</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -122,6 +124,7 @@ https://event.danawa.com/bravotec4_261216</description>
 경품명: 네이버페이 포인트 1만원권 11 명
 출처: 다나와
 태그: 퀴즈
+검색태그: 네이버페이, 포인트, AG620 G2, 블랙
 https://event.danawa.com/bravotec3_261216</description>
       <category>PC/IT</category>
       <dropradar:eventName>DEEPCOOL AG620 G2 (블랙) 제품찾기 이벤트!</dropradar:eventName>
@@ -129,7 +132,7 @@ https://event.danawa.com/bravotec3_261216</description>
       <dropradar:endDate>2026-12-22</dropradar:endDate>
       <dropradar:announceDate>2026-12-23</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 1만원권 11 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>네이버페이, 포인트, AG620 G2, 블랙</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -146,6 +149,7 @@ https://event.danawa.com/bravotec3_261216</description>
 경품명: 네이버페이 포인트 1만원권 11 명
 출처: 다나와
 태그: 퀴즈
+검색태그: 네이버페이, 포인트, AG400 G2, 블랙
 https://event.danawa.com/bravotec2_261216</description>
       <category>PC/IT</category>
       <dropradar:eventName>DEEPCOOL AG400 G2 (블랙) 제품찾기 이벤트!</dropradar:eventName>
@@ -153,7 +157,7 @@ https://event.danawa.com/bravotec2_261216</description>
       <dropradar:endDate>2026-12-22</dropradar:endDate>
       <dropradar:announceDate>2026-12-23</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 1만원권 11 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>네이버페이, 포인트, AG400 G2, 블랙</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -170,6 +174,7 @@ https://event.danawa.com/bravotec2_261216</description>
 경품명: 네이버페이 포인트 1만원권 10 명
 출처: 다나와
 태그: 퀴즈
+검색태그: 네이버페이, 포인트, DDR5-5600 CL46, 파인인포, 16GB
 https://event.danawa.com/pineinfo1_261216</description>
       <category>PC/IT</category>
       <dropradar:eventName>ESSENCORE KLEVV DDR5-5600 CL46 파인인포 (16GB) 제품찾기 이벤트!</dropradar:eventName>
@@ -177,7 +182,7 @@ https://event.danawa.com/pineinfo1_261216</description>
       <dropradar:endDate>2026-12-22</dropradar:endDate>
       <dropradar:announceDate>2026-12-23</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 1만원권 10 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>네이버페이, 포인트, DDR5-5600 CL46, 파인인포, 16GB</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -194,6 +199,7 @@ https://event.danawa.com/pineinfo1_261216</description>
 경품명: 네이버페이 포인트 1만원권 11 명
 출처: 다나와
 태그: 퀴즈
+검색태그: 차량 조립, PC, PC 겻적, PC 구매 상담, 쇼핑 기획전, 커뮤니티, 체험단
 https://event.danawa.com/bravotec1_261216</description>
       <category>PC/IT</category>
       <dropradar:eventName>DEEPCOOL LT360 VISION ARGB (블랙) 제품찾기 이벤트!</dropradar:eventName>
@@ -201,7 +207,7 @@ https://event.danawa.com/bravotec1_261216</description>
       <dropradar:endDate>2026-12-22</dropradar:endDate>
       <dropradar:announceDate>2026-12-23</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 1만원권 11 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>차량 조립, PC, PC 겻적, PC 구매 상담, 쇼핑 기획전, 커뮤니티, 체험단</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -218,6 +224,7 @@ https://event.danawa.com/bravotec1_261216</description>
 경품명: 맘스터치 상품권 2만원권 5 명
 출처: 다나와
 태그: 룰렛
+검색태그: ASUS, rule
 https://event.danawa.com/stcomb_261216</description>
       <category>PC/IT</category>
       <dropradar:eventName>ASUS TUF Gaming B850M-PLUS WIFI7 STCOM 룰렛!</dropradar:eventName>
@@ -225,7 +232,7 @@ https://event.danawa.com/stcomb_261216</description>
       <dropradar:endDate>2026-12-22</dropradar:endDate>
       <dropradar:announceDate>2026-12-23</dropradar:announceDate>
       <dropradar:prizeName>맘스터치 상품권 2만원권 5 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>ASUS, rule</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -242,6 +249,7 @@ https://event.danawa.com/stcomb_261216</description>
 경품명: 맘스터치 상품권 2만원권 5 명
 출처: 다나와
 태그: 룰렛
+검색태그: 맘스터치, 상품권, PC, 데스크프로, 9600X, 5060 Ti, 16GB, M.2 512GB
 https://event.danawa.com/stcoma_261216</description>
       <category>PC/IT</category>
       <dropradar:eventName>STCOM 데스크프로 PC A96N56Ti 9600X 5060 Ti (16GB, M.2 512GB) 룰렛!</dropradar:eventName>
@@ -249,7 +257,7 @@ https://event.danawa.com/stcoma_261216</description>
       <dropradar:endDate>2026-12-22</dropradar:endDate>
       <dropradar:announceDate>2026-12-23</dropradar:announceDate>
       <dropradar:prizeName>맘스터치 상품권 2만원권 5 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>맘스터치, 상품권, PC, 데스크프로, 9600X, 5060 Ti, 16GB, M.2 512GB</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -266,6 +274,7 @@ https://event.danawa.com/stcoma_261216</description>
 경품명: 네이버페이 포인트 1만원권 10 명
 출처: 다나와
 태그: 룰렛
+검색태그: 네이버페이, 포인트, GIGABYTE, 라데온, RX 9070, GRE, OC, D6
 https://event.danawa.com/jcha_261216</description>
       <category>PC/IT</category>
       <dropradar:eventName>GIGABYTE 라데온 RX 9070 GRE Gaming OC D6 12GB 제이씨현 룰렛!</dropradar:eventName>
@@ -273,7 +282,7 @@ https://event.danawa.com/jcha_261216</description>
       <dropradar:endDate>2026-12-22</dropradar:endDate>
       <dropradar:announceDate>2026-12-24</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 1만원권 10 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>네이버페이, 포인트, GIGABYTE, 라데온, RX 9070, GRE, OC, D6</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -314,6 +323,7 @@ https://event.danawa.com/seagate1_261217</description>
 경품명: 한국문화진흥 통합 모바일상품권 1만원권 10 명
 출처: 다나와
 태그: 퀴즈
+검색태그: 한국문화진흥 통합 모바일상품권, 1만원권, 상품권, 모바일, 통합
 https://event.danawa.com/sandisk1_261217</description>
       <category>PC/IT</category>
       <dropradar:eventName>Sandisk Optimus 5100 M.2 NVMe ox퀴즈 이벤트!</dropradar:eventName>
@@ -321,7 +331,7 @@ https://event.danawa.com/sandisk1_261217</description>
       <dropradar:endDate>2026-12-23</dropradar:endDate>
       <dropradar:announceDate>2026-12-24</dropradar:announceDate>
       <dropradar:prizeName>한국문화진흥 통합 모바일상품권 1만원권 10 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>한국문화진흥 통합 모바일상품권, 1만원권, 상품권, 모바일, 통합</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -410,6 +420,7 @@ https://event.danawa.com/zalmanc_261218</description>
 경품명: CU모바일상품권 1만원권 10 명
 출처: 다나와
 태그: 룰렛
+검색태그: CU모바일상품권, 상품권, 알파3 LX A36, 블랙, 룰렛
 https://event.danawa.com/zalmanb_261218</description>
       <category>PC/IT</category>
       <dropradar:eventName>잘만 ALPHA3 LX A36 (블랙) 룰렛!</dropradar:eventName>
@@ -417,7 +428,7 @@ https://event.danawa.com/zalmanb_261218</description>
       <dropradar:endDate>2026-12-24</dropradar:endDate>
       <dropradar:announceDate>2026-12-28</dropradar:announceDate>
       <dropradar:prizeName>CU모바일상품권 1만원권 10 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>CU모바일상품권, 상품권, 알파3 LX A36, 블랙, 룰렛</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -434,6 +445,7 @@ https://event.danawa.com/zalmanb_261218</description>
 경품명: CU 모바일 상품권 1만원권 10 명
 출처: 다나와
 태그: 룰렛
+검색태그: CU 모바일 상품권, 1만원권, 10 명
 https://event.danawa.com/zalmana_261218</description>
       <category>PC/IT</category>
       <dropradar:eventName>잘만 N30 백사십 (블랙) 룰렛!</dropradar:eventName>
@@ -441,7 +453,7 @@ https://event.danawa.com/zalmana_261218</description>
       <dropradar:endDate>2026-12-24</dropradar:endDate>
       <dropradar:announceDate>2026-12-28</dropradar:announceDate>
       <dropradar:prizeName>CU 모바일 상품권 1만원권 10 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>CU 모바일 상품권, 1만원권, 10 명</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -458,6 +470,7 @@ https://event.danawa.com/zalmana_261218</description>
 경품명: 네이버페이 포인트 1만원권 10 명
 출처: 다나와
 태그: 룰렛
+검색태그: 네이버페이, 포인트, 페이, 상품권
 https://event.danawa.com/seolina_261218</description>
       <category>PC/IT</category>
       <dropradar:eventName>Thermalright Assassin X 120 R Digital ARGB 서린 (화이트) 룰렛!</dropradar:eventName>
@@ -465,7 +478,7 @@ https://event.danawa.com/seolina_261218</description>
       <dropradar:endDate>2026-12-24</dropradar:endDate>
       <dropradar:announceDate>2026-12-28</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 1만원권 10 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>네이버페이, 포인트, 페이, 상품권</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -493,52 +506,76 @@ https://event.danawa.com/msi_lotto_261218</description>
       <dropradar:mergedGuids />
     </item>
     <item>
-      <title>[노스바유] 11월 구매왕+후기 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64523</link>
-      <guid isPermaLink="false">compuzone:64523</guid>
+      <title>PCCOOLER CPS LR360S (블랙) 제품찾기 이벤트!</title>
+      <link>https://event.danawa.com/ultimake1_261221</link>
+      <guid isPermaLink="false">danawa:ultimake1_261221</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
       <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [노스바유] 11월 구매왕+후기 이벤트
-시작일: 2026-11-16
+      <description>이벤트명: PCCOOLER CPS LR360S (블랙) 제품찾기 이벤트!
+시작일: 2026-12-21
 종료일: 2026-12-27
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-태그: 구매필요
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64523</description>
+발표일: 2026-12-28
+경품명: 네이버페이 포인트 2만원권 5 명
+출처: 다나와
+태그: 퀴즈
+https://event.danawa.com/ultimake1_261221</description>
       <category>PC/IT</category>
-      <dropradar:eventName>[노스바유] 11월 구매왕+후기 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-11-16</dropradar:startDate>
+      <dropradar:eventName>PCCOOLER CPS LR360S (블랙) 제품찾기 이벤트!</dropradar:eventName>
+      <dropradar:startDate>2026-12-21</dropradar:startDate>
       <dropradar:endDate>2026-12-27</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
+      <dropradar:announceDate>2026-12-28</dropradar:announceDate>
+      <dropradar:prizeName>네이버페이 포인트 2만원권 5 명</dropradar:prizeName>
       <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
+      <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
     <item>
-      <title>MSI EdgeXpert 런칭 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64976</link>
-      <guid isPermaLink="false">compuzone:64976</guid>
+      <title>PCCOOLER CPS RT620 PRO 카본스틸 (블랙) 룰렛!</title>
+      <link>https://event.danawa.com/ultimakea_261221</link>
+      <guid isPermaLink="false">danawa:ultimakea_261221</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
       <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: MSI EdgeXpert 런칭 이벤트
-시작일: 2026-11-20
-종료일: 2026-12-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-태그: 구매필요
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64976</description>
+      <description>이벤트명: PCCOOLER CPS RT620 PRO 카본스틸 (블랙) 룰렛!
+시작일: 2026-12-21
+종료일: 2026-12-27
+발표일: 2026-12-28
+경품명: 네이버페이 포인트 2만원권 5 명
+출처: 다나와
+태그: 룰렛
+https://event.danawa.com/ultimakea_261221</description>
       <category>PC/IT</category>
-      <dropradar:eventName>MSI EdgeXpert 런칭 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-11-20</dropradar:startDate>
-      <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
+      <dropradar:eventName>PCCOOLER CPS RT620 PRO 카본스틸 (블랙) 룰렛!</dropradar:eventName>
+      <dropradar:startDate>2026-12-21</dropradar:startDate>
+      <dropradar:endDate>2026-12-27</dropradar:endDate>
+      <dropradar:announceDate>2026-12-28</dropradar:announceDate>
+      <dropradar:prizeName>네이버페이 포인트 2만원권 5 명</dropradar:prizeName>
       <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids>compuzone:64605</dropradar:mergedGuids>
+      <dropradar:status>complete</dropradar:status>
+      <dropradar:mergedGuids />
+    </item>
+    <item>
+      <title>GIGABYTE 라데온 AI PRO R9700 AI TOP D6 32GB 제이씨현 룰렛!</title>
+      <link>https://event.danawa.com/jcha_261221</link>
+      <guid isPermaLink="false">danawa:jcha_261221</guid>
+      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <description>이벤트명: GIGABYTE 라데온 AI PRO R9700 AI TOP D6 32GB 제이씨현 룰렛!
+시작일: 2026-12-21
+종료일: 2026-12-27
+발표일: 2026-12-28
+경품명: 네이버페이 포인트 1만원권 10 명
+출처: 다나와
+태그: 룰렛
+https://event.danawa.com/jcha_261221</description>
+      <category>PC/IT</category>
+      <dropradar:eventName>GIGABYTE 라데온 AI PRO R9700 AI TOP D6 32GB 제이씨현 룰렛!</dropradar:eventName>
+      <dropradar:startDate>2026-12-21</dropradar:startDate>
+      <dropradar:endDate>2026-12-27</dropradar:endDate>
+      <dropradar:announceDate>2026-12-28</dropradar:announceDate>
+      <dropradar:prizeName>네이버페이 포인트 1만원권 10 명</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>complete</dropradar:status>
+      <dropradar:mergedGuids />
     </item>
     <item>
       <title>PNY, HP 메모리카드&amp;USB 페이백 이벤트</title>
@@ -547,69 +584,22 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64976</descrip
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
       <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
       <description>이벤트명: PNY, HP 메모리카드&amp;USB 페이백 이벤트
-시작일: 2026-11-30
-종료일: 2026-12-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64758</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>PNY, HP 메모리카드&amp;USB 페이백 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-11-30</dropradar:startDate>
-      <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids>compuzone:64744, compuzone:64754, compuzone:64801</dropradar:mergedGuids>
-    </item>
-    <item>
-      <title>[서울전기] 12월 이용후기 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64644</link>
-      <guid isPermaLink="false">compuzone:64644</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [서울전기] 12월 이용후기 이벤트
 시작일: 2026-12-01
 종료일: 2026-12-31
 발표일: 추적중
-경품명: 추적중
+경품명: 5% 페이백
 출처: 컴퓨존
-태그: 후기, 구매필요
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64644</description>
+검색태그: HP, PNY, 메모리카드, USB, 페이백, 사은품, PC, 노트북
+https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64758</description>
       <category>PC/IT</category>
-      <dropradar:eventName>[서울전기] 12월 이용후기 이벤트</dropradar:eventName>
+      <dropradar:eventName>PNY, HP 메모리카드&amp;USB 페이백 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-12-01</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:announceDate />
+      <dropradar:prizeName>5% 페이백</dropradar:prizeName>
+      <dropradar:searchTags>HP, PNY, 메모리카드, USB, 페이백, 사은품, PC, 노트북</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>ACER AI 워크스테이션 런칭 기념 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=62815</link>
-      <guid isPermaLink="false">compuzone:62815</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: ACER AI 워크스테이션 런칭 기념 이벤트
-시작일: 2026-08-05
-종료일: 2026-12-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-태그: 후기, 구매필요
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=62815</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>ACER AI 워크스테이션 런칭 기념 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-08-05</dropradar:startDate>
-      <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
+      <dropradar:mergedGuids>compuzone:64744, compuzone:64754, compuzone:64801</dropradar:mergedGuids>
     </item>
     <item>
       <title>레노버 Yoga x RTX Spark 사은품 이벤트</title>
@@ -618,19 +608,20 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=62815</descrip
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
       <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
       <description>이벤트명: 레노버 Yoga x RTX Spark 사은품 이벤트
-시작일: 2026-10-20
+시작일: 2026-11-26
 종료일: 2026-12-31
 발표일: 추적중
-경품명: 추적중
+경품명: RTX Spark 노트북
 출처: 컴퓨존
+검색태그: RTX Spark, 노트북, 사은품, AI, AI 스토어, AI 조립PC, SD
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64829</description>
       <category>PC/IT</category>
       <dropradar:eventName>레노버 Yoga x RTX Spark 사은품 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-10-20</dropradar:startDate>
+      <dropradar:startDate>2026-11-26</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:announceDate />
+      <dropradar:prizeName>RTX Spark 노트북</dropradar:prizeName>
+      <dropradar:searchTags>RTX Spark, 노트북, 사은품, AI, AI 스토어, AI 조립PC, SD</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids>compuzone:64027</dropradar:mergedGuids>
     </item>
@@ -644,136 +635,18 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64829</descrip
 시작일: 2026-11-20
 종료일: 2026-12-31
 발표일: 추적중
-경품명: 추적중
+경품명: 고용량 멀티탭
 출처: 컴퓨존
 태그: 구매필요
+검색태그: 고용량 멀티탭, 멀티탭, 연말, 특가, C 라인업, HP, 크리스마스, RTX SPARK
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64590</description>
       <category>PC/IT</category>
       <dropradar:eventName>[아이정] 연말 한정 고용량 멀티탭 특가</dropradar:eventName>
       <dropradar:startDate>2026-11-20</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>[이지마운트] 구매후기 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=60654</link>
-      <guid isPermaLink="false">compuzone:60654</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [이지마운트] 구매후기 이벤트
-시작일: 2026-02-02
-종료일: 2026-12-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-태그: 구매필요
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=60654</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>[이지마운트] 구매후기 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-02-02</dropradar:startDate>
-      <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>[SKIL] 스킬 4V 전동드라이버 리뷰 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64819</link>
-      <guid isPermaLink="false">compuzone:64819</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [SKIL] 스킬 4V 전동드라이버 리뷰 이벤트
-시작일: 2026-12-07
-종료일: 2026-12-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-태그: 후기, 구매필요
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64819</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>[SKIL] 스킬 4V 전동드라이버 리뷰 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-12-07</dropradar:startDate>
-      <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>[신성전기산업] 멀티탭 12월 구매왕 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64694</link>
-      <guid isPermaLink="false">compuzone:64694</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [신성전기산업] 멀티탭 12월 구매왕 이벤트
-시작일: 2026-12-01
-종료일: 2026-12-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-태그: 구매필요
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64694</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>[신성전기산업] 멀티탭 12월 구매왕 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-12-01</dropradar:startDate>
-      <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>Anyzone 케이블/젠더 8월 이용후기&amp;특가 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=62825</link>
-      <guid isPermaLink="false">compuzone:62825</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: Anyzone 케이블/젠더 8월 이용후기&amp;특가 이벤트
-시작일: 2026-11-01
-종료일: 2026-12-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-태그: 후기
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=62825</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>Anyzone 케이블/젠더 8월 이용후기&amp;특가 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-11-01</dropradar:startDate>
-      <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>보쉬 30pcs 수공구 증정 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=63907</link>
-      <guid isPermaLink="false">compuzone:63907</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: 보쉬 30pcs 수공구 증정 이벤트
-시작일: 2026-10-12
-종료일: 2026-12-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=63907</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>보쉬 30pcs 수공구 증정 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-10-12</dropradar:startDate>
-      <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:announceDate />
+      <dropradar:prizeName>고용량 멀티탭</dropradar:prizeName>
+      <dropradar:searchTags>고용량 멀티탭, 멀티탭, 연말, 특가, C 라인업, HP, 크리스마스, RTX SPARK</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -787,40 +660,18 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=63907</descrip
 시작일: 2026-11-23
 종료일: 2026-12-31
 발표일: 추적중
-경품명: 추적중
+경품명: SD 연말엔 더 빠르게
 출처: 컴퓨존
 태그: 구매필요
+검색태그: SD, 연말, 빠르게, 스토어, 서비스
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64373</description>
       <category>PC/IT</category>
       <dropradar:eventName>[Sandisk] 샌디스크 통합 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-11-23</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>[DJI] HOLIDAY FESTA</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64786</link>
-      <guid isPermaLink="false">compuzone:64786</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [DJI] HOLIDAY FESTA
-시작일: 2026-11-30
-종료일: 2026-12-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64786</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>[DJI] HOLIDAY FESTA</dropradar:eventName>
-      <dropradar:startDate>2026-11-30</dropradar:startDate>
-      <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:announceDate />
+      <dropradar:prizeName>SD 연말엔 더 빠르게</dropradar:prizeName>
+      <dropradar:searchTags>SD, 연말, 빠르게, 스토어, 서비스</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -834,40 +685,18 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64786</descrip
 시작일: 2026-12-02
 종료일: 2026-12-31
 발표일: 추적중
-경품명: 추적중
+경품명: HP 비즈니스 AI PC 기획전
 출처: 컴퓨존
 태그: 구매필요
+검색태그: HP, AI, PC, 기획전, 비즈니스
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64868</description>
       <category>PC/IT</category>
       <dropradar:eventName>[애니존] 쿠폰&amp;구매왕 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-12-02</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>[필립스] 프리젠터 10% 할인 쿠폰 증정 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=61832</link>
-      <guid isPermaLink="false">compuzone:61832</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [필립스] 프리젠터 10% 할인 쿠폰 증정 이벤트
-시작일: 2026-06-16
-종료일: 2026-12-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=61832</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>[필립스] 프리젠터 10% 할인 쿠폰 증정 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-06-16</dropradar:startDate>
-      <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:announceDate />
+      <dropradar:prizeName>HP 비즈니스 AI PC 기획전</dropradar:prizeName>
+      <dropradar:searchTags>HP, AI, PC, 기획전, 비즈니스</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -881,41 +710,18 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=61832</descrip
 시작일: 2026-10-01
 종료일: 2026-12-31
 발표일: 추적중
-경품명: 추적중
+경품명: HP 프린터 적립혜택
 출처: 컴퓨존
 태그: 구매필요
+검색태그: HP, 프린터, 적립혜택
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=63484</description>
       <category>PC/IT</category>
       <dropradar:eventName>[LANStar] 작업템 PICK - 4분기 기획전</dropradar:eventName>
       <dropradar:startDate>2026-10-01</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>MBF&amp;디옵텍 구매왕 포토후기 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=63874</link>
-      <guid isPermaLink="false">compuzone:63874</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: MBF&amp;디옵텍 구매왕 포토후기 이벤트
-시작일: 2026-10-01
-종료일: 2026-12-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-태그: 구매필요
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=63874</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>MBF&amp;디옵텍 구매왕 포토후기 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-10-01</dropradar:startDate>
-      <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:announceDate />
+      <dropradar:prizeName>HP 프린터 적립혜택</dropradar:prizeName>
+      <dropradar:searchTags>HP, 프린터, 적립혜택</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -929,17 +735,18 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=63874</descrip
 시작일: 2026-11-01
 종료일: 2026-12-31
 발표일: 추적중
-경품명: 추적중
+경품명: HP 비즈니스 AI PC 기획전
 출처: 컴퓨존
 태그: 구매필요
+검색태그: 오디오시너지, 특가, 구매왕, HP, C 라인업, 노트북, AMD PC 혜택, ASUS PC 특가
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64356</description>
       <category>PC/IT</category>
       <dropradar:eventName>[오디오시너지] 특가&amp;구매왕 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-11-01</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:announceDate />
+      <dropradar:prizeName>HP 비즈니스 AI PC 기획전</dropradar:prizeName>
+      <dropradar:searchTags>오디오시너지, 특가, 구매왕, HP, C 라인업, 노트북, AMD PC 혜택, ASUS PC 특가</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -953,16 +760,17 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64356</descrip
 시작일: 2026-12-01
 종료일: 2026-12-31
 발표일: 추적중
-경품명: 추적중
+경품명: 백팩
 출처: 컴퓨존
+검색태그: 백팩, 한컴, HUNTER, COEM, 컴퓨터백팩, 백팩증정
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64802</description>
       <category>PC/IT</category>
       <dropradar:eventName>한컴 × HUNTER 한컴 COEM 2024 백팩 증정 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-12-01</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:announceDate />
+      <dropradar:prizeName>백팩</dropradar:prizeName>
+      <dropradar:searchTags>백팩, 한컴, HUNTER, COEM, 컴퓨터백팩, 백팩증정</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -976,64 +784,18 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64802</descrip
 시작일: 2026-12-01
 종료일: 2026-12-31
 발표일: 2027-01-05
-경품명: 추적중
+경품명: 네이버페이
 출처: 다나와
+검색태그: 네이버페이, 포인트, 페이, 상품권
 https://event.danawa.com/danawa1_261201</description>
       <category>PC/IT</category>
       <dropradar:eventName>다나와에서 인터넷 가입 상담만 받아도 네이버페이 5천원+최대 52만원</dropradar:eventName>
       <dropradar:startDate>2026-12-01</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
       <dropradar:announceDate>2027-01-05</dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>KTNF 사은품 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64960</link>
-      <guid isPermaLink="false">compuzone:64960</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: KTNF 사은품 이벤트
-시작일: 2026-12-03
-종료일: 2027-01-08
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64960</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>KTNF 사은품 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-12-03</dropradar:startDate>
-      <dropradar:endDate>2027-01-08</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>[GIGABYTE] AI TOP ATOM 리뷰 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64953</link>
-      <guid isPermaLink="false">compuzone:64953</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [GIGABYTE] AI TOP ATOM 리뷰 이벤트
-시작일: 2026-12-03
-종료일: 2027-01-08
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-태그: 후기, 구매필요
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64953</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>[GIGABYTE] AI TOP ATOM 리뷰 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-12-03</dropradar:startDate>
-      <dropradar:endDate>2027-01-08</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
+      <dropradar:prizeName>네이버페이</dropradar:prizeName>
+      <dropradar:searchTags>네이버페이, 포인트, 페이, 상품권</dropradar:searchTags>
+      <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
     <item>
@@ -1046,16 +808,17 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64953</descrip
 시작일: 2026-12-07
 종료일: 2027-01-08
 발표일: 추적중
-경품명: 추적중
+경품명: 모바일 신세계 상품권 3만원
 출처: 컴퓨존
+검색태그: 모바일 신세계 상품권, 3만원, ASUS 서버, 사은품
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64948</description>
       <category>PC/IT</category>
       <dropradar:eventName>ASUS 서버 사은품 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-12-07</dropradar:startDate>
       <dropradar:endDate>2027-01-08</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:announceDate />
+      <dropradar:prizeName>모바일 신세계 상품권 3만원</dropradar:prizeName>
+      <dropradar:searchTags>모바일 신세계 상품권, 3만원, ASUS 서버, 사은품</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -1107,6 +870,29 @@ https://event.danawa.com/2026hit2_261209</description>
       <dropradar:mergedGuids />
     </item>
     <item>
+      <title>2026 하반기 다나와 히트브랜드 첫번째 이벤트 스탬프를 모아라!</title>
+      <link>https://event.danawa.com/2026hit1_261209</link>
+      <guid isPermaLink="false">danawa:2026hit1_261209</guid>
+      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <description>이벤트명: 2026 하반기 다나와 히트브랜드 첫번째 이벤트 스탬프를 모아라!
+시작일: 2026-12-17
+종료일: 2027-01-16
+발표일: 2027-01-28
+경품명: Synology DS225+(하드미포함) 1 명 Creative XF1(정품) 1 명 MONTECH HS01 PRO BTF(화이트) 1 명 잘만 Alpha28(화이트) 1 명 EFM ipTIME BE5100plus 유무선공유기 1 명 AULA F108 Pro V2 유무선 기계식 모던 블랙(저소음 바다축) 1 명 darkFlash DFS99 유무선 기계식(M
+출처: 다나와
+https://event.danawa.com/2026hit1_261209</description>
+      <category>PC/IT</category>
+      <dropradar:eventName>2026 하반기 다나와 히트브랜드 첫번째 이벤트 스탬프를 모아라!</dropradar:eventName>
+      <dropradar:startDate>2026-12-17</dropradar:startDate>
+      <dropradar:endDate>2027-01-16</dropradar:endDate>
+      <dropradar:announceDate>2027-01-28</dropradar:announceDate>
+      <dropradar:prizeName>Synology DS225+(하드미포함) 1 명 Creative XF1(정품) 1 명 MONTECH HS01 PRO BTF(화이트) 1 명 잘만 Alpha28(화이트) 1 명 EFM ipTIME BE5100plus 유무선공유기 1 명 AULA F108 Pro V2 유무선 기계식 모던 블랙(저소음 바다축) 1 명 darkFlash DFS99 유무선 기계식(M</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>complete</dropradar:status>
+      <dropradar:mergedGuids />
+    </item>
+    <item>
       <title>[HP파트너 디씨씨앤피] HP프린터 연말연시 적립금 혜택</title>
       <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64584</link>
       <guid isPermaLink="false">compuzone:64584</guid>
@@ -1116,133 +902,18 @@ https://event.danawa.com/2026hit2_261209</description>
 시작일: 2026-11-23
 종료일: 2027-01-23
 발표일: 추적중
-경품명: 추적중
+경품명: HP프린터 적립혜택!
 출처: 컴퓨존
 태그: 후기, 구매필요
+검색태그: HP프린터, 적립혜택, 디씨씨앤피, 연말연시, 프린터, 사은품
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64584</description>
       <category>PC/IT</category>
       <dropradar:eventName>[HP파트너 디씨씨앤피] HP프린터 연말연시 적립금 혜택</dropradar:eventName>
       <dropradar:startDate>2026-11-23</dropradar:startDate>
       <dropradar:endDate>2027-01-23</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>HP ZBook 8 G2a 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65101</link>
-      <guid isPermaLink="false">compuzone:65101</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: HP ZBook 8 G2a 이벤트
-시작일: 2026-12-08
-종료일: 2027-01-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-태그: 후기, 구매필요
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65101</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>HP ZBook 8 G2a 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-12-08</dropradar:startDate>
-      <dropradar:endDate>2027-01-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids>compuzone:64932, compuzone:65012</dropradar:mergedGuids>
-    </item>
-    <item>
-      <title>Dell x AMD 서버 사은품 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65016</link>
-      <guid isPermaLink="false">compuzone:65016</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: Dell x AMD 서버 사은품 이벤트
-시작일: 2026-12-02
-종료일: 2027-01-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65016</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>Dell x AMD 서버 사은품 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-12-02</dropradar:startDate>
-      <dropradar:endDate>2027-01-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids>compuzone:64926</dropradar:mergedGuids>
-    </item>
-    <item>
-      <title>[레노버] 씽크스테이션 P5 구매시 25만원 할인쿠폰 증정 이벤</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64940</link>
-      <guid isPermaLink="false">compuzone:64940</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [레노버] 씽크스테이션 P5 구매시 25만원 할인쿠폰 증정 이벤
-시작일: 2026-12-02
-종료일: 2027-01-31
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64940</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>[레노버] 씽크스테이션 P5 구매시 25만원 할인쿠폰 증정 이벤</dropradar:eventName>
-      <dropradar:startDate>2026-12-02</dropradar:startDate>
-      <dropradar:endDate>2027-01-31</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>[와룡물산] 폴딩 카트 대량 구매 사은품 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=62807</link>
-      <guid isPermaLink="false">compuzone:62807</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [와룡물산] 폴딩 카트 대량 구매 사은품 이벤트
-시작일: 2026-08-01
-종료일: 2027-08-01
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=62807</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>[와룡물산] 폴딩 카트 대량 구매 사은품 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-08-01</dropradar:startDate>
-      <dropradar:endDate>2027-08-01</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>[Navee] 프리젠터 구매 사은품 이벤트</title>
-      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=63213</link>
-      <guid isPermaLink="false">compuzone:63213</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [Navee] 프리젠터 구매 사은품 이벤트
-시작일: 2026-09-01
-종료일: 2027-09-01
-발표일: 추적중
-경품명: 추적중
-출처: 컴퓨존
-https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=63213</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>[Navee] 프리젠터 구매 사은품 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-09-01</dropradar:startDate>
-      <dropradar:endDate>2027-09-01</dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:announceDate />
+      <dropradar:prizeName>HP프린터 적립혜택!</dropradar:prizeName>
+      <dropradar:searchTags>HP프린터, 적립혜택, 디씨씨앤피, 연말연시, 프린터, 사은품</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -1256,17 +927,18 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=63213</descrip
 시작일: 직접 확인 필요
 종료일: 직접 확인 필요
 발표일: 직접 확인 필요
-경품명: 직접 확인 필요
+경품명: 메신저백
 출처: 구글 뉴스(뉴스탭)
 태그: 구매필요
+검색태그: 메신저백, RTX 50 그래픽카드, 구매 후기
 https://news.google.com/rss/articles/CBMibEFVX3lxTFBlaVdjbVp5MEJBUmFNSXRfcXhmeHpaQVg0aGF3M2w5XzlhWWt3VFNxX3BHanAtMTJ0YXRWdTV0TmZYeWlzSGg4a2JMV01XTzRMWnZjYVBqMG9zMk10ellnN0tZRG9aM2M3NHpYZQ</description>
       <category>PC/IT</category>
       <dropradar:eventName>조텍 RTX 50 그래픽카드 구매 후기 남기면 메신저백 선착순 증정</dropradar:eventName>
-      <dropradar:startDate></dropradar:startDate>
-      <dropradar:endDate></dropradar:endDate>
-      <dropradar:announceDate></dropradar:announceDate>
-      <dropradar:prizeName>직접 확인 필요</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:startDate />
+      <dropradar:endDate />
+      <dropradar:announceDate />
+      <dropradar:prizeName>메신저백</dropradar:prizeName>
+      <dropradar:searchTags>메신저백, RTX 50 그래픽카드, 구매 후기</dropradar:searchTags>
       <dropradar:status>robots_blocked</dropradar:status>
       <dropradar:mergedGuids />
     </item>

@@ -91,7 +91,7 @@
     "ppomppu": {
       "delay": 2.0,
       "enabled": true,
-      "feed_url": "http://www.ppomppu.co.kr/rss.php?id=event2",
+      "feed_url": "https://www.ppomppu.co.kr/rss.php?id=event2",
       "max_posts": 15
     }
   },

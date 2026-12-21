@@ -1334,7 +1334,7 @@ def collect_ppomppu(cfg: dict, existing: dict, today: date) -> list[dict]:
     판정)를 적용하고, 퀴즈 정답 공유 같은 노이즈는 따로 거른다.
     """
     feed_url = cfg.get("feed_url",
-                       "http://www.ppomppu.co.kr/rss.php?id=event2")
+                       "https://www.ppomppu.co.kr/rss.php?id=event2")
     delay = cfg.get("delay", 2.0)
     max_posts = cfg.get("max_posts", 15)
     xml_text = fetch(feed_url, delay=delay)
