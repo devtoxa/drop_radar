@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """DropRadar 경품 이벤트 RSS 수집기.
 
-구글 뉴스·빙 뉴스 검색 RSS를 주력으로, 정상 동작하는 다나와 이벤트를 함께 모아
+구글 뉴스·빙 뉴스 검색 RSS를 주력으로, 다나와 이벤트와 뽐뿌 이벤트게시판
+RSS를 함께 모아
 docs/rss.xml, docs/feeds/<category>.xml, docs/data.json 을 생성한다.
 (컴퓨존·퀘이사존 파서는 남아 있지만 config에서 비활성화돼 있다.)
 Python 표준 라이브러리만 사용한다.
@@ -1314,12 +1315,90 @@ def collect_bing_news(cfg: dict, existing: dict, today: date) -> list[dict]:
                    + "&format=rss&setlang=ko&cc=KR&qft=interval%3D%227%22"))
 
 
+# 뽐뿌 이벤트게시판 사용자 게시글 중 이벤트 안내가 아닌 노이즈.
+# 매일 올라오는 퀴즈 정답 공유 글이 대표적이다.
+PPOMPPU_NOISE_PATTERNS = [
+    r"무퀴즈\s*정답",
+    r"퀴즈\s*정답\s*(공유|공개)?\s*$",
+    r"정답\s*공유",
+]
+
+
+def collect_ppomppu(cfg: dict, existing: dict, today: date) -> list[dict]:
+    """뽐뿌 이벤트게시판 RSS 수집기.
+
+    robots.txt(User-agent: *)가 /rss.php를 막지 않는 것을 확인했고,
+    fetch()가 매번 robots를 검사한다. 게시글 상세 페이지는 열지 않고
+    RSS 제목·설명만 쓴다(링크는 게시판 글로 남는다). 사용자 게시글이라
+    품질 편차가 있어 뉴스 소스와 같은 필터(체험단·경품 신호·실제 응모
+    판정)를 적용하고, 퀴즈 정답 공유 같은 노이즈는 따로 거른다.
+    """
+    feed_url = cfg.get("feed_url",
+                       "http://www.ppomppu.co.kr/rss.php?id=event2")
+    delay = cfg.get("delay", 2.0)
+    max_posts = cfg.get("max_posts", 15)
+    xml_text = fetch(feed_url, delay=delay)
+    try:
+        root = ET.fromstring(xml_text)
+    except ET.ParseError:
+        root = ET.fromstring(re.sub(
+            r"&(?!amp;|lt;|gt;|quot;|apos;|#)", "&amp;", xml_text))
+    items = []
+    seen_guids = set()
+    for node in root.findall("./channel/item")[:max_posts]:
+        title = (node.findtext("title") or "").strip()
+        link = (node.findtext("link") or "").strip()
+        description = clean_text(node.findtext("description") or "")
+        if not title or not link:
+            continue
+        if is_excluded(title):
+            continue
+        if any(re.search(p, title) for p in PPOMPPU_NOISE_PATTERNS):
+            continue
+        if is_trial_event_text(title, description):
+            continue
+        post_no = urllib.parse.parse_qs(
+            urllib.parse.urlsplit(link).query).get("no", [""])[0]
+        guid = make_guid("ppomppu", post_no, link)
+        if guid in seen_guids:
+            continue
+        if guid not in existing and not has_prize_potential(
+                title, description):
+            continue
+        seen_guids.add(guid)
+        start, end, announce = extract_event_dates(
+            f"{title} {description}", today)
+        prize = extract_prize_name(f"{title} {description}")
+        old = existing.get(guid)
+        content = content_excerpt(description)
+        if old:
+            start = start or parse_date(old.get("start_date") or "")
+            end = end or parse_date(old.get("end_date") or "")
+            announce = announce or parse_date(old.get("announce_date") or "")
+            prize = prize or old.get("prize", "")
+            content = merge_content_text(
+                old.get("content", ""), content, CONTENT_MAX_CHARS)
+            if not description:
+                description = old.get("description", "")
+        item = new_item("ppomppu", "뽐뿌 이벤트게시판", post_no, title, link,
+                        start, end, announce, prize=prize,
+                        default_category="etc", description=description,
+                        content=content)
+        # 신규 항목은 실제 응모 신호가 있는 것만 받는다(뉴스 소스와 동일).
+        if guid not in existing and not judge_is_event(item)[0]:
+            continue
+        items.append(item)
+    log(f"[ppomppu] 이벤트게시판 RSS: {len(items)}건")
+    return items
+
+
 COLLECTORS = {
     "danawa": collect_danawa,
     "quasarzone": collect_quasarzone,
     "compuzone": collect_compuzone,
     "google_news": collect_google_news,
     "bing_news": collect_bing_news,
+    "ppomppu": collect_ppomppu,
 }
 
 

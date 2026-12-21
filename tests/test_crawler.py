@@ -679,6 +679,30 @@ class ContentTest(unittest.TestCase):
             len(items[0]["description"]) + len(items[0]["content"]),
             crawler.CONTENT_MAX_CHARS)
 
+    def test_ppomppu_rss_filters_noise_and_trial(self):
+        rss = """<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0"><channel>
+<item><title>[KGM] 렉스턴 이름 맞추면 사은품 증정 이벤트</title>
+<link>http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108661</link>
+<description>참여 방법: 비밀 댓글로 정답 남기면 참여 됩니다 이벤트 기간: 12월 18일부터 12월 28일까지 당첨자 발표: 12월 29일 경품: 상품권</description></item>
+<item><title>[무신사] 12/20 무퀴즈 정답</title>
+<link>http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108658</link>
+<description>정답: 스트레스</description></item>
+<item><title>신제품 체험단 모집 경품 이벤트</title>
+<link>http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108650</link>
+<description>체험단 신청하면 추첨으로 경품 증정</description></item>
+</channel></rss>"""
+        original_fetch = crawler.fetch
+        crawler.fetch = lambda url, **kw: rss
+        try:
+            items = crawler.collect_ppomppu({"delay": 0}, {}, TODAY)
+        finally:
+            crawler.fetch = original_fetch
+        self.assertEqual(len(items), 1)
+        self.assertEqual(items[0]["guid"], "ppomppu:108661")
+        self.assertEqual(items[0]["source_key"], "ppomppu")
+        self.assertEqual(items[0]["end_date"], "2026-12-28")
+
     def test_danawa_stores_detail_excerpt(self):
         list_html = """<table><tr><td>진행중</td><td>주최</td><td>이벤트</td>
 <td>테스트 경품 이벤트</td><td>2026-12-18 ~ 2026-12-28</td>
