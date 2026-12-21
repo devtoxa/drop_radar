@@ -5045,7 +5045,7 @@ class FavoritesView extends StatelessWidget {
                             for (final e in attention) _row(context, e, today),
                             _sectionHeader(
                               context,
-                              '즐겨찾기',
+                              '정상',
                               normal.length,
                               attention: false,
                             ),
