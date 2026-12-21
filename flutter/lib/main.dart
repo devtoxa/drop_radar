@@ -2392,7 +2392,7 @@ class HelpPage extends StatelessWidget {
             '앱을 열면 Search가 메인으로 먼저 나옵니다. 하단 탭은 Search·캘린더·즐겨찾기이고, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 상단 검색 영역 아래에 이벤트 목록이 바로 이어집니다. 상단 DropRadar 로고를 누르면 Search 메인으로 돌아가 검색·필터가 초기화됩니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
           ]),
           _section('Search 사용법', Icons.search, const [
-            '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
+            '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색창 아래에는 관리자 봇 설정에서 켜진 수집 출처가 작은 글씨로 표시됩니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
             '타이핑하는 동안에는 목록이 바뀌지 않습니다. 엔터를 치거나 검색 버튼을 누르면 그때 검색 결과로 넘어갑니다. 검색은 먼저 키워드가 경품명·이벤트명 등에 정확히 일치하는 항목을 찾습니다. 정확히 일치하는 결과가 없으면 검색 태그·동의어·글자 유사도로 비슷한 항목을 찾아 "비슷한 검색 결과"라고 표시해 보여줍니다. 단, 카테고리나 즐겨찾기 필터가 걸린 상태에서는 비슷한 결과를 띄우지 않습니다. "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
             '아래 페이지 번호로 넘기며 봅니다(페이지당 8개). 각 행 아래에는 조회수와 즐겨찾기 수가 작은 숫자로 표시됩니다. 행을 누르면 조회 1회가 기록되고 이동 확인 후 원본 이벤트 페이지가 열립니다. 기간은 모바일에서도 시작·마감·발표 세 줄로 년도까지 표시됩니다(예: 시작: 2026.12.21). 날짜가 없는 줄은 색상 칸 안의 흰색 ?/!와 함께 추적중 또는 직접 확인 필요로 표시됩니다.',
@@ -2526,10 +2526,42 @@ class _SearchViewState extends State<SearchView> {
   Map<String, int>? _viewCounts;
   Map<String, int>? _favoriteCounts;
 
+  // 검색창 아래 수집 출처: 관리자 봇 설정에서 켜진 소스만 표시한다.
+  // 설정을 못 읽으면 기본 켜진 소스로 표시한다.
+  static const _sourceLabels = {
+    'bing_news': '빙 뉴스',
+    'danawa': '다나와',
+    'compuzone': '컴퓨존',
+    'ppomppu': '뽐뿌 이벤트게시판',
+  };
+  List<String> _enabledSourceLabels = _sourceLabels.values.toList();
+
   @override
   void initState() {
     super.initState();
     _loadCounts();
+    _loadSources();
+  }
+
+  Future<void> _loadSources() async {
+    if (!supabaseConfigured) return;
+    try {
+      await ensureSupabase();
+      final rows = await supabase.from('bot_settings').select('key,value');
+      final values = <String, bool>{
+        for (final r in rows)
+          if (r['key'] is String) r['key'] as String: r['value'] == true,
+      };
+      if (!mounted) return;
+      setState(() {
+        _enabledSourceLabels = [
+          for (final e in _sourceLabels.entries)
+            if (values['source_${e.key}_enabled'] == true) e.value,
+        ];
+      });
+    } catch (_) {
+      // 설정을 못 읽으면 기본 켜진 소스 목록을 그대로 표시한다.
+    }
   }
 
   @override
@@ -2663,6 +2695,13 @@ class _SearchViewState extends State<SearchView> {
                         TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
               ),
             ],
+          ),
+          const SizedBox(height: 8),
+          Text(
+            _enabledSourceLabels.isEmpty
+                ? '수집 출처: 없음'
+                : '수집 출처: ${_enabledSourceLabels.join(' · ')}',
+            style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
           ),
           const SizedBox(height: 14),
           if (q.isNotEmpty)
