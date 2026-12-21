@@ -6968,22 +6968,18 @@ class _RadarPainter extends CustomPainter {
       }
     }
 
-    // 이벤트 마커: 사각형 3색, 스캔이 지나갈 때 진하게.
+    // 이벤트 마커: 사각형 3색. 마커는 고정 위치·고정 크기로 표시하고
+    // 스캔 파동이 지나가도 흔들리거나 커지지 않게 한다.
     // 오늘 마커가 많으면 크기를 줄여 격자 간격 안에서 겹치지 않게 한다.
     final todayCount = markers.where((m) => m.daysLeft == 0).length;
     for (final m in markers) {
       final pos = m.position(plotRect);
-      // 사각형 파동이 마커 위치를 지날 때 강조한다.
-      final phase = (sweepAngle / (2 * math.pi)) % 1.0;
-      final pulseFraction = 0.08 + phase * 0.87;
-      final diff = (m.fraction - pulseFraction).abs();
-      final glow = math.exp(-diff * 7); // 파동이 지날 때 1, 멀어지면 0
       final isSelected = selected != null && m.event.id == selected!.event.id;
-      final alpha = (0.65 + 0.35 * glow).clamp(0.0, 1.0);
+      const alpha = 1.0;
       final markerSize = favoriteIds.contains(m.event.id)
-          ? 17.0 + 5.0 * glow
+          ? 17.0
           : m.kind == null
-              ? 16.0 + 5.0 * glow
+              ? 16.0
               : m.daysLeft == 0
                   ? (todayCount > 36
                           ? 6.0
@@ -6991,9 +6987,8 @@ class _RadarPainter extends CustomPainter {
                               ? 7.5
                               : todayCount > 10
                                   ? 8.5
-                                  : 9.5) +
-                      3.0 * glow
-                  : 10.0 + 5.0 * glow;
+                                  : 9.5)
+                  : 10.0;
 
       if (isSelected) {
         canvas.drawRect(
