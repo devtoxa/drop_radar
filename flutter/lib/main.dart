@@ -6486,7 +6486,9 @@ class _RadarViewState extends State<RadarView>
                                           return;
                                         }
                                         setState(() {
-                                          _favoritesOnly = true;
+                                          // 즐겨찾기만 토글: 종류·날짜·
+                                          // 카테고리 구역 배치와 함께 동작한다.
+                                          _favoritesOnly = !_favoritesOnly;
                                           _selected = null;
                                         });
                                       },
