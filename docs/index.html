@@ -33,28 +33,26 @@
     box-shadow: 0 8px 30px rgba(0, 0, 0, .06);
     text-align: center;
   }
-  .features {
-    list-style: none;
-    margin: 1.5rem 0 0;
-    padding: 1.25rem 0 0;
-    border-top: 1px solid #f0f0f0;
-    display: flex;
-    flex-wrap: wrap;
-    gap: .5rem;
-    justify-content: center;
-  }
-  .features li {
-    background: #f2fbf5;
-    color: #0a7a3d;
-    border: 1px solid #d8f3e0;
-    border-radius: 999px;
-    padding: .35rem .85rem;
-    font-size: .85rem;
-    font-weight: 600;
-  }
-  .hint { margin: 1rem 0 0; color: #888; font-size: .85rem; }
   h1 { margin: 0; }
-  .logo { max-width: 420px; width: 100%; height: auto; }
+  .wordmark {
+    font-family: "Pretendard", -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+    font-size: 3rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #111;
+    text-decoration: none;
+  }
+  .wordmark span { color: #03c75a; }
+  .beta {
+    display: inline-block;
+    vertical-align: super;
+    background: #03c75a;
+    color: #fff;
+    font-size: .7rem;
+    font-weight: 700;
+    padding: .15rem .5rem;
+    border-radius: 999px;
+  }
   .logo-link {
     display: inline-block;
     cursor: pointer;
@@ -67,8 +65,6 @@
     outline: 2px solid #0f0f0f;
     outline-offset: 4px;
   }
-  .tagline { margin: 1rem 0 0; color: #555; font-size: 1rem; line-height: 1.6; }
-  .tagline strong { color: #2563eb; }
   .feeds {
     list-style: none;
     margin: 1.75rem 0 0;
@@ -106,14 +102,7 @@
 </head>
 <body>
 <main class="card">
-  <h1><a class="logo-link" href="app/" aria-label="DropRadar 경품 이벤트 앱으로 이동"><img class="logo" src="logo.svg" alt="DropRadar - 경품 이벤트"></a> <span style="display:inline-block;vertical-align:middle;background:#03c75a;color:#fff;font-size:.7rem;font-weight:700;padding:.15rem .5rem;border-radius:999px;">BETA</span></h1>
-  <p class="tagline">사람들이 좋아할 만한 <strong>경품 응모 이벤트</strong>를 모아 RSS로 제공합니다.<br>앱에서는 목록·타임라인·즐겨찾기로 볼 수 있고, 댓글·참여 체크도 할 수 있습니다. 수집 출처는 빙 뉴스·뽐뿌·다나와·컴퓨존입니다. RSS 총 피드수와 앱 게시글 수는 같고, 오늘 날짜는 종류 색 레이블 안에 *로 표시됩니다. 위 그림을 누르면 앱으로 이동합니다.</p>
-  <ul class="features">
-    <li>목록</li>
-    <li>타임라인 · 추적 / 총</li>
-    <li>즐겨찾기</li>
-    <li>오늘 날짜 * 표시</li>
-  </ul>
+  <h1><a class="logo-link wordmark" href="app/" aria-label="DropRadar 경품 이벤트 앱으로 이동">Drop<span>Radar</span></a> <span class="beta">BETA</span></h1>
   <ul class="feeds">
     <li><a class="rss" href="rss.xml" data-feed>통합 RSS</a></li>
     <li><a href="feeds/pc-it.xml" data-feed>PC/IT</a></li>
@@ -126,7 +115,6 @@
     <li><a href="feeds/etc.xml" data-feed>기타</a></li>
     <li><a href="data.json">전체 데이터</a></li>
   </ul>
-  <p class="hint">위 그림을 누르면 앱으로 이동합니다.</p>
   <p class="footer"><a href="privacy.html">개인정보처리방침</a> · <a href="https://github.com/devtoxa/drop_radar">GitHub</a> · <a href="https://youtu.be/2h_cSDLRL5Y">소개 영상</a> · <a href="https://blog.naver.com/dev_toxa/224523871785">블로그 소개 글</a></p>
 </main>
 <script>
