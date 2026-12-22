@@ -265,7 +265,8 @@ void main() {
     await tester.pump();
     expect(find.text('지난 즐겨찾기 이벤트'), findsNothing);
     expect(find.text('진행 중 즐겨찾기 이벤트'), findsOneWidget);
-    expect(find.textContaining('추적 1 / 총 1'), findsOneWidget);
+    // 총 건수는 숨김 토글과 무관하게 즐겨찾기 전체 건수와 같다.
+    expect(find.textContaining('추적 1 / 총 2'), findsOneWidget);
   });
 
   testWidgets('타임라인은 비로그인과 즐겨찾기 없음 안내를 표시한다', (tester) async {
