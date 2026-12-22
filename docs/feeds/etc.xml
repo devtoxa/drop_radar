@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/etc.xml</link>
     <description>기타 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Wed, 23 Dec 2026 08:34:56 +0900</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 08:54:40 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -13,6 +13,53 @@
       <width>144</width>
       <height>144</height>
     </image>
+    <item>
+      <title>인스타그램 친구태그 마스크 증정 이벤트</title>
+      <link>http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108680</link>
+      <guid isPermaLink="false">ppomppu:108680</guid>
+      <pubDate>Wed, 23 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-23T09:00:00+09:00</atom:updated>
+      <description>이벤트명: 인스타그램 친구태그 마스크 증정 이벤트
+시작일: 2026-12-21
+종료일: 2026-12-31
+발표일: 2027-01-05
+경품명: 추적중
+출처: 뽐뿌 이벤트게시판
+http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108680</description>
+      <category>기타</category>
+      <dropradar:eventName>인스타그램 친구태그 마스크 증정 이벤트</dropradar:eventName>
+      <dropradar:startDate>2026-12-21</dropradar:startDate>
+      <dropradar:endDate>2026-12-31</dropradar:endDate>
+      <dropradar:announceDate>2027-01-05</dropradar:announceDate>
+      <dropradar:prizeName>추적중</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>tracking</dropradar:status>
+      <dropradar:mergedGuids />
+    </item>
+    <item>
+      <title>[AI &amp; 퍼스펙티브] AI 에이전트에게 맡긴 후기와 설문, 법 위반일까</title>
+      <link>https://www.ntoday.co.kr/news/articleView.html</link>
+      <guid isPermaLink="false">bing_news:a7a2bbccaa9c53f2</guid>
+      <pubDate>Wed, 23 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-23T09:00:00+09:00</atom:updated>
+      <description>이벤트명: [AI &amp; 퍼스펙티브] AI 에이전트에게 맡긴 후기와 설문, 법 위반일까
+시작일: 추적중
+종료일: 추적중
+발표일: 추적중
+경품명: 추적중
+출처: 빙 뉴스(투데이신문)
+태그: 후기, 설문
+https://www.ntoday.co.kr/news/articleView.html</description>
+      <category>기타</category>
+      <dropradar:eventName>[AI &amp; 퍼스펙티브] AI 에이전트에게 맡긴 후기와 설문, 법 위반일까</dropradar:eventName>
+      <dropradar:startDate />
+      <dropradar:endDate />
+      <dropradar:announceDate />
+      <dropradar:prizeName>추적중</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>tracking</dropradar:status>
+      <dropradar:mergedGuids />
+    </item>
     <item>
       <title>NH농협손보, 홈페이지·모바일 앱 개편 기념 고객 감사 이벤트</title>
       <link>https://www.etnews.com/20261222000015</link>
