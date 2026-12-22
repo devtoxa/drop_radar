@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""중복 제거, -180~+180일 보관 범위 규칙, 파서 단위 테스트.
+"""중복 제거, -365~+365일 보관 범위 규칙, 파서 단위 테스트.
 
 실행: python3 -m unittest discover -s tests -v
 """
@@ -30,27 +30,27 @@ def make(title="테스트 경품 이벤트", guid="danawa:abc", end="2026-12-24"
 
 
 class RetentionTest(unittest.TestCase):
-    def test_past_180_days_included_on_boundary(self):
-        # 발표일 2026-12-28 기준 오늘-180일 경계까지 피드에 남는다.
+    def test_past_365_days_included_on_boundary(self):
+        # 발표일 2026-12-28 기준 오늘-365일 경계까지 피드에 남는다.
         item = make(announce="2026-12-28")
-        self.assertTrue(crawler.in_feed(item, date(2027, 6, 26)))
-        self.assertFalse(crawler.in_feed(item, date(2027, 6, 27)))
+        self.assertTrue(crawler.in_feed(item, date(2027, 12, 28)))
+        self.assertFalse(crawler.in_feed(item, date(2027, 12, 29)))
 
-    def test_future_180_days_included_on_boundary(self):
-        # 시작일이 오늘+180일이면 범위 안, +181일이면 범위 밖이다.
-        item = make(end="2027-06-25", announce="2027-06-27")
-        item["start_date"] = "2027-06-19"
+    def test_future_365_days_included_on_boundary(self):
+        # 시작일이 오늘+365일이면 범위 안, +366일이면 범위 밖이다.
+        item = make(end="2027-12-23", announce="2027-12-25")
+        item["start_date"] = "2027-12-21"
         self.assertTrue(crawler.in_archive_range(item, date(2026, 12, 21)))
-        item["start_date"] = "2027-06-20"
-        item["end_date"] = "2027-06-26"
-        item["announce_date"] = "2027-06-28"
+        item["start_date"] = "2027-12-22"
+        item["end_date"] = "2027-12-24"
+        item["announce_date"] = "2027-12-26"
         self.assertFalse(crawler.in_archive_range(item, date(2026, 12, 21)))
 
     def test_no_dates_uses_first_seen_range(self):
         item = make(announce=None, end=None, first_seen="2026-12-18")
         item["start_date"] = None
-        self.assertTrue(crawler.in_feed(item, date(2027, 6, 16)))
-        self.assertFalse(crawler.in_feed(item, date(2027, 6, 17)))
+        self.assertTrue(crawler.in_feed(item, date(2027, 12, 18)))
+        self.assertFalse(crawler.in_feed(item, date(2027, 12, 19)))
 
 
     def test_write_outputs_rss_count_matches_archive_count(self):

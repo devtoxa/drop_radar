@@ -73,13 +73,13 @@ void main() {
     // 지난 이벤트는 만료, 최근 발견한 날짜 미확인은 만료가 아니다.
     expect(isExpiredEvent(events[0], const {}, today), isTrue);
     expect(isExpiredEvent(events[2], const {}, today), isFalse);
-    // 발견 후 180일이 지나면 날짜 없는 항목도 만료다.
+    // 발견 후 365일이 지나면 날짜 없는 항목도 만료다.
     expect(
       isExpiredEvent(events[2], const {}, DateTime(2027, 1, 10)),
       isFalse,
     );
     expect(
-      isExpiredEvent(events[2], const {}, DateTime(2027, 6, 20)),
+      isExpiredEvent(events[2], const {}, DateTime(2027, 12, 22)),
       isTrue,
     );
   });
@@ -143,7 +143,7 @@ void main() {
     expect(filtered.filtered.last.id, 'past');
   });
 
-  test('표시 범위는 오늘 기준 -180일 ~ +180일이다', () {
+  test('표시 범위는 오늘 기준 -365일 ~ +365일이다', () {
     PrizeEvent event(String id, DateTime? end, {DateTime? pub}) => PrizeEvent(
           id: id,
           title: id,
@@ -156,13 +156,13 @@ void main() {
           status: 'complete',
         );
     final today = DateTime(2026, 12, 21);
-    expect(isInArchiveRange(event('past-edge', DateTime(2026, 6, 24)), today),
+    expect(isInArchiveRange(event('past-edge', DateTime(2025, 12, 21)), today),
         isTrue);
-    expect(isInArchiveRange(event('past-out', DateTime(2026, 6, 23)), today),
+    expect(isInArchiveRange(event('past-out', DateTime(2025, 12, 20)), today),
         isFalse);
-    expect(isInArchiveRange(event('future-edge', DateTime(2027, 6, 19)), today),
+    expect(isInArchiveRange(event('future-edge', DateTime(2027, 12, 21)), today),
         isTrue);
-    expect(isInArchiveRange(event('future-out', DateTime(2027, 6, 20)), today),
+    expect(isInArchiveRange(event('future-out', DateTime(2027, 12, 22)), today),
         isFalse);
     expect(
         isInArchiveRange(

@@ -74,9 +74,9 @@ const rssUrl = 'https://devtoxa.github.io/drop_radar/rss.xml';
 /// 앱은 RSS와 data.json을 합쳐 표시한다.
 const archiveUrl = 'https://devtoxa.github.io/drop_radar/data.json';
 
-/// 아카이브 보관·표시 범위: 오늘 기준 지난 180일 ~ 앞으로 180일.
+/// 아카이브 보관·표시 범위: 오늘 기준 지난 365일 ~ 앞으로 365일(-1년~+1년).
 /// 타임라인 최대 범위와 맞춘다. 범위 밖은 아카이브 정리 대상이다.
-const archiveRangeDays = 180;
+const archiveRangeDays = 365;
 
 bool get supabaseConfigured =>
     !supabaseUrl.startsWith('YOUR_') &&
@@ -878,7 +878,7 @@ List<PrizeEvent> parseArchiveEvents(String jsonText) {
   return events;
 }
 
-/// 오늘 기준 -180일 ~ +180일 표시 범위 안인지 판단한다.
+/// 오늘 기준 -365일 ~ +365일(-1년~+1년) 표시 범위 안인지 판단한다.
 /// 시작·마감·발표 중 하나라도 범위와 겹치면 범위 안이고,
 /// 날짜가 없으면 처음 발견일(pubDate)로 판단한다.
 bool isInArchiveRange(PrizeEvent e, [DateTime? today]) {
@@ -908,7 +908,7 @@ List<PrizeEvent> mergeArchiveEvents(
   List<PrizeEvent> archiveEvents,
 ) {
   final rssIds = {for (final e in rssEvents) e.id};
-  // 표시 범위는 오늘 기준 -180일 ~ +180일. 범위 밖은 정리 대상이라
+  // 표시 범위는 오늘 기준 -365일 ~ +365일. 범위 밖은 정리 대상이라
   // 앱 목록에도 표시하지 않는다.
   final events = [
     for (final e in rssEvents)
@@ -1026,7 +1026,7 @@ bool isExpiredEvent(PrizeEvent e, Set<String> feedIds, [DateTime? today]) {
   if (dates.isNotEmpty && dates.every((d) => isPastDate(d, today))) {
     return true;
   }
-  // 날짜가 없으면 처음 발견한 날(pubDate) + 180일이 지나야 만료다.
+  // 날짜가 없으면 처음 발견한 날(pubDate) + 365일이 지나야 만료다.
   // 아카이브에만 있는 최근 항목(경품명 미확인 등)을 만료로 보지 않는다.
   if (e.pubDate != null) {
     final now = DateTime.now();
@@ -4667,7 +4667,7 @@ class HelpPage extends StatelessWidget {
             '타임라인 탭은 즐겨찾기한 이벤트만 이벤트마다 한 줄 레이어로 표시합니다. 상단에 추적 건수 / 총 건수 형식(예: 추적 3 / 총 5)과 누락 건수(날짜가 없어 타임라인에 그릴 수 없는 건수)를 함께 표시하고, 날짜가 하나라도 있어 표현 가능한 이벤트만 행으로 보여줍니다. 목록 탭 검색·카테고리 필터와는 따로 동작합니다. 비로그인이거나 즐겨찾기가 없으면 안내 문구가 표시됩니다.',
             '날짜는 점으로만 표시합니다. 시작은 초록, 마감은 빨강, 발표는 파랑, 지난 날짜는 회색, 오늘 날짜 점에는 *를 표시합니다. 확정 구간은 검은 실선으로 잇고, 가이드선과 화살표는 없습니다.',
             '날짜를 모르는 점은 표시하지 않고 ?/!도 넣지 않습니다. 점선은 아직 추적 중인 미확인 구간만 오늘 이후 부분에 표시하며, 직접 확인 필요와 이미 지난 추적실패 구간은 점선으로 그리지 않습니다.',
-            '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 오늘 선은 화면 가운데에 고정되고, - / + 버튼으로 볼 수 있는 범위만 단계별로 확대·축소합니다. 기본값은 7일 구간이며 +를 누를수록 표시 구간이 넓어지고, 범위 밖 날짜 점은 표시하지 않으며 연결선은 범위 안에서만 그립니다. 행을 누르면 상세페이지로 이동합니다.',
+            '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 오늘 선은 화면 가운데에 고정되고, - / + 버튼으로 볼 수 있는 범위만 단계별로 확대·축소합니다. 기본값은 7일 구간이며 +를 누를수록 14·30·60·90·180·365·730일 단계로 표시 구간이 넓어져 최대 -1년~+1년까지 볼 수 있고, 범위 밖 날짜 점은 표시하지 않으며 연결선은 범위 안에서만 그립니다. 행을 누르면 상세페이지로 이동합니다.',
           ]),
           _dateColorSection(),
           _section('추적중·직접 확인 필요', Icons.help_outline, const [
@@ -6178,7 +6178,7 @@ class TimelineView extends StatefulWidget {
 }
 
 class _TimelineViewState extends State<TimelineView> {
-  static const _spanSteps = [7, 14, 30, 60, 90, 180];
+  static const _spanSteps = [7, 14, 30, 60, 90, 180, 365, 730]; // 최대 730일 = -1년~+1년
   static const _pageSize = 5;
   bool _hidePast = false; // 기본값: 지난 이벤트도 표시
   int _spanIndex = 0; // 기본 7일, +/-로 단계별 확대·축소

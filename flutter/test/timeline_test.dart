@@ -306,7 +306,7 @@ void main() {
 
   test('타임라인 범위를 바꿔도 오늘은 가운데에 고정된다', () {
     final today = DateTime(2026, 12, 21);
-    for (final span in [7, 14, 30, 90, 180]) {
+    for (final span in [7, 14, 30, 90, 180, 365, 730]) {
       final range = timelineSpanRange(span, today);
       expect(range.end.difference(today), today.difference(range.start));
       expect(range.end.difference(range.start).inDays, span);
@@ -362,7 +362,7 @@ void main() {
     expect(find.text(weekEnd), findsNothing);
     expect(find.text('30일'), findsOneWidget);
     // 구간을 넓혀도 오늘은 가운데에 고정된다.
-    for (final span in [7, 30, 90, 180]) {
+    for (final span in [7, 30, 90, 180, 365, 730]) {
       final r = timelineSpanRange(span, today);
       final day = DateTime(today.year, today.month, today.day);
       expect(r.end.difference(day), day.difference(r.start));
