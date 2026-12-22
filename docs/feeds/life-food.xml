@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/life-food.xml</link>
     <description>생활·식품 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Mon, 21 Dec 2026 16:36:24 +0900</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 10:34:48 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -13,6 +13,29 @@
       <width>144</width>
       <height>144</height>
     </image>
+    <item>
+      <title>[부산경제진흥원] 20분께 커피+케이크 세트 증정! BEST 지원사업 투표 이벤트!</title>
+      <link>http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108665</link>
+      <guid isPermaLink="false">ppomppu:108665</guid>
+      <pubDate>Tue, 22 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
+      <description>이벤트명: [부산경제진흥원] 20분께 커피+케이크 세트 증정! BEST 지원사업 투표 이벤트!
+시작일: 추적중
+종료일: 추적중
+발표일: 추적중
+경품명: 추적중
+출처: 뽐뿌 이벤트게시판
+http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108665</description>
+      <category>생활·식품</category>
+      <dropradar:eventName>[부산경제진흥원] 20분께 커피+케이크 세트 증정! BEST 지원사업 투표 이벤트!</dropradar:eventName>
+      <dropradar:startDate />
+      <dropradar:endDate />
+      <dropradar:announceDate />
+      <dropradar:prizeName>추적중</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>tracking</dropradar:status>
+      <dropradar:mergedGuids />
+    </item>
     <item>
       <title>연말연시 특별 모바일 출석체크</title>
       <link>https://event.danawa.com/dpg1_261218</link>

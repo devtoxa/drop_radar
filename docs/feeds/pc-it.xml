@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/pc-it.xml</link>
     <description>PC/IT 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Mon, 21 Dec 2026 16:36:24 +0900</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 10:34:48 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -13,6 +13,77 @@
       <width>144</width>
       <height>144</height>
     </image>
+    <item>
+      <title>COLORFUL BATTLE-AX B850M-PLUS S WIFI7 V14 도우정보 룰렛!</title>
+      <link>https://event.danawa.com/colorfula_261222</link>
+      <guid isPermaLink="false">danawa:colorfula_261222</guid>
+      <pubDate>Tue, 22 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
+      <description>이벤트명: COLORFUL BATTLE-AX B850M-PLUS S WIFI7 V14 도우정보 룰렛!
+시작일: 2026-12-22
+종료일: 2026-12-28
+발표일: 2026-12-29
+경품명: 네이버페이 포인트 1만원권 10 명
+출처: 다나와
+태그: 룰렛
+https://event.danawa.com/colorfula_261222</description>
+      <category>PC/IT</category>
+      <dropradar:eventName>COLORFUL BATTLE-AX B850M-PLUS S WIFI7 V14 도우정보 룰렛!</dropradar:eventName>
+      <dropradar:startDate>2026-12-22</dropradar:startDate>
+      <dropradar:endDate>2026-12-28</dropradar:endDate>
+      <dropradar:announceDate>2026-12-29</dropradar:announceDate>
+      <dropradar:prizeName>네이버페이 포인트 1만원권 10 명</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>complete</dropradar:status>
+      <dropradar:mergedGuids />
+    </item>
+    <item>
+      <title>ESSENCORE KLEVV CRAS C910G M.2 NVMe (500GB) 룰렛!</title>
+      <link>https://event.danawa.com/pineinfoa_261222</link>
+      <guid isPermaLink="false">danawa:pineinfoa_261222</guid>
+      <pubDate>Tue, 22 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
+      <description>이벤트명: ESSENCORE KLEVV CRAS C910G M.2 NVMe (500GB) 룰렛!
+시작일: 2026-12-22
+종료일: 2026-12-28
+발표일: 2026-12-29
+경품명: 네이버페이 포인트 1만원권 10 명
+출처: 다나와
+태그: 룰렛
+https://event.danawa.com/pineinfoa_261222</description>
+      <category>PC/IT</category>
+      <dropradar:eventName>ESSENCORE KLEVV CRAS C910G M.2 NVMe (500GB) 룰렛!</dropradar:eventName>
+      <dropradar:startDate>2026-12-22</dropradar:startDate>
+      <dropradar:endDate>2026-12-28</dropradar:endDate>
+      <dropradar:announceDate>2026-12-29</dropradar:announceDate>
+      <dropradar:prizeName>네이버페이 포인트 1만원권 10 명</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>complete</dropradar:status>
+      <dropradar:mergedGuids />
+    </item>
+    <item>
+      <title>보쉬 사은품 이벤트</title>
+      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65171</link>
+      <guid isPermaLink="false">compuzone:65171</guid>
+      <pubDate>Tue, 22 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
+      <description>이벤트명: 보쉬 사은품 이벤트
+시작일: 2026-12-22
+종료일: 2027-02-28
+발표일: 추적중
+경품명: 추적중
+출처: 컴퓨존
+https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65171</description>
+      <category>PC/IT</category>
+      <dropradar:eventName>보쉬 사은품 이벤트</dropradar:eventName>
+      <dropradar:startDate>2026-12-22</dropradar:startDate>
+      <dropradar:endDate>2027-02-28</dropradar:endDate>
+      <dropradar:announceDate />
+      <dropradar:prizeName>추적중</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>tracking</dropradar:status>
+      <dropradar:mergedGuids />
+    </item>
     <item>
       <title>ADATA DDR5-5600 CL46-45-45 파인인포 (16GB) 룰렛!</title>
       <link>https://event.danawa.com/pineinfoa_261215</link>
@@ -582,9 +653,9 @@ https://event.danawa.com/jcha_261221</description>
       <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64758</link>
       <guid isPermaLink="false">compuzone:64758</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
       <description>이벤트명: PNY, HP 메모리카드&amp;USB 페이백 이벤트
-시작일: 2026-11-30
+시작일: 2026-12-01
 종료일: 2026-12-31
 발표일: 추적중
 경품명: 5% 페이백
@@ -593,7 +664,7 @@ https://event.danawa.com/jcha_261221</description>
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64758</description>
       <category>PC/IT</category>
       <dropradar:eventName>PNY, HP 메모리카드&amp;USB 페이백 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-11-30</dropradar:startDate>
+      <dropradar:startDate>2026-12-01</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
       <dropradar:announceDate />
       <dropradar:prizeName>5% 페이백</dropradar:prizeName>
@@ -606,9 +677,9 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64758</descrip
       <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64829</link>
       <guid isPermaLink="false">compuzone:64829</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
       <description>이벤트명: 레노버 Yoga x RTX Spark 사은품 이벤트
-시작일: 2026-10-20
+시작일: 2026-11-26
 종료일: 2026-12-31
 발표일: 추적중
 경품명: RTX Spark 노트북
@@ -617,7 +688,7 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64758</descrip
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64829</description>
       <category>PC/IT</category>
       <dropradar:eventName>레노버 Yoga x RTX Spark 사은품 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-10-20</dropradar:startDate>
+      <dropradar:startDate>2026-11-26</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
       <dropradar:announceDate />
       <dropradar:prizeName>RTX Spark 노트북</dropradar:prizeName>
