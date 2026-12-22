@@ -1045,6 +1045,36 @@ bool isEventEnded(PrizeEvent e, [DateTime? today]) {
   return dates.isNotEmpty && dates.every((d) => isPastDate(d, today));
 }
 
+/// 지난 이벤트인지 (숨기기 토글 기준). 발표일이 있으면 발표일이 지난
+/// 경우만, 없으면 마감일이 지난 경우만 지난 이벤트다. 발표일이 남아
+/// 있으면 마감일이 지났어도 숨기지 않는다. 기본값은 지난 이벤트도
+/// 보여주는 것이고, 토글을 켜야 숨긴다.
+bool isPastEvent(PrizeEvent e, [DateTime? today]) {
+  if (e.announceDate != null) return isPastDate(e.announceDate, today);
+  if (e.endDate != null) return isPastDate(e.endDate, today);
+  return false;
+}
+
+/// 지난 이벤트 숨기기 토글 (목록·타임라인·즐겨찾기 공용).
+/// 기본값은 꺼짐 = 지난 이벤트도 표시한다.
+class HidePastToggle extends StatelessWidget {
+  const HidePastToggle({super.key, required this.value, required this.onChanged});
+
+  final bool value;
+  final ValueChanged<bool> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text('지난 이벤트 숨기기', style: TextStyle(fontSize: 13)),
+        Switch(value: value, onChanged: onChanged),
+      ],
+    );
+  }
+}
+
 /// 지난 이벤트 배지 (목록·즐겨찾기 공용)
 class ExpiredBadge extends StatelessWidget {
   const ExpiredBadge({super.key});
@@ -4605,7 +4635,7 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '목록·타임라인·즐겨찾기 공통 규칙입니다. 마감일이 지난 이벤트만 만료로 표시합니다. 마감일이나 발표일이 오늘을 포함해 남아 있으면 만료가 아니며, 오늘 날짜는 회색이 아닌 종류 색 칸 안에 *를 표시합니다. 만료된 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. '
+                  '목록·타임라인·즐겨찾기 공통 규칙입니다. 지난 이벤트도 기본으로 표시하며(발표일이 지나도 나중에 볼 수 있게), 각 탭의 "지난 이벤트 숨기기" 토글을 켜면 숨길 수 있습니다. 마감일이 지난 이벤트만 만료로 표시합니다. 마감일이나 발표일이 오늘을 포함해 남아 있으면 만료가 아니며, 오늘 날짜는 회색이 아닌 종류 색 칸 안에 *를 표시합니다. 만료된 이벤트는 회색으로 표시되고, 목록에서는 아래쪽에 취소선과 "만료됨" 배지가 붙습니다. '
                   '이벤트가 끝난 뒤에도 날짜를 못 찾은 줄은 추적중/직접 확인 필요가 아니라 "추적실패"로 회색 표시합니다(회색 칸에 흰 ?/! 유지). 아직 안 지난 추적중/직접 확인 필요 줄은 종류 색상을 유지합니다.',
                   style: TextStyle(height: 1.45)),
             ),
@@ -4772,6 +4802,7 @@ class SearchView extends StatefulWidget {
 
 class _SearchViewState extends State<SearchView> {
   static const _pageSize = 5;
+  bool _hidePast = false; // 기본값: 지난 이벤트도 표시
 
   // 이벤트별 조회수·즐겨찾기 수 (event_id 기준). RPC 집계 결과만 받으며
   // 누가 조회/즐겨찾기했는지는 노출하지 않는다. 못 불러오면 0으로 표시한다.
@@ -4981,9 +5012,13 @@ class _SearchViewState extends State<SearchView> {
   @override
   Widget build(BuildContext context) {
     final q = widget.query.trim();
-    final filtered = widget.filteredEvents;
+    final filtered = _hidePast
+        ? widget.filteredEvents.where((e) => !isPastEvent(e)).toList()
+        : widget.filteredEvents;
     final isSimilar = widget.isSimilar;
-    final recommendations = widget.recommendations;
+    final recommendations = _hidePast
+        ? widget.recommendations.where((e) => !isPastEvent(e)).toList()
+        : widget.recommendations;
     final total = filtered.length;
     final totalPages = total == 0 ? 1 : (total + _pageSize - 1) ~/ _pageSize;
     final page = _page.clamp(0, totalPages - 1);
@@ -5019,6 +5054,19 @@ class _SearchViewState extends State<SearchView> {
                 setState(() => _page = 0);
                 widget.onFavoritesOnlyChanged(v);
               },
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 4),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: HidePastToggle(
+                  value: _hidePast,
+                  onChanged: (v) => setState(() {
+                    _hidePast = v;
+                    _page = 0;
+                  }),
+                ),
+              ),
             ),
             if (isCompactWidth(context))
               const Padding(
@@ -5518,6 +5566,7 @@ class FavoritesView extends StatefulWidget {
 
 class _FavoritesViewState extends State<FavoritesView> {
   static const _pageSize = 5;
+  bool _hidePast = false; // 기본값: 지난 이벤트도 표시
   int _page = 0;
   final _searchCtrl = TextEditingController();
   String _query = '';
@@ -5602,7 +5651,9 @@ class _FavoritesViewState extends State<FavoritesView> {
       });
     final pastCount = favorites.where((e) => _isPast(e, today)).length;
     final searched = searchWithin(favorites, _query);
-    final visible = searched.results;
+    final visible = _hidePast
+        ? searched.results.where((e) => !isPastEvent(e, today)).toList()
+        : searched.results;
     // 페이지당 5개씩 나눠 보여준다. 섹션 구분은 페이지 안에서 유지한다.
     final totalPages =
         visible.isEmpty ? 1 : ((visible.length - 1) ~/ _pageSize) + 1;
@@ -5634,6 +5685,13 @@ class _FavoritesViewState extends State<FavoritesView> {
                     '전체 ${favorites.length} · 진행 '
                     '${favorites.length - pastCount} · 지난 것 $pastCount건',
                     style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                  ),
+                  HidePastToggle(
+                    value: _hidePast,
+                    onChanged: (v) => setState(() {
+                      _hidePast = v;
+                      _page = 0;
+                    }),
                   ),
                   if (isCompactWidth(context)) const DateLegend(compact: true),
                 ],
@@ -6122,6 +6180,7 @@ class TimelineView extends StatefulWidget {
 class _TimelineViewState extends State<TimelineView> {
   static const _spanSteps = [7, 14, 30, 60, 90, 180];
   static const _pageSize = 5;
+  bool _hidePast = false; // 기본값: 지난 이벤트도 표시
   int _spanIndex = 0; // 기본 7일, +/-로 단계별 확대·축소
   int _page = 0;
   final _searchCtrl = TextEditingController();
@@ -6198,7 +6257,15 @@ class _TimelineViewState extends State<TimelineView> {
       );
     }
 
-    final searched = searchWithin(favorites, _query);
+    final searchedAll = searchWithin(favorites, _query);
+    final searched = _hidePast
+        ? (
+            results: searchedAll.results
+                .where((e) => !isPastEvent(e, today))
+                .toList(),
+            isSimilar: searchedAll.isSimilar,
+          )
+        : searchedAll;
     // 날짜가 하나라도 있어 표현 가능한 이벤트만 타임라인 행으로 보여준다.
     // 날짜가 전혀 없는 건은 누락으로 세어 상단에 건수만 표시한다.
     final visible = searched.results.where((e) => e.hasAnyDate).toList();
@@ -6240,6 +6307,13 @@ class _TimelineViewState extends State<TimelineView> {
                   Text(
                     '점선은 추적중 구간',
                     style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                  ),
+                  HidePastToggle(
+                    value: _hidePast,
+                    onChanged: (v) => setState(() {
+                      _hidePast = v;
+                      _page = 0;
+                    }),
                   ),
                 ],
               ),

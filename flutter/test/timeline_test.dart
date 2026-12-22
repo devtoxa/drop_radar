@@ -215,6 +215,59 @@ void main() {
     expect(find.text('날짜 없는 즐겨찾기'), findsNothing);
   });
 
+  test('지난 이벤트 판정은 발표일 기준이다', () {
+    final today = DateTime(2026, 12, 23);
+    // 마감은 지났지만 발표가 남아 있으면 지난 이벤트가 아니다.
+    expect(
+        isPastEvent(
+            event('a', 'a',
+                end: DateTime(2026, 12, 20),
+                announce: DateTime(2026, 12, 25)),
+            today),
+        isFalse);
+    expect(
+        isPastEvent(event('b', 'b', announce: DateTime(2026, 12, 22)), today),
+        isTrue);
+    expect(isPastEvent(event('c', 'c', end: DateTime(2026, 12, 22)), today),
+        isTrue);
+    expect(isPastEvent(tracking('d', 'd'), today), isFalse);
+  });
+
+  testWidgets('지난 이벤트는 기본 표시되고 숨기기 토글로 숨길 수 있다',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final today = DateTime.now();
+    final past = event('test:past', '지난 즐겨찾기 이벤트',
+        start: today.subtract(const Duration(days: 10)),
+        end: today.subtract(const Duration(days: 5)),
+        announce: today.subtract(const Duration(days: 1)));
+    final current = event('test:current', '진행 중 즐겨찾기 이벤트',
+        start: today, end: today.add(const Duration(days: 2)));
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: TimelineView(
+          events: [past, current],
+          favoriteIds: {past.id, current.id},
+          isLoggedIn: true,
+          onToggleFavorite: (_) {},
+          onLogin: () {},
+        ),
+      ),
+    ));
+    await tester.pump();
+    // 기본값: 지난 이벤트도 표시
+    expect(find.text('지난 이벤트 숨기기'), findsOneWidget);
+    expect(find.text('지난 즐겨찾기 이벤트'), findsOneWidget);
+    expect(find.textContaining('추적 2 / 총 2'), findsOneWidget);
+    await tester.tap(find.byType(Switch));
+    await tester.pump();
+    expect(find.text('지난 즐겨찾기 이벤트'), findsNothing);
+    expect(find.text('진행 중 즐겨찾기 이벤트'), findsOneWidget);
+    expect(find.textContaining('추적 1 / 총 1'), findsOneWidget);
+  });
+
   testWidgets('타임라인은 비로그인과 즐겨찾기 없음 안내를 표시한다', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
