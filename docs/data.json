@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T10:34:48.005164+09:00",
+  "generated_at": "2026-12-22T11:27:32.837140+09:00",
   "count": 85,
   "items": [
     {
@@ -23,12 +23,18 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-22",
       "first_seen": "2026-12-22",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "ca7fade06cb45d7f",
+      "search_tags_hash": "ca7fade06cb45d7f",
+      "event_judged_hash": "ca7fade06cb45d7f",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "danawa:pineinfoa_261222",
@@ -50,13 +56,26 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 개인정보 유출 사고에 대해 진심으로 사과드립니다. 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 … 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 ESSENCORE KLEVV CRAS C910G M.2 NVMe (500GB) 룰렛! 찜하기 내 정보 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "네이버페이",
+        "포인트",
+        "포인트권",
+        "PC",
+        "노트북",
+        "제품권"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-22",
       "first_seen": "2026-12-22",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "f89f900309a4b8e9",
+      "search_tags_hash": "f89f900309a4b8e9",
+      "event_judged_hash": "f89f900309a4b8e9",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "bing_news:1604c0366140d36b",
@@ -65,24 +84,37 @@
       "url": "https://www.etnews.com/20261222000015",
       "source": "빙 뉴스(전자신문)",
       "source_key": "bing_news",
-      "start_date": null,
+      "start_date": "2026-12-22",
       "end_date": "2026-12-29",
       "announce_date": null,
-      "prize": "",
-      "prize_name": "",
+      "prize": "보험 선물하기 서비스",
+      "prize_name": "보험 선물하기 서비스",
       "category": "etc",
       "tags": [],
       "description": "NH농협손해보험(대표 송춘수)은 공식 홈페이지와 모바일 애플리케이션(앱) 개편을 기념해 고객 감사 이벤트를 진행한다고 22일 밝혔다. 이번 이벤트는 고객이 새롭게 개편된 디지털 서비스를 직접 경험할 수 있도록 마련됐다. 온라인 퀴즈 이벤트와 함께 보험 선물하기 서비스 확대를 알리기 위한 온·오프라인 홍보 행사를 진행한다. 이달 29일까지 진행되는 '리뉴얼 ...",
       "content": "",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "보험",
+        "신제품",
+        "손해보험",
+        "감사",
+        "신규서비스"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method",
+        "entry_period"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-22",
       "first_seen": "2026-12-22",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "a4c609440164cd25",
+      "search_tags_hash": "a4c609440164cd25",
+      "event_judged_hash": "a4c609440164cd25",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "bing_news:8105f8c88baae94c",
@@ -103,12 +135,19 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "entry_method",
+        "entry_period"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-22",
       "first_seen": "2026-12-22",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "aadf592d54768ef1",
+      "search_tags_hash": "aadf592d54768ef1",
+      "event_judged_hash": "aadf592d54768ef1",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "compuzone:65171",
@@ -120,21 +159,32 @@
       "start_date": "2026-12-22",
       "end_date": "2027-02-28",
       "announce_date": null,
-      "prize": "",
-      "prize_name": "",
+      "prize": "보쉬 폴딩박스",
+      "prize_name": "보쉬 폴딩박스",
       "category": "pc-it",
       "tags": [],
       "description": "",
       "content": "C 라인업 출시! HP와 함께하는 연말, 적립혜택! 롱코 가구 크리스마스 특가 앤커 블루투스 사운드 브랜드관 주파집 디지털 아이템 특가전 캐논 프린터 할인 쿠폰 증정! Microsoft 연말 어워즈 프로모션 I'm 코미 로그인 회원가입 상담센터 메뉴전체보기 카테고리 컴퓨존 서비스 AI 스토어 AI 스토어 AI 조립PC AI … SD 연말엔 더 빠르게 HP 연말맞이 창고대방출 특별할인 시작을 만드는 당신만의 HP 2026 인기제품 티피링크 어워즈🏆 HP 비즈니스 AI PC 기획전 가습기 추첨 증정! 후기 작성자 4명 시스코 연말 혜택 잘가라 2026! MSI 공유기 혜택 후기쓰고 선물받자! SK 하이닉스 SSD 연말 행사 RTX SPARK 노트북 적립금 … 배너 보기 챗봇 비보북 49만특가 시작과 끝 HP와함께 AMD PC 혜택 ASUS PC 특가 HP프린터 적립혜택! 상담센터 관심상품 위로가기 보쉬 사은품 이벤트 행사기간 : 2026-12-22 ~ 2027-02-28 사은품 이벤트 행사제품 구매 시 보쉬 폴딩박스를 드립니다. 행사 기간 26.12.22 ~ 27.02.28 보쉬 폴딩박스 비교하기 ( 0 ) 비교하기 전체삭제 상품이 장바구니에 담겼습니다. 쇼핑계속하기 장바구니 가기 컴퓨존 행사규정 안내 [사은품 행사 규정] 행사는 예고없이 조기 종료 또는 변경될 수 있습니다. 사은품/경품은 이미지와 다를 수 있으며, 사정에 따라 유사 제품으로 대체될 수 있습니다. 행사 제품 반품/취소 시 사은품/경품도 함께 반품하셔야 합니다. 행사 기간 내 결제 완료(주문서 기준 아님)된 건에 한해 혜택 제공되며, 시스템장애 등",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "보쉬",
+        "사은품",
+        "PC",
+        "컴퓨터"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-22",
       "first_seen": "2026-12-22",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "665734844dc57803",
+      "search_tags_hash": "665734844dc57803",
+      "event_judged_hash": "665734844dc57803",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "ppomppu:108676",
@@ -143,11 +193,11 @@
       "url": "http://www.ppomppu.co.kr/zboard/view.php?id=event2&no=108676",
       "source": "뽐뿌 이벤트게시판",
       "source_key": "ppomppu",
-      "start_date": null,
+      "start_date": "2026-12-22",
       "end_date": null,
       "announce_date": null,
-      "prize": "",
-      "prize_name": "",
+      "prize": "아메리카노 기프티콘",
+      "prize_name": "아메리카노 기프티콘",
       "category": "etc",
       "tags": [
         "댓글"
@@ -156,13 +206,23 @@
       "content": "오늘 마감! 내일 발표🎄 MERRY CHRISTMAS with 락피도 ❤️연말을 맞아 락피도가따뜻한 커피 선물을 준비했어요!올 한 해 락피도...",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "아메리카노",
+        "기프티콘",
+        "락피도"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-22",
       "first_seen": "2026-12-22",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "66d50037642f7b7d",
+      "search_tags_hash": "66d50037642f7b7d",
+      "event_judged_hash": "66d50037642f7b7d",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "ppomppu:108670",
@@ -174,8 +234,8 @@
       "start_date": null,
       "end_date": null,
       "announce_date": null,
-      "prize": "",
-      "prize_name": "",
+      "prize": "루지 이용권 1인2매",
+      "prize_name": "루지 이용권 1인2매",
       "category": "etc",
       "tags": [
         "댓글"
@@ -184,13 +244,24 @@
       "content": "",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "루지",
+        "유튜브",
+        "댓글",
+        "정상훈"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-22",
       "first_seen": "2026-12-22",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "ce032a06e24f857d",
+      "search_tags_hash": "ce032a06e24f857d",
+      "event_judged_hash": "ce032a06e24f857d",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "ppomppu:108665",
@@ -202,21 +273,31 @@
       "start_date": null,
       "end_date": null,
       "announce_date": null,
-      "prize": "",
-      "prize_name": "",
+      "prize": "20분께 커피+케이크 세트",
+      "prize_name": "20분께 커피+케이크 세트",
       "category": "life-food",
       "tags": [],
       "description": "#이벤트 #EVENT🗳️ 시민이 직접 선정하는2026 부산경제진흥원 BEST 지원사업 투표 이벤트!2026년 부산경제진흥원의 9가지 주요 성과 중여러분의...",
       "content": "",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "BEST 지원사업 투표 이벤트",
+        "2026 부산경제진흥원",
+        "20분께 커피+케이크 세트"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-22",
       "first_seen": "2026-12-22",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "804f846e7847461d",
+      "search_tags_hash": "804f846e7847461d",
+      "event_judged_hash": "804f846e7847461d",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "ppomppu:108664",
@@ -228,21 +309,30 @@
       "start_date": null,
       "end_date": null,
       "announce_date": null,
-      "prize": "",
-      "prize_name": "",
+      "prize": "건강선물세트",
+      "prize_name": "건강선물세트",
       "category": "etc",
       "tags": [],
       "description": "크리스마스이벤트 공유합니다~인스타 팔로우하고 좋아요 누른 다음태그해서 댓글 남기면 된다고합니다[HOLIDAYS] on Instagram: \"#이벤트 산타의 건강 선물 교환소 OP...",
       "content": "",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "건강선물세트",
+        "산타"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-22",
       "first_seen": "2026-12-22",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "836c2ddf0de8dd47",
+      "search_tags_hash": "836c2ddf0de8dd47",
+      "event_judged_hash": "836c2ddf0de8dd47",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "danawa:pineinfoa_261215",
@@ -1059,12 +1149,18 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
-      "updated_at": "2026-12-21",
+      "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "84967c02627e9d83",
+      "search_tags_hash": "84967c02627e9d83",
+      "event_judged_hash": "84967c02627e9d83",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "danawa:ultimakea_261221",
@@ -1086,13 +1182,24 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 개인정보 유출 사고에 대해 진심으로 사과드립니다. 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 … 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 PCCOOLER CPS RT620 PRO 카본스틸 (블랙) 룰렛! 찜하기 내 정보 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "네이버페이",
+        "포인트",
+        "블랙",
+        "카본스틸"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
-      "updated_at": "2026-12-21",
+      "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "a5f79d2e27511462",
+      "search_tags_hash": "a5f79d2e27511462",
+      "event_judged_hash": "a5f79d2e27511462",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "danawa:jcha_261221",
@@ -1115,12 +1222,18 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
-      "updated_at": "2026-12-21",
+      "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "3ed12b97654feab5",
+      "search_tags_hash": "3ed12b97654feab5",
+      "event_judged_hash": "3ed12b97654feab5",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "ppomppu:108661",
@@ -1132,21 +1245,37 @@
       "start_date": "2026-12-18",
       "end_date": "2026-12-28",
       "announce_date": "2026-12-29",
-      "prize": "",
-      "prize_name": "",
+      "prize": "사은품",
+      "prize_name": "사은품",
       "category": "etc",
       "tags": [],
       "description": "참여 방법 : KGM 블로그 이웃 추가 한뒤게시물에 비밀 댓글로 정답 남기면 참여 됩니다이벤트 기간 : 12/18~12/28일당첨자 발표 : 12월 29일경품안내- 1등(1명) 포...",
       "content": "참여 방법 : KGM 블로그 이웃 추가 한뒤게시물에 비밀 댓글로 정답 남기면 참여 됩니다이벤트 기간 : 12/18~12/28일당첨자 발표 : 12월 29일경품안내- 1등(1명) 포...",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "렉스턴",
+        "사은품",
+        "KGM",
+        "블로그",
+        "이웃",
+        "게시물",
+        "비밀 댓글"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method",
+        "entry_period",
+        "announce"
+      ],
       "robots_blocked": false,
-      "updated_at": "2026-12-21",
+      "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "5627c40f02eba497",
+      "search_tags_hash": "5627c40f02eba497",
+      "event_judged_hash": "5627c40f02eba497",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "google_news:b428699d9e70d6ca",
@@ -1988,24 +2117,40 @@
       "url": "https://www.fetimes.co.kr/news/articleView.html",
       "source": "빙 뉴스(금융경제신문)",
       "source_key": "bing_news",
-      "start_date": null,
+      "start_date": "2026-12-21",
       "end_date": "2026-12-31",
       "announce_date": null,
-      "prize": "",
-      "prize_name": "",
+      "prize": "신규 담보 배타적사용권",
+      "prize_name": "신규 담보 배타적사용권",
       "category": "etc",
       "tags": [],
       "description": "[금융경제신문=최원석 기자] 삼성화재가 간·폐·신장질환 환자의 지속적인 치료를 보장하는 신규 담보 2종의 배타적사용권 획득을 기념해 연말 고객 참여형 행사를 마련했다.21일 삼성화재에 따르면 회사는 오는 31일까지 건강관리 경험을 나누고 경품 추첨에도 참여할 수 있는 '대고객 감사제'를 운영한다.참가자는 행사 게시판을 통해 간·폐·신장 건강에 관한 사연이나 ...",
       "content": "줄이기 본문 글씨 키우기 스크롤 이동 상태바 현재위치 홈 금융 보험 삼성화재, 간·폐·신장질환 신규 담보 배타적사용권 기념 고객 감사제 기자명 최원석 기자 입력 2026.12.21 08:32 댓글 0 바로가기 복사하기 본문 글씨 줄이기 본문 글씨 키우기 SNS 기사보내기 페이스북(으)로 기사보내기 트위터(으)로 기사보내기 URL복사(으)로 … 보장하는 신규 담보 2종의 배타적사용권 획득을 기념해 연말 고객 참여형 행사를 마련했다. 21일 삼성화재에 따르면 회사는 오는 31일까지 건강관리 경험을 나누고 경품 추첨에도 참여할 수 있는 '대고객 감사제'를 운영한다. 참가자는 행사 게시판을 통해 간·폐·신장 건강에 관한 사연이나 개인의 건강관리 노하우를 공유할 수 있다. 매일 진행되는 건강 상식 퀴즈에 참여하거나 다른 참가자의 사연에 공감을 표시하면 경품 추첨에 사용할 수 있는 응모권을 받는다. 삼성화재는 기존 고객 약 65만명에게 카카오톡으로 행사 참여 링크를 전달할 예정이다. 가족과 지인에게도 링크를 공유할 수 있으며 보험 가입 여부와 … 스 : 02-783-1239 청소년보호책임자 : 김정훈 법인명 : 금융경제신문 --> 제호 : 금융경제신문 등록번호",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "간",
+        "폐",
+        "신장",
+        "질환",
+        "신규",
+        "담보",
+        "사용권",
+        "감사제"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method",
+        "entry_period"
+      ],
       "robots_blocked": false,
-      "updated_at": "2026-12-21",
+      "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "0be7f3a7d4deed1f",
+      "search_tags_hash": "0be7f3a7d4deed1f",
+      "event_judged_hash": "0be7f3a7d4deed1f",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "danawa:dpg1_261218",
@@ -2268,12 +2413,18 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
-      "updated_at": "2026-12-21",
+      "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "29105bcb9f237374",
+      "search_tags_hash": "29105bcb9f237374",
+      "event_judged_hash": "29105bcb9f237374",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "bing_news:af734a837508e8bf",
@@ -2294,12 +2445,19 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "entry_method",
+        "entry_period"
+      ],
       "robots_blocked": false,
-      "updated_at": "2026-12-21",
+      "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-21"
+      "last_seen": "2026-12-21",
+      "semantic_hash": "2c3fbb3e79a09be7",
+      "search_tags_hash": "2c3fbb3e79a09be7",
+      "event_judged_hash": "2c3fbb3e79a09be7",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "compuzone:64584",
@@ -2835,13 +2993,25 @@
       "content": "",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "쿠폰",
+        "bhc",
+        "앱",
+        "출석"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method",
+        "entry_period"
+      ],
       "robots_blocked": true,
-      "updated_at": "2026-12-21",
+      "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-21"
+      "last_seen": "2026-12-21",
+      "semantic_hash": "b2f3f87dc0ba48c0",
+      "search_tags_hash": "b2f3f87dc0ba48c0",
+      "event_judged_hash": "b2f3f87dc0ba48c0",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "google_news:f19a056cc6adf176",
@@ -2853,21 +3023,32 @@
       "start_date": null,
       "end_date": null,
       "announce_date": null,
-      "prize": "",
-      "prize_name": "",
+      "prize": "치킨 상품권 5만 원",
+      "prize_name": "치킨 상품권 5만 원",
       "category": "life-food",
       "tags": [],
       "description": "치킨 상품권 5만 원, 밸런스게임 하면 추첨 🎄 | is보험 토크 이즈보험",
       "content": "",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "치킨",
+        "상품권",
+        "밸런스게임",
+        "보험"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method"
+      ],
       "robots_blocked": true,
-      "updated_at": "2026-12-21",
+      "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-21"
+      "last_seen": "2026-12-21",
+      "semantic_hash": "126fa2e21d710f81",
+      "search_tags_hash": "126fa2e21d710f81",
+      "event_judged_hash": "126fa2e21d710f81",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "ppomppu:108660",
@@ -2876,11 +3057,11 @@
       "url": "http://www.ppomppu.co.kr/zboard/view.php?id=event2&no=108660",
       "source": "뽐뿌 이벤트게시판",
       "source_key": "ppomppu",
-      "start_date": null,
+      "start_date": "2026-12-22",
       "end_date": null,
       "announce_date": null,
-      "prize": "",
-      "prize_name": "",
+      "prize": "57명 경품 혜택",
+      "prize_name": "57명 경품 혜택",
       "category": "etc",
       "tags": [
         "퀴즈"
@@ -2891,13 +3072,27 @@
         "ppomppu:108672"
       ],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "건강",
+        "포럼",
+        "실시간 시청",
+        "퀴즈",
+        "모두의 건강",
+        "미래",
+        "준비"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-22"
+      "last_seen": "2026-12-22",
+      "semantic_hash": "9bd8a628e2a17044",
+      "search_tags_hash": "9bd8a628e2a17044",
+      "event_judged_hash": "9bd8a628e2a17044",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "ppomppu:108653",
@@ -2909,8 +3104,8 @@
       "start_date": null,
       "end_date": null,
       "announce_date": null,
-      "prize": "",
-      "prize_name": "",
+      "prize": "네이버포인트 6천원",
+      "prize_name": "네이버포인트 6천원",
       "category": "etc",
       "tags": [
         "댓글"
@@ -2919,13 +3114,26 @@
       "content": "",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "네이버포인트",
+        "댓글",
+        "인증",
+        "댓글 남기기",
+        "네이버폼",
+        "디지털굿즈"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method"
+      ],
       "robots_blocked": false,
-      "updated_at": "2026-12-21",
+      "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-21"
+      "last_seen": "2026-12-21",
+      "semantic_hash": "860790a6cfdc8d4c",
+      "search_tags_hash": "860790a6cfdc8d4c",
+      "event_judged_hash": "860790a6cfdc8d4c",
+      "semantic_checked_at": "2026-12-22"
     },
     {
       "guid": "ppomppu:108641",
@@ -2934,7 +3142,7 @@
       "url": "http://www.ppomppu.co.kr/zboard/view.php?id=event2&no=108641",
       "source": "뽐뿌 이벤트게시판",
       "source_key": "ppomppu",
-      "start_date": null,
+      "start_date": "2026-12-22",
       "end_date": null,
       "announce_date": null,
       "prize": "",
@@ -2945,13 +3153,23 @@
       "content": "12/22일 오후 2시까지 사전등록 신청 이벤트에 참여만 하면, 추첨을 통해 경품을~!사전등록 신청 참여 링크: 🔹공식 페이지: https://khepi-1...",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "포럼",
+        "사전등록"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method",
+        "announce"
+      ],
       "robots_blocked": false,
-      "updated_at": "2026-12-21",
+      "updated_at": "2026-12-22",
       "first_seen": "2026-12-21",
-      "last_seen": "2026-12-21"
+      "last_seen": "2026-12-21",
+      "semantic_hash": "fa93b650393fba30",
+      "search_tags_hash": "fa93b650393fba30",
+      "event_judged_hash": "fa93b650393fba30",
+      "semantic_checked_at": "2026-12-22"
     }
   ]
 }

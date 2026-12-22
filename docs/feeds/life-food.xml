@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/life-food.xml</link>
     <description>생활·식품 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Tue, 22 Dec 2026 10:34:48 +0900</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 11:27:32 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -23,16 +23,17 @@
 시작일: 추적중
 종료일: 추적중
 발표일: 추적중
-경품명: 추적중
+경품명: 20분께 커피+케이크 세트
 출처: 뽐뿌 이벤트게시판
+검색태그: BEST 지원사업 투표 이벤트, 2026 부산경제진흥원, 20분께 커피+케이크 세트
 http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108665</description>
       <category>생활·식품</category>
       <dropradar:eventName>[부산경제진흥원] 20분께 커피+케이크 세트 증정! BEST 지원사업 투표 이벤트!</dropradar:eventName>
       <dropradar:startDate />
       <dropradar:endDate />
       <dropradar:announceDate />
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:prizeName>20분께 커피+케이크 세트</dropradar:prizeName>
+      <dropradar:searchTags>BEST 지원사업 투표 이벤트, 2026 부산경제진흥원, 20분께 커피+케이크 세트</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -88,21 +89,22 @@ https://news.google.com/rss/articles/CBMieEFVX3lxTE15NkNycVFEeGhTWUlwY0xuRnZZWTd
       <link>https://news.google.com/rss/articles/CBMiYkFVX3lxTE9mZ1RiWHByaUFwSFNQUkZFN2E0UlBxd0RSV3lQbnc4LUJGa0ptX3lOQzl0VlluZXdYM0dOQkVxMk1OZG1FRWVrS2E5eVBkN0xtSWtFUmVxZVlnZ09leXhnMzB3</link>
       <guid isPermaLink="false">google_news:f19a056cc6adf176</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
       <description>이벤트명: 치킨 상품권 5만 원, 밸런스게임 하면 추첨 🎄 | is보험 토크
 시작일: 직접 확인 필요
 종료일: 직접 확인 필요
 발표일: 직접 확인 필요
-경품명: 직접 확인 필요
+경품명: 치킨 상품권 5만 원
 출처: 구글 뉴스(이즈보험)
+검색태그: 치킨, 상품권, 밸런스게임, 보험
 https://news.google.com/rss/articles/CBMiYkFVX3lxTE9mZ1RiWHByaUFwSFNQUkZFN2E0UlBxd0RSV3lQbnc4LUJGa0ptX3lOQzl0VlluZXdYM0dOQkVxMk1OZG1FRWVrS2E5eVBkN0xtSWtFUmVxZVlnZ09leXhnMzB3</description>
       <category>생활·식품</category>
       <dropradar:eventName>치킨 상품권 5만 원, 밸런스게임 하면 추첨 🎄 | is보험 토크</dropradar:eventName>
       <dropradar:startDate />
       <dropradar:endDate />
       <dropradar:announceDate />
-      <dropradar:prizeName>직접 확인 필요</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:prizeName>치킨 상품권 5만 원</dropradar:prizeName>
+      <dropradar:searchTags>치킨, 상품권, 밸런스게임, 보험</dropradar:searchTags>
       <dropradar:status>robots_blocked</dropradar:status>
       <dropradar:mergedGuids />
     </item>

@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/pc-it.xml</link>
     <description>PC/IT 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Tue, 22 Dec 2026 10:34:48 +0900</lastBuildDate>
+    <lastBuildDate>Tue, 22 Dec 2026 11:27:32 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -50,6 +50,7 @@ https://event.danawa.com/colorfula_261222</description>
 경품명: 네이버페이 포인트 1만원권 10 명
 출처: 다나와
 태그: 룰렛
+검색태그: 네이버페이, 포인트, 포인트권, PC, 노트북, 제품권
 https://event.danawa.com/pineinfoa_261222</description>
       <category>PC/IT</category>
       <dropradar:eventName>ESSENCORE KLEVV CRAS C910G M.2 NVMe (500GB) 룰렛!</dropradar:eventName>
@@ -57,7 +58,7 @@ https://event.danawa.com/pineinfoa_261222</description>
       <dropradar:endDate>2026-12-28</dropradar:endDate>
       <dropradar:announceDate>2026-12-29</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 1만원권 10 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>네이버페이, 포인트, 포인트권, PC, 노트북, 제품권</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -71,16 +72,17 @@ https://event.danawa.com/pineinfoa_261222</description>
 시작일: 2026-12-22
 종료일: 2027-02-28
 발표일: 추적중
-경품명: 추적중
+경품명: 보쉬 폴딩박스
 출처: 컴퓨존
+검색태그: 보쉬, 사은품, PC, 컴퓨터
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65171</description>
       <category>PC/IT</category>
       <dropradar:eventName>보쉬 사은품 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-12-22</dropradar:startDate>
       <dropradar:endDate>2027-02-28</dropradar:endDate>
       <dropradar:announceDate />
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:prizeName>보쉬 폴딩박스</dropradar:prizeName>
+      <dropradar:searchTags>보쉬, 사은품, PC, 컴퓨터</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -581,7 +583,7 @@ https://event.danawa.com/msi_lotto_261218</description>
       <link>https://event.danawa.com/ultimake1_261221</link>
       <guid isPermaLink="false">danawa:ultimake1_261221</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
       <description>이벤트명: PCCOOLER CPS LR360S (블랙) 제품찾기 이벤트!
 시작일: 2026-12-21
 종료일: 2026-12-27
@@ -605,7 +607,7 @@ https://event.danawa.com/ultimake1_261221</description>
       <link>https://event.danawa.com/ultimakea_261221</link>
       <guid isPermaLink="false">danawa:ultimakea_261221</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
       <description>이벤트명: PCCOOLER CPS RT620 PRO 카본스틸 (블랙) 룰렛!
 시작일: 2026-12-21
 종료일: 2026-12-27
@@ -613,6 +615,7 @@ https://event.danawa.com/ultimake1_261221</description>
 경품명: 네이버페이 포인트 2만원권 5 명
 출처: 다나와
 태그: 룰렛
+검색태그: 네이버페이, 포인트, 블랙, 카본스틸
 https://event.danawa.com/ultimakea_261221</description>
       <category>PC/IT</category>
       <dropradar:eventName>PCCOOLER CPS RT620 PRO 카본스틸 (블랙) 룰렛!</dropradar:eventName>
@@ -620,7 +623,7 @@ https://event.danawa.com/ultimakea_261221</description>
       <dropradar:endDate>2026-12-27</dropradar:endDate>
       <dropradar:announceDate>2026-12-28</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 2만원권 5 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>네이버페이, 포인트, 블랙, 카본스틸</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -629,7 +632,7 @@ https://event.danawa.com/ultimakea_261221</description>
       <link>https://event.danawa.com/jcha_261221</link>
       <guid isPermaLink="false">danawa:jcha_261221</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
       <description>이벤트명: GIGABYTE 라데온 AI PRO R9700 AI TOP D6 32GB 제이씨현 룰렛!
 시작일: 2026-12-21
 종료일: 2026-12-27
@@ -945,7 +948,7 @@ https://event.danawa.com/2026hit2_261209</description>
       <link>https://event.danawa.com/2026hit1_261209</link>
       <guid isPermaLink="false">danawa:2026hit1_261209</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
       <description>이벤트명: 2026 하반기 다나와 히트브랜드 첫번째 이벤트 스탬프를 모아라!
 시작일: 2026-12-17
 종료일: 2027-01-16
