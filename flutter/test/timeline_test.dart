@@ -188,6 +188,33 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('타임라인은 추적/총·누락 건수를 보여주고 날짜 없는 건은 행에서 뺀다',
+      (tester) async {
+    tester.view.physicalSize = const Size(1200, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final today = DateTime.now();
+    final dated = event('test:dated', '날짜 있는 즐겨찾기',
+        start: today, end: today.add(const Duration(days: 2)));
+    final undated = tracking('test:undated', '날짜 없는 즐겨찾기');
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: TimelineView(
+          events: [dated, undated],
+          favoriteIds: {dated.id, undated.id},
+          isLoggedIn: true,
+          onToggleFavorite: (_) {},
+          onLogin: () {},
+        ),
+      ),
+    ));
+    await tester.pump();
+    expect(find.textContaining('추적 1 / 총 2'), findsOneWidget);
+    expect(find.textContaining('누락 1건(날짜 없음)'), findsOneWidget);
+    expect(find.text('날짜 있는 즐겨찾기'), findsOneWidget);
+    expect(find.text('날짜 없는 즐겨찾기'), findsNothing);
+  });
+
   testWidgets('타임라인은 비로그인과 즐겨찾기 없음 안내를 표시한다', (tester) async {
     await tester.pumpWidget(
       MaterialApp(

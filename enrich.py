@@ -890,8 +890,8 @@ def main(argv=None) -> int:
     after = fill_stats(items)
     log(f"[enrich] 분석 {checked}건, 채워진 필드 {filled}개, 채움 {before} -> {after}")
 
-    # 채워진 필드가 없어도, 분석 후 약한 항목이 피드에서 숨겨지는 등
-    # 피드 포함 집합이 바뀌었으면 재생성한다.
+    # 채워진 필드가 없어도 피드 포함 집합이 바뀌었으면 재생성한다.
+    # (경품명 미확인·비이벤트 판정 항목도 RSS에 포함한다.)
     if filled or stale_feed or crawler.feed_guids(items, today) != feed_before:
         crawler.write_outputs(items, config, now)
     else:
