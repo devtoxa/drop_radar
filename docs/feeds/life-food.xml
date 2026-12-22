@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/life-food.xml</link>
     <description>생활·식품 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Tue, 22 Dec 2026 11:27:32 +0900</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 08:34:56 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -58,6 +58,29 @@ https://event.danawa.com/dpg1_261218</description>
       <dropradar:prizeName>주연테크 긱스타 JK07 유무선 기계식 2 명 메가커피 메가MGC커피 아메리카노 HOT 20 명 네이버페이 1천원포인트 25 명 다나와 굿즈 2in1 클린템 30 명 필립스 271V 보더리스 IPS 75 시력보호 무결점 1 명 다나와 굿즈 큐브형 멀티탭 10 명 메가커피 메가MGC커피 아메리카노 HOT 20 명 편의점 1천원상품권 46 명</dropradar:prizeName>
       <dropradar:searchTags />
       <dropradar:status>tracking</dropradar:status>
+      <dropradar:mergedGuids />
+    </item>
+    <item>
+      <title>롯데칠성음료 칠성몰에서 크리스마스 행사, 응모 고객 모두에게 경품 증정</title>
+      <link>https://news.google.com/rss/articles/CBMic0FVX3lxTFBDQ0FOc1hkZkpyRGlfZ1Y2T1QzZGVOdUFKNXM0dktLbFU1OTI1ZHFLMlRXTTFkNThOb2V5V2Z3YXlROFRaSlZTVzQwLXZ4QzdtTzlxLXlGZmNHc1U4aWNDYldKMl9fYldmeWVvNFMyS2JCaTQ</link>
+      <guid isPermaLink="false">google_news:0aa26b03ee6fe501</guid>
+      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <description>이벤트명: 롯데칠성음료 칠성몰에서 크리스마스 행사, 응모 고객 모두에게 경품 증정
+시작일: 직접 확인 필요
+종료일: 직접 확인 필요
+발표일: 직접 확인 필요
+경품명: 직접 확인 필요
+출처: 구글 뉴스(비즈니스포스트)
+https://news.google.com/rss/articles/CBMic0FVX3lxTFBDQ0FOc1hkZkpyRGlfZ1Y2T1QzZGVOdUFKNXM0dktLbFU1OTI1ZHFLMlRXTTFkNThOb2V5V2Z3YXlROFRaSlZTVzQwLXZ4QzdtTzlxLXlGZmNHc1U4aWNDYldKMl9fYldmeWVvNFMyS2JCaTQ</description>
+      <category>생활·식품</category>
+      <dropradar:eventName>롯데칠성음료 칠성몰에서 크리스마스 행사, 응모 고객 모두에게 경품 증정</dropradar:eventName>
+      <dropradar:startDate />
+      <dropradar:endDate />
+      <dropradar:announceDate />
+      <dropradar:prizeName>직접 확인 필요</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>robots_blocked</dropradar:status>
       <dropradar:mergedGuids />
     </item>
     <item>

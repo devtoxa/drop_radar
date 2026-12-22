@@ -186,4 +186,36 @@ void main() {
     expect(find.text('(2)'), findsOneWidget);
     expect(find.text('(0)'), findsNothing);
   });
+
+  testWidgets('오늘 날짜는 회색이 아니고 상태 칸 안에 *를 표시한다', (tester) async {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final event = PrizeEvent(
+      id: 'test:today-announce',
+      title: '오늘 발표 이벤트',
+      link: 'https://example.com/today',
+      category: '기타',
+      eventName: '오늘 발표 이벤트',
+      prizeName: '상품권',
+      startDate: today.subtract(const Duration(days: 7)),
+      endDate: today.subtract(const Duration(days: 1)),
+      announceDate: today,
+      status: 'complete',
+    );
+    expect(isPastDate(today, today), isFalse);
+    expect(isTodayDate(today, today), isTrue);
+    expect(dateDotColor(today, announceColor, today), announceColor);
+    // 마감이 어제여도 발표가 오늘이면 만료가 아니다.
+    expect(isExpiredEvent(event, const {}, today), isFalse);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(body: PeriodSquares(event: event, dimmed: true)),
+      ),
+    );
+    expect(find.text('*'), findsOneWidget);
+    final dots = tester.widgetList<SquareDot>(find.byType(SquareDot)).toList();
+    expect(dots.last.color, announceColor);
+    expect(dots.last.symbol, '*');
+  });
 }

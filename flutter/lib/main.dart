@@ -991,8 +991,21 @@ bool isPastDate(DateTime? d, [DateTime? today]) {
   if (d == null) return false;
   final now = DateTime.now();
   final t = today ?? DateTime(now.year, now.month, now.day);
+  // 오늘 날짜는 지난 날짜가 아니다. 종류 색으로 표시하고 *를 붙인다.
   return DateTime(d.year, d.month, d.day).isBefore(t);
 }
+
+/// 오늘 날짜인지 (레이블/상태 칸 안에 * 표시, 회색 표시 안 함).
+bool isTodayDate(DateTime? d, [DateTime? today]) {
+  if (d == null) return false;
+  final now = DateTime.now();
+  final t = today ?? DateTime(now.year, now.month, now.day);
+  return d.year == t.year && d.month == t.month && d.day == t.day;
+}
+
+/// 날짜 점 색상: 지난 날짜만 회색, 오늘·미래는 종류 색.
+Color dateDotColor(DateTime date, Color color, [DateTime? today]) =>
+    isPastDate(date, today) ? expiredColor : color;
 
 /// 시작·마감·발표 중 하나라도 지난 날짜가 있는지 (목록 행 회색 표시용)
 bool hasPastDate(PrizeEvent e, [DateTime? today]) =>
@@ -1001,13 +1014,13 @@ bool hasPastDate(PrizeEvent e, [DateTime? today]) =>
     isPastDate(e.announceDate, today);
 
 bool isExpiredEvent(PrizeEvent e, Set<String> feedIds, [DateTime? today]) {
-  // 마감일이 남아 있으면 피드에서 사라졌어도 만료가 아니다.
+  // 마감일·발표일이 오늘을 포함해 남아 있으면 만료가 아니다.
+  // (마감이 어제여도 발표가 오늘이면 회색 만료로 표시하지 않는다.)
   if (e.endDate != null && !isPastDate(e.endDate, today)) return false;
-  if (isPastDate(e.endDate, today)) return true;
-  // 마감일이 없어도 발표일이 남아 있으면 만료가 아니다.
   if (e.announceDate != null && !isPastDate(e.announceDate, today)) {
     return false;
   }
+  if (isPastDate(e.endDate, today)) return true;
   // 알려진 날짜가 전부 지났으면 지난 이벤트다.
   final dates = [e.startDate, e.endDate, e.announceDate].whereType<DateTime>();
   if (dates.isNotEmpty && dates.every((d) => isPastDate(d, today))) {
@@ -1255,7 +1268,9 @@ class PeriodLines extends StatelessWidget {
     final compact = isCompactWidth(context);
     // 모바일에서도 년도까지 포함한 기존 세 줄 형식을 유지한다.
     Widget line(Color c, String label, DateTime? d) {
-      final past = dimmed || isPastDate(d);
+      // 오늘 날짜는 dimmed여도 회색으로 만들지 않는다.
+      final past = isPastDate(d);
+      final isToday = isTodayDate(d);
       final missing = d == null;
       // 이벤트가 끝난 뒤에도 날짜를 못 찾은 줄은 추적실패로 표시한다
       // (추적중/직접 확인 필요 모두 통일, 회색 배경 흰 기호·회색 글자).
@@ -1271,7 +1286,9 @@ class PeriodLines extends StatelessWidget {
             SquareDot(
               color: failed || (!missing && past) ? Colors.grey.shade400 : c,
               size: missing ? 13 : 11,
-              symbol: missing ? event.missingDateSymbol : null,
+              symbol: missing
+                  ? event.missingDateSymbol
+                  : (isToday ? '*' : null),
             ),
             const SizedBox(width: 5),
             Flexible(
@@ -1288,7 +1305,7 @@ class PeriodLines extends StatelessWidget {
                   color:
                       failed || (!missing && past) ? Colors.grey.shade500 : c,
                   decoration:
-                      dimmed && !missing ? TextDecoration.lineThrough : null,
+                      past && !missing ? TextDecoration.lineThrough : null,
                 ),
               ),
             ),
@@ -1322,7 +1339,9 @@ class PeriodSquares extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget cell(Color c, String label, DateTime? d) {
       final missing = d == null;
-      final past = dimmed || isPastDate(d);
+      // 오늘 날짜는 dimmed여도 회색으로 만들지 않고 칸 안에 *를 표시한다.
+      final past = isPastDate(d);
+      final isToday = isTodayDate(d);
       final failed = missing && (dimmed || isEventEnded(event));
       return Column(
         mainAxisSize: MainAxisSize.min,
@@ -1330,7 +1349,9 @@ class PeriodSquares extends StatelessWidget {
           SquareDot(
             color: failed || (!missing && past) ? Colors.grey.shade400 : c,
             size: 18,
-            symbol: missing ? event.missingDateSymbol : null,
+            symbol: missing
+                ? event.missingDateSymbol
+                : (isToday ? '*' : null),
           ),
           const SizedBox(height: 3),
           Text(
@@ -4572,13 +4593,13 @@ class HelpPage extends StatelessWidget {
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '목록·상세·즐겨찾기 범례는 같은 체계입니다. 시작(초록)·마감(빨강)·발표(파랑)마다 날짜 있음(꽉 찬 사각형)·추적(종류 색 배경 흰 ?)·확인 필요(종류 색 배경 흰 !)를 묶어 표시하고, 지난 날짜는 회색 사각형·회색 글자입니다. 타임라인 즐겨찾기 별은 노란색 마크입니다.',
+                  '목록·상세·즐겨찾기 범례는 같은 체계입니다. 시작(초록)·마감(빨강)·발표(파랑)마다 날짜 있음(꽉 찬 사각형)·추적(종류 색 배경 흰 ?)·확인 필요(종류 색 배경 흰 !)를 묶어 표시하고, 지난 날짜는 회색 사각형·회색 글자이고, 오늘 날짜는 종류 색 칸 안에 *를 표시합니다. 타임라인 즐겨찾기 별은 노란색 마크입니다.',
                   style: TextStyle(height: 1.45)),
             ),
             const Padding(
               padding: EdgeInsets.only(bottom: 8),
               child: Text(
-                  '기간은 시작·마감·발표 세 줄로 표시하고, 각 줄 왼쪽 아이콘이 범례 체계입니다. 날짜가 있으면 종류 색으로 꽉 채우고, 추적중이면 종류 색 배경에 흰색 ?, 직접 확인 필요면 흰색 !를 넣으며, 지난 날짜는 회색 사각형입니다. 날짜가 하나도 없는 이벤트는 목록·즐겨찾기 목록에서 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
+                  '기간은 시작·마감·발표 세 줄로 표시하고, 각 줄 왼쪽 아이콘이 범례 체계입니다. 날짜가 있으면 종류 색으로 꽉 채우고, 추적중이면 종류 색 배경에 흰색 ?, 직접 확인 필요면 흰색 !를 넣으며, 지난 날짜는 회색 사각형이고, 오늘 날짜는 종류 색 칸 안에 *를 표시합니다. 날짜가 하나도 없는 이벤트는 목록·즐겨찾기 목록에서 세 줄 모두 흰색 ?/! 아이콘으로 보입니다.',
                   style: TextStyle(height: 1.45)),
             ),
             const Padding(
@@ -4610,11 +4631,11 @@ class HelpPage extends StatelessWidget {
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색창 아래에는 관리자 봇 설정에서 켜진 수집 출처가 작은 글씨로 표시됩니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
             '타이핑하는 동안에는 목록이 바뀌지 않습니다. 엔터를 치거나 검색 버튼을 누르면 그때 검색 결과로 넘어갑니다. 검색은 먼저 키워드가 경품명·이벤트명 등에 정확히 일치하는 항목을 찾습니다. 정확히 일치하는 결과가 없으면 검색 태그·동의어·글자 유사도로 비슷한 항목을 찾아 "비슷한 검색 결과"라고 표시해 보여줍니다. 단, 카테고리나 즐겨찾기 필터가 걸린 상태에서는 비슷한 결과를 띄우지 않습니다. "폰"으로 검색하면 스마트폰 경품도, "상품권"으로 검색하면 쿠폰·기프트카드도 함께 나옵니다. 카테고리 칩으로 더 좁힐 수 있고, 로그인하면 "즐겨찾기만" 토글도 나타납니다. "검색 지우기"를 누르면 전체 목록으로 돌아갑니다.',
             '검색어와 카테고리 필터는 함께 적용됩니다. 카테고리를 고른 상태에서 검색 결과가 0건이면 추천 상품 목록은 뜨지 않고 0건으로만 표시됩니다. 카테고리가 "전체"일 때 검색 결과가 0건이면 다른 경품을 추천으로 보여줍니다.',
-            '아래 페이지 번호로 넘기며 봅니다(페이지당 5개). 표에는 이벤트명·조회·즐겨찾기·상태 컬럼이 있고, 이벤트명 아래 작은 글씨에는 수집 출처와 카테고리가 함께 표시되며, 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본 이벤트 페이지가 열립니다. 상세와 목록·즐겨찾기 행의 참여 체크박스를 체크하면 참여함으로 표시되며, 같은 이벤트 그룹은 함께 체크됩니다. 참여 상태는 로그인 회원별로 DB에 저장됩니다. 상세 하단에서는 이벤트마다 댓글을 볼 수 있고, 로그인한 회원만 댓글을 달 수 있으며 본인 댓글만 삭제할 수 있습니다. 지난 이벤트 댓글도 삭제하지 않고 남습니다. 회원 메뉴의 "내 댓글 관리"에서 본인 댓글을 모아 보고 삭제할 수 있고, 관리자는 모든 댓글을 삭제할 수 있습니다. 관리자 계정은 다른 관리자에게 위임한 뒤 탈퇴할 수 있습니다. 위임은 위임받을 이메일로 인증 메일을 보내고, 그 계정으로 로그인해 인증을 마치고 수락해야 완료되며 인증 전에는 위임 대기 상태입니다.',
+            '아래 페이지 번호로 넘기며 봅니다(페이지당 5개). 표에는 이벤트명·조회·즐겨찾기·상태 컬럼이 있고, 이벤트명 아래 작은 글씨에는 수집 출처와 카테고리가 함께 표시되며, 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색, 오늘 날짜는 종류 색 칸 안에 *입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본 이벤트 페이지가 열립니다. 상세와 목록·즐겨찾기 행의 참여 체크박스를 체크하면 참여함으로 표시되며, 같은 이벤트 그룹은 함께 체크됩니다. 참여 상태는 로그인 회원별로 DB에 저장됩니다. 상세 하단에서는 이벤트마다 댓글을 볼 수 있고, 로그인한 회원만 댓글을 달 수 있으며 본인 댓글만 삭제할 수 있습니다. 지난 이벤트 댓글도 삭제하지 않고 남습니다. 회원 메뉴의 "내 댓글 관리"에서 본인 댓글을 모아 보고 삭제할 수 있고, 관리자는 모든 댓글을 삭제할 수 있습니다. 관리자 계정은 다른 관리자에게 위임한 뒤 탈퇴할 수 있습니다. 위임은 위임받을 이메일로 인증 메일을 보내고, 그 계정으로 로그인해 인증을 마치고 수락해야 완료되며 인증 전에는 위임 대기 상태입니다.',
           ]),
           _section('타임라인 사용법', Icons.timeline, const [
             '타임라인 탭은 즐겨찾기한 이벤트만 이벤트마다 한 줄 레이어로 표시합니다. 목록 탭 검색·카테고리 필터와는 따로 동작합니다. 비로그인이거나 즐겨찾기가 없으면 안내 문구가 표시됩니다.',
-            '날짜는 점으로만 표시합니다. 시작은 초록, 마감은 빨강, 발표는 파랑, 지난 날짜는 회색입니다. 확정 구간은 검은 실선으로 잇고, 가이드선과 화살표는 없습니다.',
+            '날짜는 점으로만 표시합니다. 시작은 초록, 마감은 빨강, 발표는 파랑, 지난 날짜는 회색, 오늘 날짜 점에는 *를 표시합니다. 확정 구간은 검은 실선으로 잇고, 가이드선과 화살표는 없습니다.',
             '날짜를 모르는 점은 표시하지 않고 ?/!도 넣지 않습니다. 점선은 아직 추적 중인 미확인 구간만 오늘 이후 부분에 표시하며, 직접 확인 필요와 이미 지난 추적실패 구간은 점선으로 그리지 않습니다.',
             '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 오늘 선은 화면 가운데에 고정되고, - / + 버튼으로 볼 수 있는 범위만 단계별로 확대·축소합니다. 기본값은 7일 구간이며 +를 누를수록 표시 구간이 넓어지고, 범위 밖 날짜 점은 표시하지 않으며 연결선은 범위 안에서만 그립니다. 행을 누르면 상세페이지로 이동합니다.',
           ]),
@@ -6602,7 +6623,7 @@ class _TimelineRowPainter extends CustomPainter {
       canvas.drawCircle(
         center,
         6,
-        Paint()..color = isPastDate(date, today) ? expiredColor : color,
+        Paint()..color = dateDotColor(date, color, today),
       );
       canvas.drawCircle(
         center,
@@ -6612,6 +6633,24 @@ class _TimelineRowPainter extends CustomPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.5,
       );
+      if (isTodayDate(date, today)) {
+        final star = TextPainter(
+          text: const TextSpan(
+            text: '*',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 11,
+              height: 1,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          textDirection: TextDirection.ltr,
+        )..layout();
+        star.paint(
+          canvas,
+          center - Offset(star.width / 2, star.height / 2),
+        );
+      }
     }
   }
 

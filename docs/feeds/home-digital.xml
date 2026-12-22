@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/home-digital.xml</link>
     <description>가전·디지털 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Tue, 22 Dec 2026 11:27:32 +0900</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 08:34:56 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -36,6 +36,29 @@ https://news.google.com/rss/articles/CBMicEFVX3lxTFBxakZHd05RMjIwdFBMdThJM3hmUlh
       <dropradar:searchTags>산타, Lucky Box, 올웨이즈샤브, 샤브샤브, APPLEWATCH, Dyson</dropradar:searchTags>
       <dropradar:status>robots_blocked</dropradar:status>
       <dropradar:mergedGuids>bing_news:278502a224290b49</dropradar:mergedGuids>
+    </item>
+    <item>
+      <title>[베이어다이나믹] 이어폰 증정 이벤트</title>
+      <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64959</link>
+      <guid isPermaLink="false">compuzone:64959</guid>
+      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
+      <description>이벤트명: [베이어다이나믹] 이어폰 증정 이벤트
+시작일: 2026-12-07
+종료일: 2027-01-31
+발표일: 추적중
+경품명: 추적중
+출처: 컴퓨존
+https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64959</description>
+      <category>가전·디지털</category>
+      <dropradar:eventName>[베이어다이나믹] 이어폰 증정 이벤트</dropradar:eventName>
+      <dropradar:startDate>2026-12-07</dropradar:startDate>
+      <dropradar:endDate>2027-01-31</dropradar:endDate>
+      <dropradar:announceDate />
+      <dropradar:prizeName>추적중</dropradar:prizeName>
+      <dropradar:searchTags />
+      <dropradar:status>tracking</dropradar:status>
+      <dropradar:mergedGuids />
     </item>
   </channel>
 </rss>

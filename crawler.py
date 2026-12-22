@@ -547,13 +547,10 @@ def _semantic_analysis_attempted(item: dict) -> bool:
 
 
 def is_hidden_no_prize_item(item: dict) -> bool:
-    """피드에서 숨길 상품명 없는 항목인지 판단한다.
+    """의미분석 후에도 실제 상품명이 비어 있는 항목인지 판단한다.
 
-    소스(다나와 포함)와 경품 신호 강약에 관계없이, 의미분석을 시도한
-    뒤에도 실제 상품명이 비어 있으면 숨긴다. 아직 분석 전인 항목은
-    다음 의미분석에서 상품명을 채울 기회를 주기 위해 피드에 남긴다.
-    아카이브(data.json)에서는 지우지 않으므로 guid 참조는 깨지지 않고,
-    나중에 상품명이 채워지면 다시 피드에 나타난다.
+    이름은 기존 호출부 호환용이다. RSS 게시글 수와 아카이브 게시글 수를
+    맞추기 위해 이런 항목도 피드에서 숨기지 않는다(in_feed 참고).
     """
     if has_actual_prize(item):
         return False
@@ -751,13 +748,10 @@ def is_unverified_item(item: dict) -> bool:
 
 
 def is_hidden_non_event_item(item: dict) -> bool:
-    """실제 응모 이벤트가 아닌 항목은 피드/앱에서 숨긴다.
+    """실제 응모 이벤트가 아니라고 판정된 항목인지 판단한다.
 
-    아카이브에는 남겨 guid를 유지하고, 내용이 바뀌어 재판정되면
-    다시 나타날 수 있다. 뉴스 소스는 의미분석 판정 전이라도 규칙
-    판정(judge_is_event)을 통과하지 못하면 숨긴다. 판정 전이라는
-    이유로 경품 키워드만 있는 단순 기사가 피드에 그대로 노출되는
-    것을 막기 위함이다. 구조화된 이벤트 게시판(다나와 등)은 인정한다.
+    이름은 기존 호출부 호환용이다. RSS 게시글 수와 아카이브 게시글 수를
+    맞추기 위해 이런 항목도 피드에서 숨기지 않는다(in_feed 참고).
     """
     if item.get("is_event") is False or is_trial_item(item):
         return True
@@ -2185,13 +2179,14 @@ def in_archive_range(item: dict, today: date) -> bool:
 
 
 def in_feed(item: dict, today: date) -> bool:
-    """범위(-180~+180일) 안 이벤트는 RSS 피드에서 빼지 않는다.
+    """아카이브 게시글 전체가 RSS에도 들어가게 한다.
 
-    단, 체험단·실제 상품명 미확인·실제 응모 이벤트 아님 판정 항목은
-    기존 규칙대로 RSS에서는 숨기고 아카이브·앱에만 표시한다.
+    경품명 미확인·실제 응모 이벤트 아님 판정 항목도 숨기지 않아
+    RSS 총 피드수와 앱 게시글 수가 일치한다. 체험단·해외·블로그 항목은
+    write_outputs에서 아카이브 자체에서 정리되므로 양쪽 수에 함께
+    반영되지 않는다. 범위(-180~+180일) 밖 항목도 아카이브 정리 대상이다.
     """
-    if (is_trial_item(item) or is_hidden_no_prize_item(item)
-            or is_hidden_non_event_item(item)):
+    if is_trial_item(item):
         return False
     return in_archive_range(item, today)
 
@@ -2453,12 +2448,12 @@ def write_outputs(all_items: list[dict], config: dict, now: datetime,
     feed_items = [i for i in all_items if in_feed(i, today)]
     hidden = [i for i in all_items if is_hidden_no_prize_item(i)]
     if hidden:
-        log(f"[filter] 의미분석 후에도 실제 상품명 없어 피드에서 숨김 {len(hidden)}건 "
-            f"(아카이브에는 보관)")
+        log(f"[feed] 실제 상품명 미확인 {len(hidden)}건도 RSS에 포함 "
+            f"(아카이브와 게시글 수 일치)")
     non_events = [i for i in all_items if is_hidden_non_event_item(i)]
     if non_events:
-        log(f"[filter] 실제 응모 이벤트가 아니라고 판정돼 피드에서 숨김 "
-            f"{len(non_events)}건 (아카이브에는 보관)")
+        log(f"[feed] 실제 응모 이벤트 아님 판정 {len(non_events)}건도 RSS에 포함 "
+            f"(아카이브와 게시글 수 일치)")
 
     base_url = config.get("base_url", "").rstrip("/") + "/"
     site_title = config.get("title", "DropRadar")

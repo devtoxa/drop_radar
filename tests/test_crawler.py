@@ -53,6 +53,31 @@ class RetentionTest(unittest.TestCase):
         self.assertFalse(crawler.in_feed(item, date(2027, 6, 17)))
 
 
+    def test_write_outputs_rss_count_matches_archive_count(self):
+        import tempfile
+        from pathlib import Path
+        items = []
+        for i in range(3):
+            item = make(guid=f"danawa:{i}", title=f"이벤트 {i}")
+            item["url"] = f"https://example.com/e{i}"
+            if i == 1:
+                item.update({"prize": "", "prize_name": "",
+                             "semantic_hash": "abc"})
+            if i == 2:
+                item.update({"source_key": "bing_news", "is_event": False})
+            items.append(item)
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = Path(tmp)
+            feed = crawler.write_outputs(
+                items, {"base_url": "https://example.com/"},
+                datetime(2026, 12, 18, tzinfo=crawler.KST), docs)
+            archive = json.loads((docs / "data.json").read_text(encoding="utf-8"))
+            rss_count = len(ET.parse(docs / "rss.xml").getroot().findall(".//item"))
+        self.assertEqual(archive["count"], 3)
+        self.assertEqual(len(feed), archive["count"])
+        self.assertEqual(rss_count, archive["count"])
+
+
 class MergeTest(unittest.TestCase):
     def test_same_guid_dedupes_and_keeps_first_seen(self):
         existing = {"danawa:abc": make(first_seen="2026-12-10")}
@@ -111,33 +136,33 @@ class FilterTest(unittest.TestCase):
         self.assertFalse(crawler.has_prize_potential("롯데호텔 제주 특별 이벤트"))
         self.assertFalse(crawler.has_prize_potential("개점 19주년 기념 행사 개최"))
 
-    def test_no_prize_hidden_after_analysis_only(self):
+    def test_no_prize_still_in_feed_after_analysis(self):
         item = make(title="CGV 댓글 남기면 경품 추첨 이벤트")
         item.update({"source_key": "google_news", "prize": "", "prize_name": "",
                      "description": ""})
-        # 분석 전에는 피드에 남겨 의미분석 기회를 준다(앱에서는 숨긴다).
         self.assertFalse(crawler.is_hidden_no_prize_item(item))
         self.assertTrue(crawler.in_feed(item, TODAY))
-        # 분석 후에도 실제 상품명이 비면 숨긴다.
+        # 분석 후에도 실제 상품명이 비어도 RSS와 게시글 수를 맞추기 위해 남긴다.
         item["semantic_hash"] = "abc"
         self.assertTrue(crawler.is_hidden_no_prize_item(item))
-        self.assertFalse(crawler.in_feed(item, TODAY))
+        self.assertTrue(crawler.in_feed(item, TODAY))
         # 상품명이 채워지면 다시 보인다.
         item["prize_name"] = "영화 관람권"
         self.assertFalse(crawler.is_hidden_no_prize_item(item))
         self.assertTrue(crawler.in_feed(item, TODAY))
 
-    def test_no_prize_filter_applies_to_danawa_and_strong_signal(self):
-        # 다나와/강한 경품 신호여도 실제 상품명이 없으면 분석 후 숨긴다.
-        danawa = make(title="MSI 케이스 체험단")
+    def test_no_prize_still_in_feed_for_danawa_and_strong_signal(self):
+        # 다나와/강한 경품 신호여도 실제 상품명이 없으면 미확인으로 보되
+        # RSS와 게시글 수를 맞추기 위해 피드에는 남긴다.
+        danawa = make(title="MSI 케이스 룰렛 이벤트")
         danawa.update({"prize": "", "prize_name": "", "semantic_hash": "abc"})
         self.assertTrue(crawler.is_hidden_no_prize_item(danawa))
-        self.assertFalse(crawler.in_feed(danawa, TODAY))
+        self.assertTrue(crawler.in_feed(danawa, TODAY))
         strong = make(title="충주의료원, 지역주민 30명에 경품")
         strong.update({"source_key": "google_news", "prize": "", "prize_name": "",
                        "description": "", "semantic_checked_at": "2026-12-18"})
         self.assertTrue(crawler.is_hidden_no_prize_item(strong))
-        self.assertFalse(crawler.in_feed(strong, TODAY))
+        self.assertTrue(crawler.in_feed(strong, TODAY))
 
     def test_placeholder_prize_name_is_not_actual_prize(self):
         for placeholder in ("추적중", "직접 확인 필요", "미정", "  "):
@@ -176,16 +201,15 @@ class FilterTest(unittest.TestCase):
         self.assertTrue(is_event)
         self.assertEqual(signals, ["structured_source"])
 
-    def test_non_event_hidden_from_feed_but_archived(self):
+    def test_non_event_still_in_feed_to_match_archive_count(self):
         item = make(title="신제품 노트북 출시 경품 협찬")
         item.update({"source_key": "google_news", "prize_name": "노트북",
                      "prize": "노트북", "is_event": False})
         self.assertTrue(crawler.is_hidden_non_event_item(item))
-        self.assertFalse(crawler.in_feed(item, TODAY))
-        # 판정 전이라도 규칙 판정을 통과하지 못하면 숨긴다
+        self.assertTrue(crawler.in_feed(item, TODAY))
         item["is_event"] = None
         self.assertTrue(crawler.is_hidden_non_event_item(item))
-        self.assertFalse(crawler.in_feed(item, TODAY))
+        self.assertTrue(crawler.in_feed(item, TODAY))
         # 응모 방법이 있는 판정 전 항목은 보인다
         item["title"] = "댓글 남기면 경품 추첨 이벤트"
         item["event_name"] = item["title"]
@@ -544,8 +568,8 @@ class MergeArchivesTest(unittest.TestCase):
         merged = crawler.merge_archive_items([plain], [judged])
         self.assertEqual(len(merged), 1)
         self.assertIs(merged[0]["is_event"], False)
-        # 비이벤트 판정은 피드에서 숨겨진다(RSS에 isEvent를 싣지 않는다).
-        self.assertFalse(crawler.in_feed(merged[0], TODAY))
+        # 비이벤트 판정이어도 아카이브와 RSS 게시글 수를 맞추기 위해 남긴다.
+        self.assertTrue(crawler.in_feed(merged[0], TODAY))
 
     def test_union_keeps_items_from_both_sides(self):
         a = make_google("이벤트 A 경품 응모", "google_news:a")
