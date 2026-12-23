@@ -2597,6 +2597,33 @@ int compareByEnd(PrizeEvent a, PrizeEvent b) {
 // ─────────────────────────────────────────────────────────────
 // 앱
 // ─────────────────────────────────────────────────────────────
+
+/// 인덱스와 같은 Pretendard 글자 로고: Drop 검정 / Radar 초록.
+class DropRadarWordmark extends StatelessWidget {
+  const DropRadarWordmark({super.key, this.fontSize = 20});
+  final double fontSize;
+  @override
+  Widget build(BuildContext context) {
+    final style = TextStyle(
+      fontFamily: 'Pretendard',
+      fontSize: fontSize,
+      fontWeight: FontWeight.w800,
+      letterSpacing: -0.6,
+      color: const Color(0xFF111111),
+    );
+    return Text.rich(
+      TextSpan(children: [
+        TextSpan(text: 'Drop', style: style),
+        TextSpan(
+            text: 'Radar',
+            style: style.copyWith(color: const Color(0xFF03C75A))),
+      ]),
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+  }
+}
+
 class DropRadarApp extends StatelessWidget {
   const DropRadarApp({super.key});
 
@@ -3198,7 +3225,7 @@ class _HomePageState extends State<HomePage> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.radar, size: 56, color: Color(0xFF2563EB)),
+                const DropRadarWordmark(fontSize: 36),
                 const SizedBox(height: 16),
                 const Text('종료되었습니다.',
                     style:
@@ -3225,56 +3252,8 @@ class _HomePageState extends State<HomePage> {
           borderRadius: BorderRadius.circular(8),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    ClipRRect(
-                      borderRadius: BorderRadius.circular(7),
-                      child: Image.asset(
-                        'assets/icon.png',
-                        width: 30,
-                        height: 30,
-                        fit: BoxFit.cover,
-                      ),
-                    ),
-                    Positioned(
-                      top: -6,
-                      right: -14,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 4, vertical: 1),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF2563EB),
-                          borderRadius: BorderRadius.circular(999),
-                          border: Border.all(color: Colors.white, width: 1),
-                        ),
-                        child: const Text(
-                          'BETA',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontSize: 8,
-                            fontWeight: FontWeight.bold,
-                            height: 1,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(width: 18),
-                Text(
-                  'DropRadar',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: isCompactWidth(context) ? 17 : null,
-                  ),
-                ),
-              ],
-            ),
+            child: DropRadarWordmark(
+                fontSize: isCompactWidth(context) ? 19 : 22),
           ),
         ),
         actions: [
@@ -4646,14 +4625,14 @@ class HelpPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('도움말')),
+      appBar: AppBar(title: const Row(mainAxisSize: MainAxisSize.min, children: [DropRadarWordmark(fontSize: 19), SizedBox(width: 10), Text('도움말')])),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 20, 16, 20),
         children: [
           _section('DropRadar 소개', Icons.radar, const [
             '경품 응모 이벤트 소식을 모아 보여주는 앱입니다.',
             '이벤트 정보는 RSS 피드로 수집됩니다. 이미 있는 이벤트가 다시 수집되면 새 항목을 쌓지 않고 기존 항목이 수정되는 업데이트 방식이며, 앱을 열 때마다 최신 피드를 가져와 표시합니다. 아카이브 게시글 전체가 RSS에도 들어가 경품명 미확인 항목도 숨기지 않으므로 RSS 총 피드수와 앱 게시글 수가 같습니다.',
-            '앱을 열면 목록이 메인으로 먼저 나옵니다. 하단 탭은 목록·타임라인·즐겨찾기이며, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 목록 탭 상단 검색 영역 아래에 이벤트 목록이 바로 이어지고, 타임라인은 목록 검색과 무관하게 즐겨찾기한 이벤트만 표시됩니다. 왼쪽 위 DropRadar 로고+제목을 누르면 랜딩 페이지(https://devtoxa.github.io/drop_radar/)로 돌아갑니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
+            '앱을 열면 목록이 메인으로 먼저 나옵니다. 하단 탭은 목록·타임라인·즐겨찾기이며, 즐겨찾기 탭은 로그인 전에는 희미하게 표시되며 누르면 로그인 안내가 뜹니다. 목록 탭 상단 검색 영역 아래에 이벤트 목록이 바로 이어지고, 타임라인은 목록 검색과 무관하게 즐겨찾기한 이벤트만 표시됩니다. 왼쪽 위 DropRadar 글자 로고를 누르면 랜딩 페이지(https://devtoxa.github.io/drop_radar/)로 돌아갑니다. 오른쪽 위 전원 버튼으로 종료할 수 있습니다.',
           ]),
           _section('목록 사용법', Icons.search, const [
             '상단에서 검색하고, 바로 아래 표에서 경품명/이벤트명과 기간을 한눈에 봅니다. 검색창 아래에는 관리자 봇 설정에서 켜진 수집 출처가 작은 글씨로 표시됩니다. 검색 전에는 마감 임박 순 전체 목록, 검색하면 같은 화면에서 관련도 순 결과로 바뀝니다. 검색어를 입력한 뒤 엔터를 치거나 검색창 옆 검색 버튼을 누르면 검색됩니다.',
@@ -6271,6 +6250,9 @@ class _TimelineViewState extends State<TimelineView> {
     // 즐겨찾기 탭의 전체 건수와 같은 기준(동일 이벤트 그룹 대표 1건)이다.
     final totalCount = favorites.length;
     final missingCount = favorites.where((e) => !e.hasAnyDate).length;
+    // 추적 건수는 검색·지난 이벤트 숨김과 무관하게 날짜 있는 즐겨찾기 수다.
+    // 추적 + 누락 = 총 = 즐겨찾기 탭 전체 건수가 항상 성립한다.
+    final trackedCount = totalCount - missingCount;
     final searchedMissingCount = searched.results.length - visible.length;
     final totalPages =
         visible.isEmpty ? 1 : ((visible.length - 1) ~/ _pageSize) + 1;
@@ -6303,7 +6285,7 @@ class _TimelineViewState extends State<TimelineView> {
                             fontSize: 17, fontWeight: FontWeight.bold),
                       ),
                       Text(
-                        '추적 ${visible.length} / 총 $totalCount '
+                        '추적 $trackedCount / 총 $totalCount '
                         '· 누락 $missingCount건(날짜 없음)',
                         style:
                             TextStyle(fontSize: 13, color: Colors.grey.shade600),
