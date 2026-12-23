@@ -188,7 +188,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('타임라인은 날짜 없는 건을 빼고 추적/총이 즐겨찾기 수와 같다', (tester) async {
+  testWidgets('타임라인은 날짜 없는 건을 빼고 총 개수가 즐겨찾기 수와 같다', (tester) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -208,7 +208,8 @@ void main() {
       ),
     ));
     await tester.pump();
-    expect(find.textContaining('추적 1 / 총 1'), findsOneWidget);
+    expect(find.text('총 1'), findsOneWidget);
+    expect(find.textContaining('추적 1 /'), findsNothing);
     expect(find.textContaining('만료'), findsNothing);
     expect(find.textContaining('누락'), findsNothing);
     expect(find.text('날짜 있는 즐겨찾기'), findsOneWidget);
@@ -241,7 +242,8 @@ void main() {
     expect(find.text('지난 이벤트 숨기기'), findsNothing);
     expect(find.text('지난 즐겨찾기 이벤트'), findsOneWidget);
     expect(find.text('진행 중 즐겨찾기 이벤트'), findsOneWidget);
-    expect(find.textContaining('추적 2 / 총 2'), findsOneWidget);
+    expect(find.text('총 2'), findsOneWidget);
+    expect(find.textContaining('추적 2 /'), findsNothing);
     // 만료 개수는 따로 표시하지 않는다.
     expect(find.textContaining('만료'), findsNothing);
   });

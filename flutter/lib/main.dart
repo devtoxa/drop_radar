@@ -4619,7 +4619,7 @@ class HelpPage extends StatelessWidget {
             '아래 페이지 번호로 넘기며 봅니다(페이지당 5개). 표에는 이벤트명·조회·즐겨찾기·상태 컬럼이 있고, 이벤트명 아래 작은 글씨에는 수집 출처와 카테고리가 함께 표시되며, 상태 칸에는 시작·마감·발표 사각형 3칸 레이블([][][])이 표시됩니다. 있는 날짜는 종류 색으로 채우고, 추적중은 흰 ?, 직접 확인 필요는 흰 !, 지난 날짜는 회색, 오늘 날짜는 종류 색 칸 안에 *입니다. 행을 누르면 원본으로 바로 가지 않고 게시글 상세페이지가 열리며, 조회 1회가 기록됩니다. 상세에서 경품명·이벤트명·시작/마감/발표 날짜 세 줄·조회수·즐겨찾기 수와 수집→분석→상태 처리 과정을 보고, "이벤트 페이지로 이동" 버튼이나 원본 링크를 눌러야 확인 후 원본 이벤트 페이지가 열립니다. 상세와 목록·즐겨찾기 행의 참여 체크박스를 체크하면 참여함으로 표시되며, 같은 이벤트 그룹은 함께 체크됩니다. 참여 상태는 로그인 회원별로 DB에 저장됩니다. 상세 하단에서는 이벤트마다 댓글을 볼 수 있고, 로그인한 회원만 댓글을 달 수 있으며 본인 댓글만 삭제할 수 있습니다. 지난 이벤트 댓글도 삭제하지 않고 남습니다. 회원 메뉴의 "내 댓글 관리"에서 본인 댓글을 모아 보고 삭제할 수 있고, 관리자는 모든 댓글을 삭제할 수 있습니다. 관리자 계정은 다른 관리자에게 위임한 뒤 탈퇴할 수 있습니다. 위임은 위임받을 이메일로 인증 메일을 보내고, 그 계정으로 로그인해 인증을 마치고 수락해야 완료되며 인증 전에는 위임 대기 상태입니다.',
           ]),
           _section('타임라인 사용법', Icons.timeline, const [
-            '타임라인 탭은 즐겨찾기한 이벤트만 이벤트마다 한 줄 레이어로 표시합니다. 상단에 추적 건수 / 총 건수 형식(예: 추적 5 / 총 5)으로 표시하며, 즐겨찾기 탭 상단도 같은 형식·같은 건수(즐겨찾기 추적 5 / 총 5)로 표시합니다. 만료 개수는 따로 표시하지 않습니다. 날짜가 전혀 없는 항목은 표시하지 않고 삭제합니다. 목록 탭 검색·카테고리 필터와는 따로 동작합니다. 비로그인이거나 즐겨찾기가 없으면 안내 문구가 표시됩니다.',
+            '타임라인 탭은 즐겨찾기한 이벤트만 이벤트마다 한 줄 레이어로 표시합니다. 상단에 총 개수만(예: 총 5) 표시하며, 즐겨찾기 탭 상단도 같은 형식·같은 건수(즐겨찾기 총 5)로 표시합니다. 추적/총 형식과 만료 개수는 표시하지 않습니다. 날짜가 전혀 없는 항목은 표시하지 않고 삭제합니다. 목록 탭 검색·카테고리 필터와는 따로 동작합니다. 비로그인이거나 즐겨찾기가 없으면 안내 문구가 표시됩니다.',
             '날짜는 점으로만 표시합니다. 시작은 초록, 마감은 빨강, 발표는 파랑, 지난 날짜는 회색, 오늘 날짜 점에는 *를 표시합니다. 확정 구간은 검은 실선으로 잇고, 가이드선과 화살표는 없습니다.',
             '날짜를 모르는 점은 표시하지 않고 ?/!도 넣지 않습니다. 점선은 아직 추적 중인 미확인 구간만 오늘 이후 부분에 표시하며, 직접 확인 필요와 이미 지난 추적실패 구간은 점선으로 그리지 않습니다.',
             '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 오늘 선은 화면 가운데에 고정되고, + 버튼으로 확대하고 - 버튼으로 축소해 볼 수 있는 범위만 단계별로 조절합니다. 범위 표기는 - 7일 + 처럼 숫자 범위값만 표시합니다. 기본값은 7일(오늘 기준 -7일~+7일 구간)이며 +를 누를수록 14일, 30일, 60일, 90일, 180일, 365일 단계로 표시 구간이 넓어져 최대 365일(-365일~+365일, -1년~+1년)까지 볼 수 있고, 범위 밖 날짜 점은 표시하지 않으며 연결선은 범위 안에서만 그립니다. 행을 누르면 상세페이지로 이동합니다.',
@@ -5617,9 +5617,9 @@ class _FavoritesViewState extends State<FavoritesView> {
                     '즐겨찾기',
                     style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
                   ),
-                  // 타임라인과 같은 형식·같은 건수: 추적/총만 표시한다.
+                  // 타임라인과 같은 형식·같은 건수: 총 개수만 표시한다.
                   Text(
-                    '추적 ${favorites.length} / 총 ${favorites.length}',
+                    '총 ${favorites.length}',
                     style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
                   ),
                   if (isCompactWidth(context)) const DateLegend(compact: true),
@@ -6200,9 +6200,8 @@ class _TimelineViewState extends State<TimelineView> {
     final searched = searchWithin(favorites, _query);
     // 지난 이벤트도 항상 표시하고, 날짜 없는 항목은 이미 제외돼 있다.
     final visible = searched.results;
-    // 추적 = 총 = 즐겨찾기 탭 전체 건수(동일 이벤트 그룹 대표 1건).
+    // 총 = 즐겨찾기 탭 전체 건수(동일 이벤트 그룹 대표 1건).
     final totalCount = favorites.length;
-    final trackedCount = totalCount;
     final totalPages =
         visible.isEmpty ? 1 : ((visible.length - 1) ~/ _pageSize) + 1;
     final page = _page.clamp(0, totalPages - 1);
@@ -6221,7 +6220,7 @@ class _TimelineViewState extends State<TimelineView> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // 첫 줄: 제목 + 추적/총 건수
+                  // 첫 줄: 제목 + 총 건수
                   Wrap(
                     crossAxisAlignment: WrapCrossAlignment.center,
                     spacing: 8,
@@ -6234,7 +6233,7 @@ class _TimelineViewState extends State<TimelineView> {
                             fontSize: 17, fontWeight: FontWeight.bold),
                       ),
                       Text(
-                        '추적 $trackedCount / 총 $totalCount',
+                        '총 $totalCount',
                         style: TextStyle(
                             fontSize: 13, color: Colors.grey.shade600),
                       ),
