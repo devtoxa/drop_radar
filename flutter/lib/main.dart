@@ -4644,7 +4644,7 @@ class HelpPage extends StatelessWidget {
             '타임라인 탭은 즐겨찾기한 이벤트만 이벤트마다 한 줄 레이어로 표시합니다. 상단에 추적 건수 / 총 건수 형식(예: 추적 3 / 총 5)과 누락 건수(날짜가 없어 타임라인에 그릴 수 없는 건수)를 함께 표시합니다. 총 건수는 즐겨찾기 탭 전체 건수와 같은 기준이며 검색·지난 이벤트 숨김을 해도 바뀌지 않고, 날짜가 하나라도 있어 표현 가능한 이벤트만 행으로 보여줍니다. 목록 탭 검색·카테고리 필터와는 따로 동작합니다. 비로그인이거나 즐겨찾기가 없으면 안내 문구가 표시됩니다.',
             '날짜는 점으로만 표시합니다. 시작은 초록, 마감은 빨강, 발표는 파랑, 지난 날짜는 회색, 오늘 날짜 점에는 *를 표시합니다. 확정 구간은 검은 실선으로 잇고, 가이드선과 화살표는 없습니다.',
             '날짜를 모르는 점은 표시하지 않고 ?/!도 넣지 않습니다. 점선은 아직 추적 중인 미확인 구간만 오늘 이후 부분에 표시하며, 직접 확인 필요와 이미 지난 추적실패 구간은 점선으로 그리지 않습니다.',
-            '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 오늘 선은 화면 가운데에 고정되고, - / + 버튼으로 볼 수 있는 범위만 단계별로 확대·축소합니다. 기본값은 7일 구간이며 +를 누를수록 14·30·60·90·180·365·730일 단계로 표시 구간이 넓어져 최대 -1년~+1년까지 볼 수 있고, 범위 밖 날짜 점은 표시하지 않으며 연결선은 범위 안에서만 그립니다. 행을 누르면 상세페이지로 이동합니다.',
+            '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 오늘 선은 화면 가운데에 고정되고, - / + 버튼으로 볼 수 있는 범위만 단계별로 확대·축소합니다. 기본값은 -7일~+7일 구간이며 +를 누를수록 -14~+14, -30~+30, -60~+60, -90~+90, -180~+180, -365~+365일 단계로 표시 구간이 넓어져 최대 -365일~+365일(-1년~+1년)까지 볼 수 있고, 범위 밖 날짜 점은 표시하지 않으며 연결선은 범위 안에서만 그립니다. 행을 누르면 상세페이지로 이동합니다.',
           ]),
           _dateColorSection(),
           _section('추적중·직접 확인 필요', Icons.help_outline, const [
@@ -6048,9 +6048,10 @@ class _FavoritesViewState extends State<FavoritesView> {
 ({DateTime start, DateTime end}) timelineSpanRange(
     int spanDays, DateTime today) {
   final t = DateTime(today.year, today.month, today.day);
+  // 단계 값은 오늘 기준 양쪽 일수다. 예: 365면 -365일~+365일.
   final days = spanDays.abs() < 1 ? 1 : spanDays.abs();
-  final half = Duration(hours: days * 12);
-  return (start: t.subtract(half), end: t.add(half));
+  final span = Duration(days: days);
+  return (start: t.subtract(span), end: t.add(span));
 }
 
 enum TimelineSegmentKind { solid, dashed }
@@ -6155,7 +6156,7 @@ class TimelineView extends StatefulWidget {
 }
 
 class _TimelineViewState extends State<TimelineView> {
-  static const _spanSteps = [7, 14, 30, 60, 90, 180, 365, 730]; // 최대 730일 = -1년~+1년
+  static const _spanSteps = [7, 14, 30, 60, 90, 180, 365]; // 오늘 기준 ±일수, 최대 -365~+365일
   static const _pageSize = 5;
   bool _hidePast = false; // 기본값: 지난 이벤트도 표시
   int _spanIndex = 0; // 기본 7일, +/-로 단계별 확대·축소
@@ -6345,9 +6346,9 @@ class _TimelineViewState extends State<TimelineView> {
                         : () => setState(() => _spanIndex--),
                   ),
                   SizedBox(
-                    width: 72,
+                    width: 110,
                     child: Text(
-                      '$_spanDays일',
+                      '-$_spanDays~+$_spanDays일',
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),

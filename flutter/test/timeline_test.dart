@@ -307,10 +307,10 @@ void main() {
 
   test('타임라인 범위를 바꿔도 오늘은 가운데에 고정된다', () {
     final today = DateTime(2026, 12, 21);
-    for (final span in [7, 14, 30, 90, 180, 365, 730]) {
+    for (final span in [7, 14, 30, 90, 180, 365]) {
       final range = timelineSpanRange(span, today);
       expect(range.end.difference(today), today.difference(range.start));
-      expect(range.end.difference(range.start).inDays, span);
+      expect(range.end.difference(range.start).inDays, span * 2);
     }
     final all = timelineRange([
       event('test:all', '전체 범위',
@@ -349,10 +349,10 @@ void main() {
     }
     expect(find.byType(ChoiceChip), findsNothing);
     expect(find.byType(Slider), findsNothing);
-    // 기본 구간은 7일이다.
+    // 기본 구간은 -7~+7일이다.
     final weekEnd = fmtDate(timelineSpanRange(7, today).end);
     expect(find.text(weekEnd), findsOneWidget);
-    expect(find.text('7일'), findsOneWidget);
+    expect(find.text('-7~+7일'), findsOneWidget);
 
     await tester.tap(find.byTooltip('범위 확대'));
     await tester.pump();
@@ -361,9 +361,9 @@ void main() {
     final monthEnd = fmtDate(timelineSpanRange(30, today).end);
     expect(find.text(monthEnd), findsOneWidget);
     expect(find.text(weekEnd), findsNothing);
-    expect(find.text('30일'), findsOneWidget);
+    expect(find.text('-30~+30일'), findsOneWidget);
     // 구간을 넓혀도 오늘은 가운데에 고정된다.
-    for (final span in [7, 30, 90, 180, 365, 730]) {
+    for (final span in [7, 30, 90, 180, 365]) {
       final r = timelineSpanRange(span, today);
       final day = DateTime(today.year, today.month, today.day);
       expect(r.end.difference(day), day.difference(r.start));
