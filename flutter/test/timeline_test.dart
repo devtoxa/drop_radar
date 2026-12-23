@@ -293,7 +293,7 @@ void main() {
     expect(all.end.difference(today), today.difference(all.start));
   });
 
-  testWidgets('타임라인 ± 버튼으로 날짜 축이 바뀐다', (tester) async {
+  testWidgets('타임라인 + - 버튼으로 날짜 축이 바뀐다', (tester) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -328,17 +328,19 @@ void main() {
     expect(find.text(weekEnd), findsOneWidget);
     expect(find.text('-7~+7일'), findsOneWidget);
 
-    // ± 하나의 기호만 표시하고, 누르면 확대·길게 누르면 축소한다.
-    expect(find.text('±'), findsOneWidget);
-    await tester.tap(find.byTooltip('범위 확대 (길게 누르면 축소)'));
+    // + 버튼(확대)과 - 버튼(축소) 두 개로 조절하고 ± 기호는 표시하지 않는다.
+    expect(find.text('±'), findsNothing);
+    expect(find.byTooltip('범위 확대'), findsOneWidget);
+    expect(find.byTooltip('범위 축소'), findsOneWidget);
+    await tester.tap(find.byTooltip('범위 확대'));
     await tester.pump();
-    await tester.tap(find.byTooltip('범위 확대 (길게 누르면 축소)'));
+    await tester.tap(find.byTooltip('범위 확대'));
     await tester.pump();
     final monthEnd = fmtDate(timelineSpanRange(30, today).end);
     expect(find.text(monthEnd), findsOneWidget);
     expect(find.text(weekEnd), findsNothing);
     expect(find.text('-30~+30일'), findsOneWidget);
-    await tester.longPress(find.byTooltip('범위 확대 (길게 누르면 축소)'));
+    await tester.tap(find.byTooltip('범위 축소'));
     await tester.pump();
     expect(find.text('-14~+14일'), findsOneWidget);
     // 구간을 넓혀도 오늘은 가운데에 고정된다.

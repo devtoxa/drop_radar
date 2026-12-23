@@ -4622,7 +4622,7 @@ class HelpPage extends StatelessWidget {
             '타임라인 탭은 즐겨찾기한 이벤트만 이벤트마다 한 줄 레이어로 표시합니다. 상단에 추적 건수 / 총 건수 형식(예: 추적 5 / 총 5)으로 표시하며, 추적 건수와 총 건수는 즐겨찾기 탭 전체 건수와 같습니다. 날짜가 전혀 없는 항목은 표시하지 않고 삭제합니다. 목록 탭 검색·카테고리 필터와는 따로 동작합니다. 비로그인이거나 즐겨찾기가 없으면 안내 문구가 표시됩니다.',
             '날짜는 점으로만 표시합니다. 시작은 초록, 마감은 빨강, 발표는 파랑, 지난 날짜는 회색, 오늘 날짜 점에는 *를 표시합니다. 확정 구간은 검은 실선으로 잇고, 가이드선과 화살표는 없습니다.',
             '날짜를 모르는 점은 표시하지 않고 ?/!도 넣지 않습니다. 점선은 아직 추적 중인 미확인 구간만 오늘 이후 부분에 표시하며, 직접 확인 필요와 이미 지난 추적실패 구간은 점선으로 그리지 않습니다.',
-            '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 오늘 선은 화면 가운데에 고정되고, ± 버튼으로 볼 수 있는 범위만 단계별로 확대·축소합니다(누르면 확대, 길게 누르면 축소). 기본값은 -7일~+7일 구간이며 ±를 누를수록 -14~+14, -30~+30, -60~+60, -90~+90, -180~+180, -365~+365일 단계로 표시 구간이 넓어져 최대 -365일~+365일(-1년~+1년)까지 볼 수 있고, 범위 밖 날짜 점은 표시하지 않으며 연결선은 범위 안에서만 그립니다. 행을 누르면 상세페이지로 이동합니다.',
+            '노란 세로선은 오늘 위치이고, 위 날짜 축에는 표시 범위 시작·오늘·끝이 나옵니다. 오늘 선은 화면 가운데에 고정되고, + 버튼으로 확대하고 - 버튼으로 축소해 볼 수 있는 범위만 단계별로 조절합니다. 기본값은 -7일~+7일 구간이며 +를 누를수록 -14~+14, -30~+30, -60~+60, -90~+90, -180~+180, -365~+365일 단계로 표시 구간이 넓어져 최대 -365일~+365일(-1년~+1년)까지 볼 수 있고, 범위 밖 날짜 점은 표시하지 않으며 연결선은 범위 안에서만 그립니다. 행을 누르면 상세페이지로 이동합니다.',
           ]),
           _dateColorSection(),
           _section('추적중·직접 확인 필요', Icons.help_outline, const [
@@ -6274,19 +6274,11 @@ class _TimelineViewState extends State<TimelineView> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  // 범위 조절은 ± 하나의 기호로 표시한다.
-                  // 누르면 확대, 길게 누르면 축소한다.
+                  // 범위 조절은 - 버튼(축소)과 + 버튼(확대) 두 개로 한다.
                   IconButton(
-                    icon: const Text(
-                      '±',
-                      style:
-                          TextStyle(fontSize: 22, fontWeight: FontWeight.w700),
-                    ),
-                    tooltip: '범위 확대 (길게 누르면 축소)',
-                    onPressed: _spanIndex >= _spanSteps.length - 1
-                        ? null
-                        : () => setState(() => _spanIndex++),
-                    onLongPress: _spanIndex <= 0
+                    icon: const Icon(Icons.remove),
+                    tooltip: '범위 축소',
+                    onPressed: _spanIndex <= 0
                         ? null
                         : () => setState(() => _spanIndex--),
                   ),
@@ -6297,6 +6289,13 @@ class _TimelineViewState extends State<TimelineView> {
                       textAlign: TextAlign.center,
                       style: const TextStyle(fontWeight: FontWeight.w700),
                     ),
+                  ),
+                  IconButton(
+                    icon: const Icon(Icons.add),
+                    tooltip: '범위 확대',
+                    onPressed: _spanIndex >= _spanSteps.length - 1
+                        ? null
+                        : () => setState(() => _spanIndex++),
                   ),
                 ],
               ),
