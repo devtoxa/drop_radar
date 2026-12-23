@@ -188,8 +188,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('타임라인은 날짜 없는 건을 빼고 추적/총이 즐겨찾기 수와 같다',
-      (tester) async {
+  testWidgets('타임라인은 날짜 없는 건을 빼고 추적/총이 즐겨찾기 수와 같다', (tester) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -215,8 +214,7 @@ void main() {
     expect(find.text('날짜 없는 즐겨찾기'), findsNothing);
   });
 
-  testWidgets('지난 이벤트도 항상 표시되고 숨기기 토글은 없다',
-      (tester) async {
+  testWidgets('지난 이벤트도 항상 표시되고 숨기기 토글은 없다', (tester) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -295,7 +293,7 @@ void main() {
     expect(all.end.difference(today), today.difference(all.start));
   });
 
-  testWidgets('타임라인 +/- 버튼으로 날짜 축이 바뀐다', (tester) async {
+  testWidgets('타임라인 ± 버튼으로 날짜 축이 바뀐다', (tester) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -330,14 +328,19 @@ void main() {
     expect(find.text(weekEnd), findsOneWidget);
     expect(find.text('-7~+7일'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('범위 확대'));
+    // ± 하나의 기호만 표시하고, 누르면 확대·길게 누르면 축소한다.
+    expect(find.text('±'), findsOneWidget);
+    await tester.tap(find.byTooltip('범위 확대 (길게 누르면 축소)'));
     await tester.pump();
-    await tester.tap(find.byTooltip('범위 확대'));
+    await tester.tap(find.byTooltip('범위 확대 (길게 누르면 축소)'));
     await tester.pump();
     final monthEnd = fmtDate(timelineSpanRange(30, today).end);
     expect(find.text(monthEnd), findsOneWidget);
     expect(find.text(weekEnd), findsNothing);
     expect(find.text('-30~+30일'), findsOneWidget);
+    await tester.longPress(find.byTooltip('범위 확대 (길게 누르면 축소)'));
+    await tester.pump();
+    expect(find.text('-14~+14일'), findsOneWidget);
     // 구간을 넓혀도 오늘은 가운데에 고정된다.
     for (final span in [7, 30, 90, 180, 365]) {
       final r = timelineSpanRange(span, today);
