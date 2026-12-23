@@ -209,6 +209,7 @@ void main() {
     ));
     await tester.pump();
     expect(find.textContaining('추적 1 / 총 1'), findsOneWidget);
+    expect(find.textContaining('전체 1 · 진행 중 1 · 만료 0건'), findsOneWidget);
     expect(find.textContaining('누락'), findsNothing);
     expect(find.text('날짜 있는 즐겨찾기'), findsOneWidget);
     expect(find.text('날짜 없는 즐겨찾기'), findsNothing);
@@ -241,6 +242,8 @@ void main() {
     expect(find.text('지난 즐겨찾기 이벤트'), findsOneWidget);
     expect(find.text('진행 중 즐겨찾기 이벤트'), findsOneWidget);
     expect(find.textContaining('추적 2 / 총 2'), findsOneWidget);
+    // 즐겨찾기 탭의 전체/진행/지난 것 개수와 같은 기준으로 만료를 센다.
+    expect(find.textContaining('전체 2 · 진행 중 1 · 만료 1건'), findsOneWidget);
   });
 
   testWidgets('타임라인은 비로그인과 즐겨찾기 없음 안내를 표시한다', (tester) async {
