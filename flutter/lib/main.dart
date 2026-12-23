@@ -6287,35 +6287,58 @@ class _TimelineViewState extends State<TimelineView> {
           children: [
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
-              child: Wrap(
-                crossAxisAlignment: WrapCrossAlignment.center,
-                spacing: 8,
-                runSpacing: 6,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(Icons.timeline, size: 22),
-                  const Text(
-                    '타임라인',
-                    style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
+                  // 첫 줄: 제목 + 추적/총·누락 건수
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 8,
+                    runSpacing: 4,
+                    children: [
+                      const Icon(Icons.timeline, size: 22),
+                      const Text(
+                        '타임라인',
+                        style: TextStyle(
+                            fontSize: 17, fontWeight: FontWeight.bold),
+                      ),
+                      Text(
+                        '추적 ${visible.length} / 총 $totalCount '
+                        '· 누락 $missingCount건(날짜 없음)',
+                        style:
+                            TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                      ),
+                    ],
                   ),
-                  Text(
-                    '추적 ${visible.length} / 총 $totalCount '
-                    '· 누락 $missingCount건(날짜 없음)',
-                    style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
+                  const SizedBox(height: 8),
+                  // 둘째 줄: 범례 + 점선 설명
+                  Wrap(
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    spacing: 10,
+                    runSpacing: 4,
+                    children: [
+                      _legendDot(startColor, '시작'),
+                      _legendDot(endColor, '마감'),
+                      _legendDot(announceColor, '발표'),
+                      _legendDot(expiredColor, '지난 날짜'),
+                      Text(
+                        '점선은 추적중 구간',
+                        style:
+                            TextStyle(fontSize: 12, color: Colors.grey.shade600),
+                      ),
+                    ],
                   ),
-                  _legendDot(startColor, '시작'),
-                  _legendDot(endColor, '마감'),
-                  _legendDot(announceColor, '발표'),
-                  _legendDot(expiredColor, '지난 날짜'),
-                  Text(
-                    '점선은 추적중 구간',
-                    style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
-                  ),
-                  HidePastToggle(
-                    value: _hidePast,
-                    onChanged: (v) => setState(() {
-                      _hidePast = v;
-                      _page = 0;
-                    }),
+                  const SizedBox(height: 4),
+                  // 셋째 줄: 지난 이벤트 숨기기 토글 (검색창과 분리)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: HidePastToggle(
+                      value: _hidePast,
+                      onChanged: (v) => setState(() {
+                        _hidePast = v;
+                        _page = 0;
+                      }),
+                    ),
                   ),
                 ],
               ),
