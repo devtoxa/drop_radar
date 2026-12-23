@@ -91,10 +91,10 @@ void main() {
     );
     await tester.pump();
     expect(tester.takeException(), isNull);
-    // 타임라인과 같은 형식으로 추적/총과 전체·진행 중·만료 개수를 표시한다.
+    // 타임라인과 같은 형식·같은 건수로 추적/총만 표시한다.
     expect(find.text('즐겨찾기'), findsOneWidget);
     expect(find.textContaining('추적 7 / 총 7'), findsOneWidget);
-    expect(find.textContaining('전체 7 · 진행 중 7 · 만료 0건'), findsOneWidget);
+    expect(find.textContaining('만료'), findsNothing);
     for (var i = 0; i < 5; i++) {
       expect(find.text('페이징 이벤트 $i'), findsOneWidget);
     }

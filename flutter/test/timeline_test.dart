@@ -209,7 +209,7 @@ void main() {
     ));
     await tester.pump();
     expect(find.textContaining('추적 1 / 총 1'), findsOneWidget);
-    expect(find.textContaining('전체 1 · 진행 중 1 · 만료 0건'), findsOneWidget);
+    expect(find.textContaining('만료'), findsNothing);
     expect(find.textContaining('누락'), findsNothing);
     expect(find.text('날짜 있는 즐겨찾기'), findsOneWidget);
     expect(find.text('날짜 없는 즐겨찾기'), findsNothing);
@@ -242,8 +242,8 @@ void main() {
     expect(find.text('지난 즐겨찾기 이벤트'), findsOneWidget);
     expect(find.text('진행 중 즐겨찾기 이벤트'), findsOneWidget);
     expect(find.textContaining('추적 2 / 총 2'), findsOneWidget);
-    // 즐겨찾기 탭의 전체/진행/지난 것 개수와 같은 기준으로 만료를 센다.
-    expect(find.textContaining('전체 2 · 진행 중 1 · 만료 1건'), findsOneWidget);
+    // 만료 개수는 따로 표시하지 않는다.
+    expect(find.textContaining('만료'), findsNothing);
   });
 
   testWidgets('타임라인은 비로그인과 즐겨찾기 없음 안내를 표시한다', (tester) async {
@@ -329,7 +329,8 @@ void main() {
     // 기본 구간은 -7~+7일이다.
     final weekEnd = fmtDate(timelineSpanRange(7, today).end);
     expect(find.text(weekEnd), findsOneWidget);
-    expect(find.text('-7~+7일'), findsOneWidget);
+    expect(find.text('7일'), findsOneWidget);
+    expect(find.text('-7~+7일'), findsNothing);
 
     // + 버튼(확대)과 - 버튼(축소) 두 개로 조절하고 ± 기호는 표시하지 않는다.
     expect(find.text('±'), findsNothing);
@@ -342,10 +343,10 @@ void main() {
     final monthEnd = fmtDate(timelineSpanRange(30, today).end);
     expect(find.text(monthEnd), findsOneWidget);
     expect(find.text(weekEnd), findsNothing);
-    expect(find.text('-30~+30일'), findsOneWidget);
+    expect(find.text('30일'), findsOneWidget);
     await tester.tap(find.byTooltip('범위 축소'));
     await tester.pump();
-    expect(find.text('-14~+14일'), findsOneWidget);
+    expect(find.text('14일'), findsOneWidget);
     // 구간을 넓혀도 오늘은 가운데에 고정된다.
     for (final span in [7, 30, 90, 180, 365]) {
       final r = timelineSpanRange(span, today);
