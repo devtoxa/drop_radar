@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/</link>
     <description>사람들이 좋아할 만한 경품 응모 이벤트 모음 (빙 뉴스·뽐뿌·다나와·컴퓨존)</description>
     <language>ko-KR</language>
-    <lastBuildDate>Wed, 23 Dec 2026 09:49:05 +0900</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 10:49:48 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -60,31 +60,6 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65086</descrip
       <dropradar:prizeName>멀티탭</dropradar:prizeName>
       <dropradar:searchTags>멀티탭, 구매왕, 특가, C 라인업, HP, 가정용, 블루투스, 사운드</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>[AI &amp; 퍼스펙티브] AI 에이전트에게 맡긴 후기와 설문, 법 위반일까</title>
-      <link>https://www.ntoday.co.kr/news/articleView.html</link>
-      <guid isPermaLink="false">bing_news:a7a2bbccaa9c53f2</guid>
-      <pubDate>Wed, 23 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-23T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [AI &amp; 퍼스펙티브] AI 에이전트에게 맡긴 후기와 설문, 법 위반일까
-시작일: 추적중
-종료일: 추적중
-발표일: 추적중
-경품명: 추적중
-출처: 빙 뉴스(투데이신문)
-상태: ? 미확인 (응모 방법·기간·경품 근거 부족)
-태그: 후기, 설문
-https://www.ntoday.co.kr/news/articleView.html</description>
-      <category>기타</category>
-      <dropradar:eventName>[AI &amp; 퍼스펙티브] AI 에이전트에게 맡긴 후기와 설문, 법 위반일까</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>unverified</dropradar:status>
       <dropradar:mergedGuids />
     </item>
     <item>
@@ -229,79 +204,6 @@ http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108676</description>
       <dropradar:announceDate />
       <dropradar:prizeName>아메리카노 기프티콘</dropradar:prizeName>
       <dropradar:searchTags>아메리카노, 기프티콘, 락피도</dropradar:searchTags>
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>유튜브 댓글 이벤트 / 루지 이용권 1인2매</title>
-      <link>http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108670</link>
-      <guid isPermaLink="false">ppomppu:108670</guid>
-      <pubDate>Tue, 22 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
-      <description>이벤트명: 유튜브 댓글 이벤트 / 루지 이용권 1인2매
-시작일: 추적중
-종료일: 추적중
-발표일: 추적중
-경품명: 루지 이용권 1인2매
-출처: 뽐뿌 이벤트게시판
-태그: 댓글
-검색태그: 루지, 유튜브, 댓글, 정상훈
-http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108670</description>
-      <category>기타</category>
-      <dropradar:eventName>유튜브 댓글 이벤트 / 루지 이용권 1인2매</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>루지 이용권 1인2매</dropradar:prizeName>
-      <dropradar:searchTags>루지, 유튜브, 댓글, 정상훈</dropradar:searchTags>
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>[부산경제진흥원] 20분께 커피+케이크 세트 증정! BEST 지원사업 투표 이벤트!</title>
-      <link>http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108665</link>
-      <guid isPermaLink="false">ppomppu:108665</guid>
-      <pubDate>Tue, 22 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [부산경제진흥원] 20분께 커피+케이크 세트 증정! BEST 지원사업 투표 이벤트!
-시작일: 추적중
-종료일: 추적중
-발표일: 추적중
-경품명: 20분께 커피+케이크 세트
-출처: 뽐뿌 이벤트게시판
-검색태그: BEST 지원사업 투표 이벤트, 2026 부산경제진흥원, 20분께 커피+케이크 세트
-http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108665</description>
-      <category>생활·식품</category>
-      <dropradar:eventName>[부산경제진흥원] 20분께 커피+케이크 세트 증정! BEST 지원사업 투표 이벤트!</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>20분께 커피+케이크 세트</dropradar:prizeName>
-      <dropradar:searchTags>BEST 지원사업 투표 이벤트, 2026 부산경제진흥원, 20분께 커피+케이크 세트</dropradar:searchTags>
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>[홀리데이즈] 크리스마스 이벤트 (건강선물세트)</title>
-      <link>http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108664</link>
-      <guid isPermaLink="false">ppomppu:108664</guid>
-      <pubDate>Tue, 22 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [홀리데이즈] 크리스마스 이벤트 (건강선물세트)
-시작일: 추적중
-종료일: 추적중
-발표일: 추적중
-경품명: 건강선물세트
-출처: 뽐뿌 이벤트게시판
-검색태그: 건강선물세트, 산타
-http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108664</description>
-      <category>기타</category>
-      <dropradar:eventName>[홀리데이즈] 크리스마스 이벤트 (건강선물세트)</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>건강선물세트</dropradar:prizeName>
-      <dropradar:searchTags>건강선물세트, 산타</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -1874,199 +1776,6 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=63213</descrip
       <dropradar:mergedGuids />
     </item>
     <item>
-      <title>로로산타가 전하는 연말 선물...에어로웨이, 새해 응원 댓글 이벤트 진행</title>
-      <link>https://news.google.com/rss/articles/CBMifkFVX3lxTE53SXk4NFk0d1F5UlNxS3VEVHQzWHdhODlWekFzYmNNb0UyNjJwQ0NwN3dCdENYZndkVWt6UDF3R3kxNHJqa3c4Z0dtTkhwajFYVEp5RkNXZE4yaC16NF9HR0hoXzBRMWF6ajBBQnF6V0VpSVA4NDRzQ3NZUEJMZw</link>
-      <guid isPermaLink="false">google_news:a9cb9750c730e89e</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: 로로산타가 전하는 연말 선물...에어로웨이, 새해 응원 댓글 이벤트 진행
-시작일: 직접 확인 필요
-종료일: 직접 확인 필요
-발표일: 직접 확인 필요
-경품명: 직접 확인 필요
-출처: 구글 뉴스(m.thepowernews.co.kr)
-태그: 댓글
-검색태그: 새해, 응원, 댓글, 로로산타, 에어로웨이
-https://news.google.com/rss/articles/CBMifkFVX3lxTE53SXk4NFk0d1F5UlNxS3VEVHQzWHdhODlWekFzYmNNb0UyNjJwQ0NwN3dCdENYZndkVWt6UDF3R3kxNHJqa3c4Z0dtTkhwajFYVEp5RkNXZE4yaC16NF9HR0hoXzBRMWF6ajBBQnF6V0VpSVA4NDRzQ3NZUEJMZw</description>
-      <category>기타</category>
-      <dropradar:eventName>로로산타가 전하는 연말 선물...에어로웨이, 새해 응원 댓글 이벤트 진행</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>직접 확인 필요</dropradar:prizeName>
-      <dropradar:searchTags>새해, 응원, 댓글, 로로산타, 에어로웨이</dropradar:searchTags>
-      <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>롯데칠성음료 칠성몰에서 크리스마스 행사, 응모 고객 모두에게 경품 증정</title>
-      <link>https://news.google.com/rss/articles/CBMic0FVX3lxTFBDQ0FOc1hkZkpyRGlfZ1Y2T1QzZGVOdUFKNXM0dktLbFU1OTI1ZHFLMlRXTTFkNThOb2V5V2Z3YXlROFRaSlZTVzQwLXZ4QzdtTzlxLXlGZmNHc1U4aWNDYldKMl9fYldmeWVvNFMyS2JCaTQ</link>
-      <guid isPermaLink="false">google_news:0aa26b03ee6fe501</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: 롯데칠성음료 칠성몰에서 크리스마스 행사, 응모 고객 모두에게 경품 증정
-시작일: 직접 확인 필요
-종료일: 직접 확인 필요
-발표일: 직접 확인 필요
-경품명: 직접 확인 필요
-출처: 구글 뉴스(비즈니스포스트)
-https://news.google.com/rss/articles/CBMic0FVX3lxTFBDQ0FOc1hkZkpyRGlfZ1Y2T1QzZGVOdUFKNXM0dktLbFU1OTI1ZHFLMlRXTTFkNThOb2V5V2Z3YXlROFRaSlZTVzQwLXZ4QzdtTzlxLXlGZmNHc1U4aWNDYldKMl9fYldmeWVvNFMyS2JCaTQ</description>
-      <category>생활·식품</category>
-      <dropradar:eventName>롯데칠성음료 칠성몰에서 크리스마스 행사, 응모 고객 모두에게 경품 증정</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>직접 확인 필요</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>조텍 RTX 50 그래픽카드 구매 후기 남기면 메신저백 선착순 증정</title>
-      <link>https://news.google.com/rss/articles/CBMibEFVX3lxTFBlaVdjbVp5MEJBUmFNSXRfcXhmeHpaQVg0aGF3M2w5XzlhWWt3VFNxX3BHanAtMTJ0YXRWdTV0TmZYeWlzSGg4a2JMV01XTzRMWnZjYVBqMG9zMk10ellnN0tZRG9aM2M3NHpYZQ</link>
-      <guid isPermaLink="false">google_news:579994443309bf73</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: 조텍 RTX 50 그래픽카드 구매 후기 남기면 메신저백 선착순 증정
-시작일: 직접 확인 필요
-종료일: 직접 확인 필요
-발표일: 직접 확인 필요
-경품명: 메신저백
-출처: 구글 뉴스(뉴스탭)
-태그: 구매필요
-검색태그: 메신저백, RTX 50 그래픽카드, 구매 후기
-https://news.google.com/rss/articles/CBMibEFVX3lxTFBlaVdjbVp5MEJBUmFNSXRfcXhmeHpaQVg0aGF3M2w5XzlhWWt3VFNxX3BHanAtMTJ0YXRWdTV0TmZYeWlzSGg4a2JMV01XTzRMWnZjYVBqMG9zMk10ellnN0tZRG9aM2M3NHpYZQ</description>
-      <category>PC/IT</category>
-      <dropradar:eventName>조텍 RTX 50 그래픽카드 구매 후기 남기면 메신저백 선착순 증정</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>메신저백</dropradar:prizeName>
-      <dropradar:searchTags>메신저백, RTX 50 그래픽카드, 구매 후기</dropradar:searchTags>
-      <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>횡성군, ‘2026 횡성시장 연말축제’… 구매 고객에 온누리상품권·경품 증정</title>
-      <link>https://news.google.com/rss/articles/CBMicEFVX3lxTFBncy04aGt3b0RUQWZuNFNmS2YzU3hwTER4Q29GNzFMc0pGU090ZkZfekhDaWp0OWlBc3lSMmZtLXBEOWl6cjBVZDQyUTdVS0pEYjhGTjVsVkZRZFVBTFdYc19WMW1aOGk3TEdUT2tBQnnSAXRBVV95cUxPMlVYVFotQ2ZEQ3kwd3M3WUpfTTdQWDNJOFpZMTdJQjlnM0MwQVZ3SjJpRzlPdjFYdGhIUmdjSjJLaHZUTGlLd2ZfOHNwT0pEcWFsQWJoR1cyT1k4TS02VlFoWmV5X0trQXVhNmN1c0FvLWYxWA</link>
-      <guid isPermaLink="false">google_news:7bb321b3af46f92c</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: 횡성군, ‘2026 횡성시장 연말축제’… 구매 고객에 온누리상품권·경품 증정
-시작일: 직접 확인 필요
-종료일: 직접 확인 필요
-발표일: 직접 확인 필요
-경품명: 온누리상품권
-출처: 구글 뉴스(이뉴스투데이)
-검색태그: 온누리상품권, 상품권, 2026 횡성시장 연말축제
-https://news.google.com/rss/articles/CBMicEFVX3lxTFBncy04aGt3b0RUQWZuNFNmS2YzU3hwTER4Q29GNzFMc0pGU090ZkZfekhDaWp0OWlBc3lSMmZtLXBEOWl6cjBVZDQyUTdVS0pEYjhGTjVsVkZRZFVBTFdYc19WMW1aOGk3TEdUT2tBQnnSAXRBVV95cUxPMlVYVFotQ2ZEQ3kwd3M3WUpfTTdQWDNJOFpZMTdJQjlnM0MwQVZ3SjJpRzlPdjFYdGhIUmdjSjJLaHZUTGlLd2ZfOHNwT0pEcWFsQWJoR1cyT1k4TS02VlFoWmV5X0trQXVhNmN1c0FvLWYxWA</description>
-      <category>기타</category>
-      <dropradar:eventName>횡성군, ‘2026 횡성시장 연말축제’… 구매 고객에 온누리상품권·경품 증정</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>온누리상품권</dropradar:prizeName>
-      <dropradar:searchTags>온누리상품권, 상품권, 2026 횡성시장 연말축제</dropradar:searchTags>
-      <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:mergedGuids>google_news:89debdb350a52270, google_news:93147b9a6971cb53, google_news:f98038c272d19280</dropradar:mergedGuids>
-    </item>
-    <item>
-      <title>동행축제 우수제품 구매하면 ‘대박 경품’ 행운도</title>
-      <link>https://news.google.com/rss/articles/CBMie0FVX3lxTFBNNnVtblN0UGltRl8zNWx3VUFjRjNvVnZGQ0xsTlI2MmtOYkxYcEtneGJSRVl5MkpPMHk1VV9ubGlNSFRvN0ppb1JIdVd0VXpTNm0tTjF1TVJaam1wb3Y1bjFLQjRVbmxSVEhlM1dBalRMNnVPSW5fYnU1SQ</link>
-      <guid isPermaLink="false">google_news:32bbb88f6c7cca09</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: 동행축제 우수제품 구매하면 ‘대박 경품’ 행운도
-시작일: 직접 확인 필요
-종료일: 직접 확인 필요
-발표일: 직접 확인 필요
-경품명: 대박 경품
-출처: 구글 뉴스(서울Pn)
-검색태그: 동행축제, 우수제품, 행운도
-https://news.google.com/rss/articles/CBMie0FVX3lxTFBNNnVtblN0UGltRl8zNWx3VUFjRjNvVnZGQ0xsTlI2MmtOYkxYcEtneGJSRVl5MkpPMHk1VV9ubGlNSFRvN0ppb1JIdVd0VXpTNm0tTjF1TVJaam1wb3Y1bjFLQjRVbmxSVEhlM1dBalRMNnVPSW5fYnU1SQ</description>
-      <category>기타</category>
-      <dropradar:eventName>동행축제 우수제품 구매하면 ‘대박 경품’ 행운도</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>대박 경품</dropradar:prizeName>
-      <dropradar:searchTags>동행축제, 우수제품, 행운도</dropradar:searchTags>
-      <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>'럭키박스 드립니다' 교촌치킨, 연말연시 맞아 회원 대상 이벤트 진행</title>
-      <link>https://news.google.com/rss/articles/CBMieEFVX3lxTE15NkNycVFEeGhTWUlwY0xuRnZZWTdhMHhGMVMtLW83QzVIbjBXZmI3N28wSnRiZi1BVlVXdDFtNm8zV2ttbTE3UDdxa1VZMUJKMm0ySG5hb3B0enF2ZFJ0WTI5RldlQ04tYWtRVDF5SFMyU0dib1JwQQ</link>
-      <guid isPermaLink="false">google_news:b16f8d5bfc6afd80</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-21T09:00:00+09:00</atom:updated>
-      <description>이벤트명: '럭키박스 드립니다' 교촌치킨, 연말연시 맞아 회원 대상 이벤트 진행
-시작일: 직접 확인 필요
-종료일: 직접 확인 필요
-발표일: 직접 확인 필요
-경품명: 럭키박스
-출처: 구글 뉴스(스포츠조선)
-검색태그: 럭키박스, 치킨, 교촌치킨, 스포츠조선
-https://news.google.com/rss/articles/CBMieEFVX3lxTE15NkNycVFEeGhTWUlwY0xuRnZZWTdhMHhGMVMtLW83QzVIbjBXZmI3N28wSnRiZi1BVlVXdDFtNm8zV2ttbTE3UDdxa1VZMUJKMm0ySG5hb3B0enF2ZFJ0WTI5RldlQ04tYWtRVDF5SFMyU0dib1JwQQ</description>
-      <category>생활·식품</category>
-      <dropradar:eventName>'럭키박스 드립니다' 교촌치킨, 연말연시 맞아 회원 대상 이벤트 진행</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>럭키박스</dropradar:prizeName>
-      <dropradar:searchTags>럭키박스, 치킨, 교촌치킨, 스포츠조선</dropradar:searchTags>
-      <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>bhc, 크리스마스까지 매일 쿠폰 증정…앱 출석 이벤트 진행</title>
-      <link>https://news.google.com/rss/articles/CBMicEFVX3lxTE9hM1ZOUVRYaTJSaC1OekRGRjlGRDd5b0hRblRkczcteDNQVVNPZFRhOTYzUjdyUEhNSUZ0TGxXNllFNXBURWJPSjRNXzE0N0tNd1djT202dHdKRFMtNUREbFpzSUFaNy1vYlEzek44RjI</link>
-      <guid isPermaLink="false">google_news:6b7f67fd57498cd7</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
-      <description>이벤트명: bhc, 크리스마스까지 매일 쿠폰 증정…앱 출석 이벤트 진행
-시작일: 직접 확인 필요
-종료일: 직접 확인 필요
-발표일: 직접 확인 필요
-경품명: 직접 확인 필요
-출처: 구글 뉴스(신아일보)
-검색태그: 쿠폰, bhc, 앱, 출석
-https://news.google.com/rss/articles/CBMicEFVX3lxTE9hM1ZOUVRYaTJSaC1OekRGRjlGRDd5b0hRblRkczcteDNQVVNPZFRhOTYzUjdyUEhNSUZ0TGxXNllFNXBURWJPSjRNXzE0N0tNd1djT202dHdKRFMtNUREbFpzSUFaNy1vYlEzek44RjI</description>
-      <category>기타</category>
-      <dropradar:eventName>bhc, 크리스마스까지 매일 쿠폰 증정…앱 출석 이벤트 진행</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>직접 확인 필요</dropradar:prizeName>
-      <dropradar:searchTags>쿠폰, bhc, 앱, 출석</dropradar:searchTags>
-      <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
-      <title>치킨 상품권 5만 원, 밸런스게임 하면 추첨 🎄 | is보험 토크</title>
-      <link>https://news.google.com/rss/articles/CBMiYkFVX3lxTE9mZ1RiWHByaUFwSFNQUkZFN2E0UlBxd0RSV3lQbnc4LUJGa0ptX3lOQzl0VlluZXdYM0dOQkVxMk1OZG1FRWVrS2E5eVBkN0xtSWtFUmVxZVlnZ09leXhnMzB3</link>
-      <guid isPermaLink="false">google_news:f19a056cc6adf176</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
-      <description>이벤트명: 치킨 상품권 5만 원, 밸런스게임 하면 추첨 🎄 | is보험 토크
-시작일: 직접 확인 필요
-종료일: 직접 확인 필요
-발표일: 직접 확인 필요
-경품명: 치킨 상품권 5만 원
-출처: 구글 뉴스(이즈보험)
-검색태그: 치킨, 상품권, 밸런스게임, 보험
-https://news.google.com/rss/articles/CBMiYkFVX3lxTE9mZ1RiWHByaUFwSFNQUkZFN2E0UlBxd0RSV3lQbnc4LUJGa0ptX3lOQzl0VlluZXdYM0dOQkVxMk1OZG1FRWVrS2E5eVBkN0xtSWtFUmVxZVlnZ09leXhnMzB3</description>
-      <category>생활·식품</category>
-      <dropradar:eventName>치킨 상품권 5만 원, 밸런스게임 하면 추첨 🎄 | is보험 토크</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>치킨 상품권 5만 원</dropradar:prizeName>
-      <dropradar:searchTags>치킨, 상품권, 밸런스게임, 보험</dropradar:searchTags>
-      <dropradar:status>robots_blocked</dropradar:status>
-      <dropradar:mergedGuids />
-    </item>
-    <item>
       <title>오늘(12/22) 오후 2시, 실시간 시청&amp;퀴즈 이벤트! 57명 경품 혜택</title>
       <link>http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108660</link>
       <guid isPermaLink="false">ppomppu:108660</guid>
@@ -2091,31 +1800,6 @@ http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108660</description>
       <dropradar:searchTags>건강, 포럼, 실시간 시청, 퀴즈, 모두의 건강, 미래, 준비</dropradar:searchTags>
       <dropradar:status>unverified</dropradar:status>
       <dropradar:mergedGuids>ppomppu:108672</dropradar:mergedGuids>
-    </item>
-    <item>
-      <title>[네이버포인트 6천원 50명] 국토안전관리원 sns에 간단하게 댓글달고 인증하면 증정</title>
-      <link>http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108653</link>
-      <guid isPermaLink="false">ppomppu:108653</guid>
-      <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [네이버포인트 6천원 50명] 국토안전관리원 sns에 간단하게 댓글달고 인증하면 증정
-시작일: 추적중
-종료일: 추적중
-발표일: 추적중
-경품명: 네이버포인트 6천원
-출처: 뽐뿌 이벤트게시판
-태그: 댓글
-검색태그: 네이버포인트, 댓글, 인증, 댓글 남기기, 네이버폼, 디지털굿즈
-http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108653</description>
-      <category>기타</category>
-      <dropradar:eventName>[네이버포인트 6천원 50명] 국토안전관리원 sns에 간단하게 댓글달고 인증하면 증정</dropradar:eventName>
-      <dropradar:startDate />
-      <dropradar:endDate />
-      <dropradar:announceDate />
-      <dropradar:prizeName>네이버포인트 6천원</dropradar:prizeName>
-      <dropradar:searchTags>네이버포인트, 댓글, 인증, 댓글 남기기, 네이버폼, 디지털굿즈</dropradar:searchTags>
-      <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids />
     </item>
     <item>
       <title>포럼 사전등록 하고 경품 이벤트~! (~12/22)</title>

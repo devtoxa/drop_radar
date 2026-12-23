@@ -865,6 +865,7 @@ def main(argv=None) -> int:
     data_path = ROOT / "docs" / "data.json"
     archive = json.loads(data_path.read_text(encoding="utf-8"))
     items = [crawler.ensure_item_fields(i) for i in archive.get("items", [])]
+    removed_no_date_guids = set(archive.get("removed_no_date_guids", []))
 
     before = fill_stats(items)
     targets = [i for i in items if needs_enrichment(i, today)]
@@ -879,7 +880,9 @@ def main(argv=None) -> int:
         if stale_feed:
             # 분석할 게 없어도 옛 "미정" 표시는 "추적중"으로 재생성한다.
             log("[enrich] 피드에 옛 빈 값 표시가 남아 있어 재생성")
-            crawler.write_outputs(items, config, now)
+            crawler.write_outputs(
+                items, config, now,
+                removed_no_date_guids=removed_no_date_guids)
         return 0
 
     model = LocalModel(ensure_model(args.model_path))
@@ -892,12 +895,18 @@ def main(argv=None) -> int:
 
     # 채워진 필드가 없어도 피드 포함 집합이 바뀌었으면 재생성한다.
     # (경품명 미확인·비이벤트 판정 항목도 RSS에 포함한다.)
-    if filled or stale_feed or crawler.feed_guids(items, today) != feed_before:
-        crawler.write_outputs(items, config, now)
+    if (filled or stale_feed
+            or crawler.feed_guids(items, today) != feed_before
+            or any(crawler.is_missing_date_item(i) for i in items)):
+        crawler.write_outputs(
+            items, config, now,
+            removed_no_date_guids=removed_no_date_guids)
     else:
         # semantic_hash만 갱신된 경우 피드는 건드리지 않고 아카이브만 저장
         archive = {"generated_at": now.isoformat(),
-                   "count": len(items), "items": crawler.sort_items(items)}
+                   "count": len(items),
+                   "removed_no_date_guids": sorted(removed_no_date_guids),
+                   "items": crawler.sort_items(items)}
         data_path.write_text(json.dumps(archive, ensure_ascii=False, indent=2),
                              encoding="utf-8")
     return 0

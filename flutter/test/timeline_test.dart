@@ -188,7 +188,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('타임라인은 추적/총·누락 건수를 보여주고 날짜 없는 건은 행에서 뺀다',
+  testWidgets('타임라인은 날짜 없는 건을 빼고 추적/총이 즐겨찾기 수와 같다',
       (tester) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
@@ -209,31 +209,13 @@ void main() {
       ),
     ));
     await tester.pump();
-    expect(find.textContaining('추적 1 / 총 2'), findsOneWidget);
-    expect(find.textContaining('누락 1건(날짜 없음)'), findsOneWidget);
+    expect(find.textContaining('추적 1 / 총 1'), findsOneWidget);
+    expect(find.textContaining('누락'), findsNothing);
     expect(find.text('날짜 있는 즐겨찾기'), findsOneWidget);
     expect(find.text('날짜 없는 즐겨찾기'), findsNothing);
   });
 
-  test('지난 이벤트 판정은 발표일 기준이다', () {
-    final today = DateTime(2026, 12, 23);
-    // 마감은 지났지만 발표가 남아 있으면 지난 이벤트가 아니다.
-    expect(
-        isPastEvent(
-            event('a', 'a',
-                end: DateTime(2026, 12, 20),
-                announce: DateTime(2026, 12, 25)),
-            today),
-        isFalse);
-    expect(
-        isPastEvent(event('b', 'b', announce: DateTime(2026, 12, 22)), today),
-        isTrue);
-    expect(isPastEvent(event('c', 'c', end: DateTime(2026, 12, 22)), today),
-        isTrue);
-    expect(isPastEvent(tracking('d', 'd'), today), isFalse);
-  });
-
-  testWidgets('지난 이벤트는 기본 표시되고 숨기기 토글로 숨길 수 있다',
+  testWidgets('지난 이벤트도 항상 표시되고 숨기기 토글은 없다',
       (tester) async {
     tester.view.physicalSize = const Size(1200, 800);
     tester.view.devicePixelRatio = 1;
@@ -257,15 +239,9 @@ void main() {
       ),
     ));
     await tester.pump();
-    // 기본값: 지난 이벤트도 표시
-    expect(find.text('지난 이벤트 숨기기'), findsOneWidget);
+    expect(find.text('지난 이벤트 숨기기'), findsNothing);
     expect(find.text('지난 즐겨찾기 이벤트'), findsOneWidget);
-    expect(find.textContaining('추적 2 / 총 2'), findsOneWidget);
-    await tester.tap(find.byType(Switch));
-    await tester.pump();
-    expect(find.text('지난 즐겨찾기 이벤트'), findsNothing);
     expect(find.text('진행 중 즐겨찾기 이벤트'), findsOneWidget);
-    // 추적·총 건수는 숨김 토글과 무관하다. 추적+누락=총=즐겨찾기 전체.
     expect(find.textContaining('추적 2 / 총 2'), findsOneWidget);
   });
 

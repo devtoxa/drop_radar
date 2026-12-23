@@ -12,8 +12,10 @@ Python 표준 라이브러리만 사용한다.
   쌓지 않고 기존 항목을 제자리에서 수정한다(guid/first_seen 고정).
 - 개수 제한 없음. guid 고정, pubDate는 처음 발견한 날짜(first_seen)로 고정.
 - 보관·표시 범위: 오늘 기준 지난 365일 ~ 앞으로 365일(-1년~+1년, 타임라인 최대 범위).
-  범위 안 이벤트는 RSS 피드에서 빼지 않고, 범위 밖은 아카이브 정리 대상이다.
-  날짜가 전혀 없으면 처음 발견일(first_seen) 기준으로 범위를 판단한다.
+  범위 밖은 아카이브 정리 대상이다. 시작·마감·발표 날짜가 하나도 없는
+  항목은 의미분석으로 날짜를 확인할 때까지 RSS·앱에 내보내지 않고,
+  의미분석 후에도 날짜가 없으면 누락 데이터로 아카이브에서 지운다.
+  지운 guid는 removed_no_date_guids에 남겨 다시 수집돼도 되살아나지 않는다.
 - 기록은 docs/data.json 아카이브에 보관한다.
 """
 
@@ -2178,15 +2180,33 @@ def in_archive_range(item: dict, today: date) -> bool:
     return start <= first_seen <= end
 
 
+def has_any_date(item: dict) -> bool:
+    """시작·마감·발표 중 하나라도 날짜가 있는지."""
+    return any(parse_date(item.get(k) or "")
+               for k in ("start_date", "end_date", "announce_date"))
+
+
+def is_missing_date_item(item: dict) -> bool:
+    """의미분석 후에도 날짜가 전혀 없는 누락 데이터인지.
+
+    분석 전(semantic_checked_at 없음) 항목은 날짜가 채워질 수 있어
+    아카이브에 잠시 남기되 RSS·앱에는 내보내지 않는다. 분석 후에도
+    날짜가 없으면 write_outputs에서 아카이브에서 지운다.
+    """
+    return not has_any_date(item) and bool(item.get("semantic_checked_at"))
+
+
 def in_feed(item: dict, today: date) -> bool:
-    """아카이브 게시글 전체가 RSS에도 들어가게 한다.
+    """날짜가 있는 게시글 전체가 RSS에도 들어가게 한다.
 
     경품명 미확인·실제 응모 이벤트 아님 판정 항목도 숨기지 않아
-    RSS 총 피드수와 앱 게시글 수가 일치한다. 체험단·해외·블로그 항목은
+    RSS 총 피드수와 앱 게시글 수가 일치한다. 날짜가 전혀 없는 항목은
+    타임라인에 그릴 수 없어 RSS에도 넣지 않으며, 의미분석 후에도
+    날짜가 없으면 아카이브에서 지운다. 체험단·해외·블로그 항목은
     write_outputs에서 아카이브 자체에서 정리되므로 양쪽 수에 함께
     반영되지 않는다. 범위(-365~+365일) 밖 항목도 아카이브 정리 대상이다.
     """
-    if is_trial_item(item):
+    if is_trial_item(item) or not has_any_date(item):
         return False
     return in_archive_range(item, today)
 
@@ -2334,12 +2354,15 @@ def main(argv=None) -> int:
 
     if args.merge_archives:
         item_lists = []
+        removed_guids: set[str] = set()
         for path in args.merge_archives:
             archive = json.loads(Path(path).read_text(encoding="utf-8"))
             item_lists.append(archive.get("items", []))
+            removed_guids.update(archive.get("removed_no_date_guids", []))
         merged = merge_archive_items(*item_lists)
         feed_items = write_outputs(merged, config, datetime.now(KST),
-                                   ROOT / "docs")
+                                   ROOT / "docs",
+                                   removed_no_date_guids=removed_guids)
         final = json.loads((ROOT / "docs" / "data.json").read_text(
             encoding="utf-8"))["count"]
         log(f"[merge-archives] 입력 {[len(i) for i in item_lists]}건 → "
@@ -2352,10 +2375,13 @@ def main(argv=None) -> int:
 
     data_path = docs / "data.json"
     existing = {}
+    removed_no_date_guids: set[str] = set()
     if data_path.exists():
         try:
             archive = json.loads(data_path.read_text(encoding="utf-8"))
             existing = {i["guid"]: i for i in archive.get("items", [])}
+            removed_no_date_guids = set(
+                archive.get("removed_no_date_guids", []))
         except (json.JSONDecodeError, KeyError) as e:
             log(f"[warn] 기존 data.json 읽기 실패, 새로 시작: {e}")
 
@@ -2367,7 +2393,9 @@ def main(argv=None) -> int:
         log("[bot] 봇이 꺼져 있어 수집을 건너뜁니다 (config bot.enabled / 관리자 설정)")
         merged = merge_items(existing, [], today)
         all_items = sort_items([ensure_item_fields(i) for i in merged.values()])
-        feed_items = write_outputs(all_items, config, now, docs)
+        feed_items = write_outputs(
+            all_items, config, now, docs,
+            removed_no_date_guids=removed_no_date_guids)
         log(f"아카이브 전체 {len(all_items)}건, RSS 포함 {len(feed_items)}건")
         return 0
     for name, cfg in config.get("sources", {}).items():
@@ -2390,6 +2418,11 @@ def main(argv=None) -> int:
             stats[name] = f"실패: {e}"
             log(f"[{name}] 수집 실패: {e}")
 
+    # 날짜 없어 지운 항목은 다시 수집돼도 되살리지 않는다.
+    # 수집 단계에서 날짜가 확인된 경우에만 다시 받는다.
+    collected = [i for i in collected
+                 if i["guid"] not in removed_no_date_guids
+                 or has_any_date(i)]
     merged = merge_items(existing, collected, today)
     all_items = sort_items([ensure_item_fields(i) for i in merged.values()])
     if existing and not all_items:
@@ -2397,7 +2430,9 @@ def main(argv=None) -> int:
         # 기존 RSS를 덮어쓰지 않는다.
         log("[error] 기존 아카이브가 있는데 결과가 0건이라 출력을 중단합니다")
         return 1
-    feed_items = write_outputs(all_items, config, now, docs)
+    feed_items = write_outputs(
+        all_items, config, now, docs,
+        removed_no_date_guids=removed_no_date_guids)
 
     log(f"소스별: {stats}")
     log(f"아카이브 전체 {len(all_items)}건, RSS 포함 {len(feed_items)}건")
@@ -2409,7 +2444,8 @@ def main(argv=None) -> int:
 
 
 def write_outputs(all_items: list[dict], config: dict, now: datetime,
-                  docs: Path | None = None) -> list[dict]:
+                  docs: Path | None = None,
+                  removed_no_date_guids: set[str] | None = None) -> list[dict]:
     """아카이브(data.json)와 RSS/카테고리 피드를 다시 쓴다.
 
     enrich.py(의미분석)도 같은 경로로 재생성할 수 있게 분리했다.
@@ -2444,7 +2480,17 @@ def write_outputs(all_items: list[dict], config: dict, now: datetime,
     if len(in_range) != len(deduped):
         log(f"[filter] -365~+365일 범위 밖 {len(deduped) - len(in_range)}건 "
             f"아카이브 정리")
+    # 의미분석 후에도 날짜가 전혀 없는 누락 데이터는 아카이브에서 지우고
+    # guid를 남겨 다시 수집돼도 되살아나지 않게 한다.
+    removed = set(removed_no_date_guids or ())
+    missing = [i for i in in_range if is_missing_date_item(i)]
+    if missing:
+        log(f"[filter] 날짜 없는 누락 데이터 {len(missing)}건 아카이브에서 삭제")
+        removed.update(i["guid"] for i in missing)
+        in_range = [i for i in in_range if not is_missing_date_item(i)]
     all_items = sort_items(in_range)
+    # 날짜가 확인돼 아카이브에 남은 guid는 삭제 목록에서 뺀다.
+    removed -= {i["guid"] for i in all_items if has_any_date(i)}
     feed_items = [i for i in all_items if in_feed(i, today)]
     hidden = [i for i in all_items if is_hidden_no_prize_item(i)]
     if hidden:
@@ -2473,6 +2519,7 @@ def write_outputs(all_items: list[dict], config: dict, now: datetime,
     archive = {
         "generated_at": now.isoformat(),
         "count": len(all_items),
+        "removed_no_date_guids": sorted(removed),
         "items": all_items,
     }
     (docs / "data.json").write_text(

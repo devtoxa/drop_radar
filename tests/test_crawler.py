@@ -49,8 +49,40 @@ class RetentionTest(unittest.TestCase):
     def test_no_dates_uses_first_seen_range(self):
         item = make(announce=None, end=None, first_seen="2026-12-18")
         item["start_date"] = None
-        self.assertTrue(crawler.in_feed(item, date(2027, 12, 18)))
-        self.assertFalse(crawler.in_feed(item, date(2027, 12, 19)))
+        self.assertTrue(crawler.in_archive_range(item, date(2027, 12, 18)))
+        self.assertFalse(crawler.in_archive_range(item, date(2027, 12, 19)))
+        # 날짜가 전혀 없으면 RSS에는 넣지 않는다(타임라인 누락 방지).
+        self.assertFalse(crawler.in_feed(item, TODAY))
+
+    def test_missing_date_item_removed_from_archive_and_rss(self):
+        import tempfile
+        dated = make(guid="danawa:dated", title="날짜 있는 이벤트")
+        missing = make(guid="ppomppu:missing", title="날짜 없는 이벤트",
+                       announce=None, end=None)
+        missing["start_date"] = None
+        missing["semantic_checked_at"] = "2026-12-18"
+        pending = make(guid="ppomppu:pending", title="분석 전 이벤트",
+                       announce=None, end=None)
+        pending["start_date"] = None
+        pending["url"] = "https://example.com/pending"
+        with tempfile.TemporaryDirectory() as tmp:
+            docs = Path(tmp)
+            feed = crawler.write_outputs(
+                [dated, missing, pending],
+                {"base_url": "https://example.com/"},
+                datetime(2026, 12, 18, tzinfo=crawler.KST), docs)
+            archive = json.loads(
+                (docs / "data.json").read_text(encoding="utf-8"))
+            rss_count = len(
+                ET.parse(docs / "rss.xml").getroot().findall(".//item"))
+        guids = {i["guid"] for i in archive["items"]}
+        # 분석 후에도 날짜 없는 건은 아카이브·RSS에서 지우고 guid를 남긴다.
+        self.assertNotIn("ppomppu:missing", guids)
+        self.assertIn("ppomppu:missing", archive["removed_no_date_guids"])
+        # 분석 전 건은 날짜 확인 전까지 아카이브에만 남고 RSS에는 없다.
+        self.assertIn("ppomppu:pending", guids)
+        self.assertEqual([i["guid"] for i in feed], ["danawa:dated"])
+        self.assertEqual(rss_count, 1)
 
 
     def test_write_outputs_rss_count_matches_archive_count(self):
@@ -563,7 +595,8 @@ class MergeArchivesTest(unittest.TestCase):
     def test_same_guid_verdict_and_fields_merge(self):
         judged = make_google("경품 키워드만 있는 기사", "google_news:x",
                              prize="상품권")
-        judged.update({"is_event": False, "search_tags": ["상품권"]})
+        judged.update({"is_event": False, "search_tags": ["상품권"],
+                       "end_date": "2026-12-24"})
         plain = make_google("경품 키워드만 있는 기사", "google_news:x")
         merged = crawler.merge_archive_items([plain], [judged])
         self.assertEqual(len(merged), 1)
