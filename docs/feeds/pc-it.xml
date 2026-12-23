@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/pc-it.xml</link>
     <description>PC/IT 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Wed, 23 Dec 2026 08:54:40 +0900</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 09:49:05 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -23,17 +23,18 @@
 시작일: 2026-12-23
 종료일: 2027-01-23
 발표일: 추적중
-경품명: 추적중
+경품명: 멀티탭
 출처: 컴퓨존
 태그: 구매필요
+검색태그: 멀티탭, 구매왕, 특가, C 라인업, HP, 가정용, 블루투스, 사운드
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65086</description>
       <category>PC/IT</category>
       <dropradar:eventName>[현대일렉트릭] 멀티탭 12월 구매왕&amp;특가 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-12-23</dropradar:startDate>
       <dropradar:endDate>2027-01-23</dropradar:endDate>
       <dropradar:announceDate />
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:prizeName>멀티탭</dropradar:prizeName>
+      <dropradar:searchTags>멀티탭, 구매왕, 특가, C 라인업, HP, 가정용, 블루투스, 사운드</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>

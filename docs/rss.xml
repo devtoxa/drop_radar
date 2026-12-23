@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/</link>
     <description>사람들이 좋아할 만한 경품 응모 이벤트 모음 (빙 뉴스·뽐뿌·다나와·컴퓨존)</description>
     <language>ko-KR</language>
-    <lastBuildDate>Wed, 23 Dec 2026 08:54:40 +0900</lastBuildDate>
+    <lastBuildDate>Wed, 23 Dec 2026 09:49:05 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -23,17 +23,18 @@
 시작일: 2026-12-21
 종료일: 2026-12-31
 발표일: 2027-01-05
-경품명: 추적중
+경품명: 친구 태그 마스크
 출처: 뽐뿌 이벤트게시판
+검색태그: 인스타그램, 친구 태그, 마스크, 아에르
 http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108680</description>
       <category>기타</category>
       <dropradar:eventName>인스타그램 친구태그 마스크 증정 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-12-21</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
       <dropradar:announceDate>2027-01-05</dropradar:announceDate>
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
+      <dropradar:prizeName>친구 태그 마스크</dropradar:prizeName>
+      <dropradar:searchTags>인스타그램, 친구 태그, 마스크, 아에르</dropradar:searchTags>
+      <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
     <item>
@@ -46,17 +47,18 @@ http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108680</description>
 시작일: 2026-12-23
 종료일: 2027-01-23
 발표일: 추적중
-경품명: 추적중
+경품명: 멀티탭
 출처: 컴퓨존
 태그: 구매필요
+검색태그: 멀티탭, 구매왕, 특가, C 라인업, HP, 가정용, 블루투스, 사운드
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65086</description>
       <category>PC/IT</category>
       <dropradar:eventName>[현대일렉트릭] 멀티탭 12월 구매왕&amp;특가 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-12-23</dropradar:startDate>
       <dropradar:endDate>2027-01-23</dropradar:endDate>
       <dropradar:announceDate />
-      <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:prizeName>멀티탭</dropradar:prizeName>
+      <dropradar:searchTags>멀티탭, 구매왕, 특가, C 라인업, HP, 가정용, 블루투스, 사운드</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -72,6 +74,7 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65086</descrip
 발표일: 추적중
 경품명: 추적중
 출처: 빙 뉴스(투데이신문)
+상태: ? 미확인 (응모 방법·기간·경품 근거 부족)
 태그: 후기, 설문
 https://www.ntoday.co.kr/news/articleView.html</description>
       <category>기타</category>
@@ -81,7 +84,7 @@ https://www.ntoday.co.kr/news/articleView.html</description>
       <dropradar:announceDate />
       <dropradar:prizeName>추적중</dropradar:prizeName>
       <dropradar:searchTags />
-      <dropradar:status>tracking</dropradar:status>
+      <dropradar:status>unverified</dropradar:status>
       <dropradar:mergedGuids />
     </item>
     <item>

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-23T08:54:40.325334+09:00",
+  "generated_at": "2026-12-23T09:49:05.114826+09:00",
   "count": 88,
   "items": [
     {
@@ -12,21 +12,34 @@
       "start_date": "2026-12-21",
       "end_date": "2026-12-31",
       "announce_date": "2027-01-05",
-      "prize": "",
-      "prize_name": "",
+      "prize": "친구 태그 마스크",
+      "prize_name": "친구 태그 마스크",
       "category": "etc",
       "tags": [],
       "description": "참여 방법① 아에르 공식 인스타그램 팔로우 & 게시물 좋아요② 댓글로 감사제 소식을 알려주고 싶은 친구 태그하기이벤트 기간 : 12/21~12/31당첨자 발표 : 1/5(개...",
       "content": "참여 방법① 아에르 공식 인스타그램 팔로우 & 게시물 좋아요② 댓글로 감사제 소식을 알려주고 싶은 친구 태그하기이벤트 기간 : 12/21~12/31당첨자 발표 : 1/5(개...",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "인스타그램",
+        "친구 태그",
+        "마스크",
+        "아에르"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method",
+        "entry_period",
+        "announce"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-23",
       "first_seen": "2026-12-23",
-      "last_seen": "2026-12-23"
+      "last_seen": "2026-12-23",
+      "semantic_hash": "4efafb82197fcd64",
+      "search_tags_hash": "4efafb82197fcd64",
+      "event_judged_hash": "4efafb82197fcd64",
+      "semantic_checked_at": "2026-12-23"
     },
     {
       "guid": "compuzone:65086",
@@ -38,8 +51,8 @@
       "start_date": "2026-12-23",
       "end_date": "2027-01-23",
       "announce_date": null,
-      "prize": "",
-      "prize_name": "",
+      "prize": "멀티탭",
+      "prize_name": "멀티탭",
       "category": "pc-it",
       "tags": [
         "구매필요"
@@ -48,13 +61,28 @@
       "content": "C 라인업 출시! HP와 함께하는 연말, 적립혜택! 롱코 가구 크리스마스 특가 앤커 블루투스 사운드 브랜드관 주파집 디지털 아이템 특가전 캐논 프린터 할인 쿠폰 증정! Microsoft 연말 어워즈 프로모션 I'm 코미 로그인 회원가입 상담센터 메뉴전체보기 카테고리 컴퓨존 서비스 AI 스토어 AI 스토어 AI 조립PC AI … SD 연말엔 더 빠르게 HP 연말맞이 창고대방출 특별할인 시작을 만드는 당신만의 HP 2026 인기제품 티피링크 어워즈🏆 HP 비즈니스 AI PC 기획전 가습기 추첨 증정! 후기 작성자 4명 시스코 연말 혜택 잘가라 2026! MSI 공유기 혜택 후기쓰고 선물받자! SK 하이닉스 SSD 연말 행사 RTX SPARK 노트북 적립금 … 가 시작과 끝 HP와함께 AMD PC 혜택 ASUS PC 특가 HP프린터 적립혜택! 상담센터 관심상품 위로가기 [현대일렉트릭] 멀티탭 12월 구매왕&특가 이벤트 행사기간 : 2026-12-23 ~ 2027-01-23 비교하기 ( 0 ) 비교하기 전체삭제 상품이 장바구니에 담겼습니다. 쇼핑계속하기 장바구니 가기 구매왕 랭킹 행사 대상 제품 기타 data기준 주문마감일 2027-01-23 결제마감일 2027-01-28 1위~10위 11위~20위 21위~30위 랭킹 아이디 결제금액 1위 nextpix*** 21,460원 랭킹 데이터가 없습니다. 랭킹 데이터가 없습니다. 랭킹 데 … 니다. 랭킹 데이터가 없습니다. 랭킹 데이터가 없습니다. 컴퓨존 행사규정 안내 [구매왕 행사 규정] 행사는 예고없이 조기 종료 또는 변경될 수 있습니다. 사은품/경품은 이미지와 다를 수",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "멀티탭",
+        "구매왕",
+        "특가",
+        "C 라인업",
+        "HP",
+        "가정용",
+        "블루투스",
+        "사운드"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-23",
       "first_seen": "2026-12-23",
-      "last_seen": "2026-12-23"
+      "last_seen": "2026-12-23",
+      "semantic_hash": "c9d3131bf4f77396",
+      "search_tags_hash": "c9d3131bf4f77396",
+      "event_judged_hash": "c9d3131bf4f77396",
+      "semantic_checked_at": "2026-12-23"
     },
     {
       "guid": "bing_news:a7a2bbccaa9c53f2",
@@ -78,12 +106,18 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "entry_method"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-23",
       "first_seen": "2026-12-23",
-      "last_seen": "2026-12-23"
+      "last_seen": "2026-12-23",
+      "semantic_hash": "0135a7406b31633e",
+      "search_tags_hash": "0135a7406b31633e",
+      "event_judged_hash": "0135a7406b31633e",
+      "semantic_checked_at": "2026-12-23"
     },
     {
       "guid": "danawa:colorfula_261222",
@@ -2654,10 +2688,10 @@
       "updated_at": "2026-12-23",
       "first_seen": "2026-12-21",
       "last_seen": "2026-12-23",
-      "semantic_hash": "091f0f77cac8edb9",
-      "search_tags_hash": "091f0f77cac8edb9",
-      "event_judged_hash": "091f0f77cac8edb9",
-      "semantic_checked_at": "2026-12-21"
+      "semantic_hash": "47323cd304a901c9",
+      "search_tags_hash": "47323cd304a901c9",
+      "event_judged_hash": "47323cd304a901c9",
+      "semantic_checked_at": "2026-12-23"
     },
     {
       "guid": "compuzone:64959",
