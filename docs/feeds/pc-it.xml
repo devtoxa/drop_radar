@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/pc-it.xml</link>
     <description>PC/IT 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Thu, 24 Dec 2026 08:45:41 +0900</lastBuildDate>
+    <lastBuildDate>Thu, 24 Dec 2026 09:57:04 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -74,6 +74,7 @@ https://event.danawa.com/coit2_261223</description>
 경품명: 네이버페이 포인트 2만원권 5 명
 출처: 다나와
 태그: 퀴즈
+검색태그: ASUS, PRIME, H810M-A, 코잇, ox퀴즈, 노트북
 https://event.danawa.com/coit1_261223</description>
       <category>PC/IT</category>
       <dropradar:eventName>ASUS PRIME H810M-A 코잇 ox퀴즈 이벤트!</dropradar:eventName>
@@ -81,7 +82,7 @@ https://event.danawa.com/coit1_261223</description>
       <dropradar:endDate>2026-12-29</dropradar:endDate>
       <dropradar:announceDate>2026-12-31</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 2만원권 5 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>ASUS, PRIME, H810M-A, 코잇, ox퀴즈, 노트북</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -98,6 +99,7 @@ https://event.danawa.com/coit1_261223</description>
 경품명: 네이버페이 포인트 1만원권 11 명
 출처: 다나와
 태그: 퀴즈
+검색태그: 네이버페이, 포인트, 제품, 노트북, TH-360
 https://event.danawa.com/bravotec4_261223</description>
       <category>PC/IT</category>
       <dropradar:eventName>JONSBO TH-360 (화이트) 제품찾기 이벤트!</dropradar:eventName>
@@ -105,7 +107,7 @@ https://event.danawa.com/bravotec4_261223</description>
       <dropradar:endDate>2026-12-29</dropradar:endDate>
       <dropradar:announceDate>2026-12-30</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 1만원권 11 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>네이버페이, 포인트, 제품, 노트북, TH-360</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -122,6 +124,7 @@ https://event.danawa.com/bravotec4_261223</description>
 경품명: 네이버페이 포인트 1만원권 11 명
 출처: 다나와
 태그: 퀴즈
+검색태그: 네이버페이, 포인트, AG620 G2, 블랙
 https://event.danawa.com/bravotec3_261223</description>
       <category>PC/IT</category>
       <dropradar:eventName>DEEPCOOL AG620 G2 (블랙) 제품찾기 이벤트!</dropradar:eventName>
@@ -129,7 +132,7 @@ https://event.danawa.com/bravotec3_261223</description>
       <dropradar:endDate>2026-12-29</dropradar:endDate>
       <dropradar:announceDate>2026-12-30</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 1만원권 11 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>네이버페이, 포인트, AG620 G2, 블랙</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -170,6 +173,7 @@ https://event.danawa.com/bravotec2_261223</description>
 경품명: 네이버페이 상품권 1만원권 11 명
 출처: 다나와
 태그: 퀴즈
+검색태그: 차량 조립, PC, PC 겻적, PC 구매, PC 구매 상담, 쇼핑 기획전, 커뮤니티, 체험단
 https://event.danawa.com/bravotec1_261223</description>
       <category>PC/IT</category>
       <dropradar:eventName>DEEPCOOL LT360 VISION ARGB (블랙) 제품찾기 이벤트!</dropradar:eventName>
@@ -177,7 +181,7 @@ https://event.danawa.com/bravotec1_261223</description>
       <dropradar:endDate>2026-12-29</dropradar:endDate>
       <dropradar:announceDate>2026-12-30</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 상품권 1만원권 11 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>차량 조립, PC, PC 겻적, PC 구매, PC 구매 상담, 쇼핑 기획전, 커뮤니티, 체험단</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -194,6 +198,7 @@ https://event.danawa.com/bravotec1_261223</description>
 경품명: 네이버페이 포인트 1만원권 10 명
 출처: 다나와
 태그: 퀴즈
+검색태그: 16GB, 파인인포, DDR5-5600 CL46-45-45, 파인인포 제품찾기, 16GB 제품찾기
 https://event.danawa.com/pineinfo1_261223</description>
       <category>PC/IT</category>
       <dropradar:eventName>ADATA DDR5-5600 CL46-45-45 파인인포 (16GB) 제품찾기 이벤트!</dropradar:eventName>
@@ -201,7 +206,7 @@ https://event.danawa.com/pineinfo1_261223</description>
       <dropradar:endDate>2026-12-29</dropradar:endDate>
       <dropradar:announceDate>2026-12-30</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 1만원권 10 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>16GB, 파인인포, DDR5-5600 CL46-45-45, 파인인포 제품찾기, 16GB 제품찾기</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -218,6 +223,7 @@ https://event.danawa.com/pineinfo1_261223</description>
 경품명: 네이버페이 포인트 2만원권 5 명
 출처: 다나와
 태그: 룰렛
+검색태그: GAINWARD, 지포스, RTX 5060 Ti, 고스트, D7 8GB, rule, lottery
 https://event.danawa.com/dndcoma_261223</description>
       <category>PC/IT</category>
       <dropradar:eventName>GAINWARD 지포스 RTX 5060 Ti 고스트 D7 8GB 룰렛!</dropradar:eventName>
@@ -225,7 +231,7 @@ https://event.danawa.com/dndcoma_261223</description>
       <dropradar:endDate>2026-12-29</dropradar:endDate>
       <dropradar:announceDate>2026-12-30</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 2만원권 5 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>GAINWARD, 지포스, RTX 5060 Ti, 고스트, D7 8GB, rule, lottery</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -242,6 +248,7 @@ https://event.danawa.com/dndcoma_261223</description>
 경품명: 네이버페이 포인트 2만원권 5 명
 출처: 다나와
 태그: 룰렛
+검색태그: ASUS, PRIME, B860M-A-CSM, 코잇, 룰렛
 https://event.danawa.com/coita_261223</description>
       <category>PC/IT</category>
       <dropradar:eventName>ASUS PRIME B860M-A-CSM 코잇 룰렛!</dropradar:eventName>
@@ -249,7 +256,7 @@ https://event.danawa.com/coita_261223</description>
       <dropradar:endDate>2026-12-29</dropradar:endDate>
       <dropradar:announceDate>2026-12-31</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 2만원권 5 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>ASUS, PRIME, B860M-A-CSM, 코잇, 룰렛</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -290,6 +297,7 @@ https://event.danawa.com/stcoma_261223</description>
 경품명: 네이버페이 포인트 2만원권 5 명
 출처: 다나와
 태그: 룰렛
+검색태그: 네이버페이, 포인트, INFINITY, INFINITY 2 OC, D7 8GB, RTX 5060, INFINITY 2 OC D7 8GB
 https://event.danawa.com/emteka_261223</description>
       <category>PC/IT</category>
       <dropradar:eventName>PALIT 지포스 RTX 5060 INFINITY 2 OC D7 8GB 이엠텍 룰렛!</dropradar:eventName>
@@ -297,7 +305,7 @@ https://event.danawa.com/emteka_261223</description>
       <dropradar:endDate>2026-12-29</dropradar:endDate>
       <dropradar:announceDate>2026-12-30</dropradar:announceDate>
       <dropradar:prizeName>네이버페이 포인트 2만원권 5 명</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>네이버페이, 포인트, INFINITY, INFINITY 2 OC, D7 8GB, RTX 5060, INFINITY 2 OC D7 8GB</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
       <dropradar:mergedGuids />
     </item>
@@ -313,6 +321,7 @@ https://event.danawa.com/emteka_261223</description>
 발표일: 추적중
 경품명: 추적중
 출처: 다나와
+검색태그: 차량, 조립PC, PC, 견적, 구매, 상담, 쇼핑, 기획전
 https://event.danawa.com/dpg1_261221</description>
       <category>PC/IT</category>
       <dropradar:eventName>2026 다나와 커뮤니티 어워드</dropradar:eventName>
@@ -320,7 +329,7 @@ https://event.danawa.com/dpg1_261221</description>
       <dropradar:endDate>2027-01-10</dropradar:endDate>
       <dropradar:announceDate />
       <dropradar:prizeName>추적중</dropradar:prizeName>
-      <dropradar:searchTags />
+      <dropradar:searchTags>차량, 조립PC, PC, 견적, 구매, 상담, 쇼핑, 기획전</dropradar:searchTags>
       <dropradar:status>tracking</dropradar:status>
       <dropradar:mergedGuids />
     </item>

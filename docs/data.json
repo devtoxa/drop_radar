@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-24T08:45:41.000208+09:00",
-  "count": 90,
+  "generated_at": "2026-12-24T09:57:04.847812+09:00",
+  "count": 89,
   "removed_no_date_guids": [
     "bing_news:a7a2bbccaa9c53f2",
     "google_news:0aa26b03ee6fe501",
@@ -14,7 +14,8 @@
     "ppomppu:108653",
     "ppomppu:108664",
     "ppomppu:108665",
-    "ppomppu:108670"
+    "ppomppu:108670",
+    "ppomppu:108692"
   ],
   "items": [
     {
@@ -38,12 +39,18 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "ef5c17fd85ba0c05",
+      "search_tags_hash": "ef5c17fd85ba0c05",
+      "event_judged_hash": "ef5c17fd85ba0c05",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:coit2_261223",
@@ -66,12 +73,18 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "660f68b1b249c9e8",
+      "search_tags_hash": "660f68b1b249c9e8",
+      "event_judged_hash": "660f68b1b249c9e8",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:coit1_261223",
@@ -93,13 +106,26 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 ASUS PRIME H810M-A 코잇 ox퀴즈 이벤트! 찜하기 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "ASUS",
+        "PRIME",
+        "H810M-A",
+        "코잇",
+        "ox퀴즈",
+        "노트북"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "8c5fa9decb8f36e7",
+      "search_tags_hash": "8c5fa9decb8f36e7",
+      "event_judged_hash": "8c5fa9decb8f36e7",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:bravotec4_261223",
@@ -121,13 +147,25 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 JONSBO TH-360 (화이트) 제품찾기 이벤트! 찜하기 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "네이버페이",
+        "포인트",
+        "제품",
+        "노트북",
+        "TH-360"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "0267a667910a2214",
+      "search_tags_hash": "0267a667910a2214",
+      "event_judged_hash": "0267a667910a2214",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:bravotec3_261223",
@@ -149,13 +187,24 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 DEEPCOOL AG620 G2 (블랙) 제품찾기 이벤트! 찜하기 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "네이버페이",
+        "포인트",
+        "AG620 G2",
+        "블랙"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "b48844287b3312a9",
+      "search_tags_hash": "b48844287b3312a9",
+      "event_judged_hash": "b48844287b3312a9",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:bravotec2_261223",
@@ -178,12 +227,18 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "a2298463e3a03ece",
+      "search_tags_hash": "a2298463e3a03ece",
+      "event_judged_hash": "a2298463e3a03ece",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:bravotec1_261223",
@@ -205,13 +260,28 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 DEEPCOOL LT360 VISION ARGB (블랙) 제품찾기 이벤트! 찜하기 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "차량 조립",
+        "PC",
+        "PC 겻적",
+        "PC 구매",
+        "PC 구매 상담",
+        "쇼핑 기획전",
+        "커뮤니티",
+        "체험단"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "71d1063b22daa2ca",
+      "search_tags_hash": "71d1063b22daa2ca",
+      "event_judged_hash": "71d1063b22daa2ca",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:pineinfo1_261223",
@@ -233,13 +303,25 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 ADATA DDR5-5600 CL46-45-45 파인인포 (16GB) 제품찾기 이벤트! 찜하기 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "16GB",
+        "파인인포",
+        "DDR5-5600 CL46-45-45",
+        "파인인포 제품찾기",
+        "16GB 제품찾기"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "95aa870373335246",
+      "search_tags_hash": "95aa870373335246",
+      "event_judged_hash": "95aa870373335246",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:dndcoma_261223",
@@ -261,13 +343,27 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 GAINWARD 지포스 RTX 5060 Ti 고스트 D7 8GB 룰렛! 찜하기 내 정보 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "GAINWARD",
+        "지포스",
+        "RTX 5060 Ti",
+        "고스트",
+        "D7 8GB",
+        "rule",
+        "lottery"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "19e14ab2e42b58c9",
+      "search_tags_hash": "19e14ab2e42b58c9",
+      "event_judged_hash": "19e14ab2e42b58c9",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:coita_261223",
@@ -289,13 +385,25 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 ASUS PRIME B860M-A-CSM 코잇 룰렛! 찜하기 내 정보 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "ASUS",
+        "PRIME",
+        "B860M-A-CSM",
+        "코잇",
+        "룰렛"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "bc3bd2d6129a2dea",
+      "search_tags_hash": "bc3bd2d6129a2dea",
+      "event_judged_hash": "bc3bd2d6129a2dea",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:stcoma_261223",
@@ -318,12 +426,18 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "4dbfde74011ebedc",
+      "search_tags_hash": "4dbfde74011ebedc",
+      "event_judged_hash": "4dbfde74011ebedc",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:emteka_261223",
@@ -345,13 +459,27 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 PALIT 지포스 RTX 5060 INFINITY 2 OC D7 8GB 이엠텍 룰렛! 찜하기 내 정보 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "네이버페이",
+        "포인트",
+        "INFINITY",
+        "INFINITY 2 OC",
+        "D7 8GB",
+        "RTX 5060",
+        "INFINITY 2 OC D7 8GB"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "04cf75620e64a4d2",
+      "search_tags_hash": "04cf75620e64a4d2",
+      "event_judged_hash": "04cf75620e64a4d2",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "danawa:dpg1_261221",
@@ -371,13 +499,28 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … C PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 2026 다나와 커뮤니티 어워드 찜하기 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "차량",
+        "조립PC",
+        "PC",
+        "견적",
+        "구매",
+        "상담",
+        "쇼핑",
+        "기획전"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "6a4d350b874a7989",
+      "search_tags_hash": "6a4d350b874a7989",
+      "event_judged_hash": "6a4d350b874a7989",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "bing_news:ddcc03b02e0d9028",
@@ -408,38 +551,18 @@
         "대신증권, 새해맞이 퀴즈 이벤트…1만515명에 경품 제공"
       ],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "entry_method"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
-    },
-    {
-      "guid": "ppomppu:108692",
-      "title": "착즙갓생테스트 하고 이벤트 참여하면 올영 기프티콘 주네요",
-      "event_name": "착즙갓생테스트 하고 이벤트 참여하면 올영 기프티콘 주네요",
-      "url": "http://www.ppomppu.co.kr/zboard/view.php?id=event2&no=108692",
-      "source": "뽐뿌 이벤트게시판",
-      "source_key": "ppomppu",
-      "start_date": null,
-      "end_date": null,
-      "announce_date": null,
-      "prize": "",
-      "prize_name": "",
-      "category": "etc",
-      "tags": [],
-      "description": "휴롬에서 착즙갓생테스트하고 이벤트 참여하면100명한테 올영 기프티콘을 주고 한분에게는 착즙기를 주네요.",
-      "content": "",
-      "merged_guids": [],
-      "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
-      "robots_blocked": false,
-      "updated_at": "2026-12-24",
-      "first_seen": "2026-12-24",
-      "last_seen": "2026-12-24"
+      "last_seen": "2026-12-24",
+      "semantic_hash": "fd878b563cf494a9",
+      "search_tags_hash": "fd878b563cf494a9",
+      "event_judged_hash": "fd878b563cf494a9",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "ppomppu:108680",
@@ -1924,10 +2047,10 @@
       "updated_at": "2026-12-24",
       "first_seen": "2026-12-21",
       "last_seen": "2026-12-24",
-      "semantic_hash": "37ef69a0b45a78ba",
-      "search_tags_hash": "37ef69a0b45a78ba",
-      "event_judged_hash": "37ef69a0b45a78ba",
-      "semantic_checked_at": "2026-12-21"
+      "semantic_hash": "08943d0f49d274a7",
+      "search_tags_hash": "08943d0f49d274a7",
+      "event_judged_hash": "08943d0f49d274a7",
+      "semantic_checked_at": "2026-12-24"
     },
     {
       "guid": "compuzone:64590",
