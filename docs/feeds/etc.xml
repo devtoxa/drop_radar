@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/etc.xml</link>
     <description>기타 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Thu, 24 Dec 2026 09:57:04 +0900</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 08:34:34 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -35,7 +35,7 @@ https://www.megaeconomy.co.kr/news/newsview.php</description>
       <dropradar:prizeName>추적중</dropradar:prizeName>
       <dropradar:searchTags />
       <dropradar:status>tracking</dropradar:status>
-      <dropradar:mergedGuids>bing_news:516dc42b6ac59e20, bing_news:61744a8a9a120a85, bing_news:666268f05f8aceb2, bing_news:f4ec041edb8a2a05</dropradar:mergedGuids>
+      <dropradar:mergedGuids>bing_news:516dc42b6ac59e20, bing_news:61744a8a9a120a85, bing_news:666268f05f8aceb2, bing_news:f0edb56176ff563f, bing_news:f4ec041edb8a2a05</dropradar:mergedGuids>
     </item>
     <item>
       <title>인스타그램 친구태그 마스크 증정 이벤트</title>
