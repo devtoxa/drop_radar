@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/etc.xml</link>
     <description>기타 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Fri, 25 Dec 2026 09:53:37 +0900</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 08:28:02 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -160,12 +160,12 @@ http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108676</description>
       <dropradar:mergedGuids />
     </item>
     <item>
-      <title>[KGM] 렉스턴 이름 맞추면 사은품 증정 이벤트</title>
+      <title>150만원 상당, KGM 네이버 블로그 이웃추가 이벤트</title>
       <link>http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108661</link>
       <guid isPermaLink="false">ppomppu:108661</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-22T09:00:00+09:00</atom:updated>
-      <description>이벤트명: [KGM] 렉스턴 이름 맞추면 사은품 증정 이벤트
+      <atom:updated>2026-12-26T09:00:00+09:00</atom:updated>
+      <description>이벤트명: 150만원 상당, KGM 네이버 블로그 이웃추가 이벤트
 시작일: 2026-12-18
 종료일: 2026-12-28
 발표일: 2026-12-29
@@ -174,14 +174,14 @@ http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108676</description>
 검색태그: 렉스턴, 사은품, KGM, 블로그, 이웃, 게시물, 비밀 댓글
 http://www.ppomppu.co.kr/zboard/view.php?id=event2&amp;no=108661</description>
       <category>기타</category>
-      <dropradar:eventName>[KGM] 렉스턴 이름 맞추면 사은품 증정 이벤트</dropradar:eventName>
+      <dropradar:eventName>150만원 상당, KGM 네이버 블로그 이웃추가 이벤트</dropradar:eventName>
       <dropradar:startDate>2026-12-18</dropradar:startDate>
       <dropradar:endDate>2026-12-28</dropradar:endDate>
       <dropradar:announceDate>2026-12-29</dropradar:announceDate>
       <dropradar:prizeName>사은품</dropradar:prizeName>
       <dropradar:searchTags>렉스턴, 사은품, KGM, 블로그, 이웃, 게시물, 비밀 댓글</dropradar:searchTags>
       <dropradar:status>complete</dropradar:status>
-      <dropradar:mergedGuids />
+      <dropradar:mergedGuids>ppomppu:108708</dropradar:mergedGuids>
     </item>
     <item>
       <title>대전 유성구, 성심당 품고 연말 기부 승부수</title>

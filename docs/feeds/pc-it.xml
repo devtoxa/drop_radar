@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/pc-it.xml</link>
     <description>PC/IT 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Fri, 25 Dec 2026 09:53:37 +0900</lastBuildDate>
+    <lastBuildDate>Sat, 26 Dec 2026 08:28:02 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -1148,7 +1148,7 @@ https://event.danawa.com/jcha_261221</description>
       <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64976</link>
       <guid isPermaLink="false">compuzone:64976</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-25T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-26T09:00:00+09:00</atom:updated>
       <description>이벤트명: MSI EdgeXpert 런칭 이벤트
 시작일: 2026-12-08
 종료일: 2026-12-31
@@ -1172,7 +1172,7 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64976</descrip
       <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64758</link>
       <guid isPermaLink="false">compuzone:64758</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-25T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-26T09:00:00+09:00</atom:updated>
       <description>이벤트명: PNY, HP 메모리카드&amp;USB 페이백 이벤트
 시작일: 2026-11-30
 종료일: 2026-12-31
@@ -1244,9 +1244,9 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=62815</descrip
       <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64829</link>
       <guid isPermaLink="false">compuzone:64829</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-25T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-26T09:00:00+09:00</atom:updated>
       <description>이벤트명: 레노버 Yoga x RTX Spark 사은품 이벤트
-시작일: 2026-10-20
+시작일: 2026-11-26
 종료일: 2026-12-31
 발표일: 추적중
 경품명: RTX Spark 노트북
@@ -1255,7 +1255,7 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=62815</descrip
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64829</description>
       <category>PC/IT</category>
       <dropradar:eventName>레노버 Yoga x RTX Spark 사은품 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-10-20</dropradar:startDate>
+      <dropradar:startDate>2026-11-26</dropradar:startDate>
       <dropradar:endDate>2026-12-31</dropradar:endDate>
       <dropradar:announceDate />
       <dropradar:prizeName>RTX Spark 노트북</dropradar:prizeName>
@@ -1799,9 +1799,9 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64584</descrip
       <link>https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65101</link>
       <guid isPermaLink="false">compuzone:65101</guid>
       <pubDate>Mon, 21 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-25T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-26T09:00:00+09:00</atom:updated>
       <description>이벤트명: HP ZBook 8 G2a 이벤트
-시작일: 2026-12-02
+시작일: 2026-12-11
 종료일: 2027-01-31
 발표일: 추적중
 경품명: 추적중
@@ -1810,7 +1810,7 @@ https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=64584</descrip
 https://www.compuzone.co.kr/event_zone/eventzone_view.htm?EventNo=65101</description>
       <category>PC/IT</category>
       <dropradar:eventName>HP ZBook 8 G2a 이벤트</dropradar:eventName>
-      <dropradar:startDate>2026-12-02</dropradar:startDate>
+      <dropradar:startDate>2026-12-11</dropradar:startDate>
       <dropradar:endDate>2027-01-31</dropradar:endDate>
       <dropradar:announceDate />
       <dropradar:prizeName>추적중</dropradar:prizeName>
