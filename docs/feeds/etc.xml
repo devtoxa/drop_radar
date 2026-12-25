@@ -5,7 +5,7 @@
     <link>https://devtoxa.github.io/drop_radar/feeds/etc.xml</link>
     <description>기타 경품 응모 이벤트</description>
     <language>ko-KR</language>
-    <lastBuildDate>Fri, 25 Dec 2026 08:34:34 +0900</lastBuildDate>
+    <lastBuildDate>Fri, 25 Dec 2026 09:53:37 +0900</lastBuildDate>
     <image>
       <url>https://devtoxa.github.io/drop_radar/icon.svg</url>
       <title>DropRadar</title>
@@ -14,11 +14,37 @@
       <height>144</height>
     </image>
     <item>
+      <title>KB Pay 오늘의 퀴즈 정답 12월 24일, KB PRIME 체크카드 경품 아닌 것은?</title>
+      <link>https://www.wikitree.co.kr/articles/1186036</link>
+      <guid isPermaLink="false">bing_news:295d619cd7b8bba8</guid>
+      <pubDate>Fri, 25 Dec 2026 09:00:00 +0900</pubDate>
+      <atom:updated>2026-12-25T09:00:00+09:00</atom:updated>
+      <description>이벤트명: KB Pay 오늘의 퀴즈 정답 12월 24일, KB PRIME 체크카드 경품 아닌 것은?
+시작일: 추적중
+종료일: 2026-12-25
+발표일: 추적중
+경품명: 포인트리
+출처: 빙 뉴스(위키트리)
+상태: ? 미확인 (응모 방법·기간·경품 근거 부족)
+태그: 퀴즈
+검색태그: 포인트리, KB PRIME 체크카드, 출시 기념 이벤트, KB Pay 오늘의 퀴즈
+https://www.wikitree.co.kr/articles/1186036</description>
+      <category>기타</category>
+      <dropradar:eventName>KB Pay 오늘의 퀴즈 정답 12월 24일, KB PRIME 체크카드 경품 아닌 것은?</dropradar:eventName>
+      <dropradar:startDate />
+      <dropradar:endDate>2026-12-25</dropradar:endDate>
+      <dropradar:announceDate />
+      <dropradar:prizeName>포인트리</dropradar:prizeName>
+      <dropradar:searchTags>포인트리, KB PRIME 체크카드, 출시 기념 이벤트, KB Pay 오늘의 퀴즈</dropradar:searchTags>
+      <dropradar:status>unverified</dropradar:status>
+      <dropradar:mergedGuids />
+    </item>
+    <item>
       <title>대신증권, 양의 해 맞아 새해 퀴즈 이벤트…1만여명에 경품 쏜다</title>
       <link>https://www.megaeconomy.co.kr/news/newsview.php</link>
       <guid isPermaLink="false">bing_news:ddcc03b02e0d9028</guid>
       <pubDate>Thu, 24 Dec 2026 09:00:00 +0900</pubDate>
-      <atom:updated>2026-12-24T09:00:00+09:00</atom:updated>
+      <atom:updated>2026-12-25T09:00:00+09:00</atom:updated>
       <description>이벤트명: 대신증권, 양의 해 맞아 새해 퀴즈 이벤트…1만여명에 경품 쏜다
 시작일: 추적중
 종료일: 2027-01-29

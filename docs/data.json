@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-25T08:34:34.629767+09:00",
-  "count": 96,
+  "generated_at": "2026-12-25T09:53:37.111558+09:00",
+  "count": 95,
   "removed_no_date_guids": [
     "bing_news:a7a2bbccaa9c53f2",
     "google_news:0aa26b03ee6fe501",
@@ -15,9 +15,49 @@
     "ppomppu:108664",
     "ppomppu:108665",
     "ppomppu:108670",
-    "ppomppu:108692"
+    "ppomppu:108692",
+    "ppomppu:108706"
   ],
   "items": [
+    {
+      "guid": "bing_news:295d619cd7b8bba8",
+      "title": "KB Pay 오늘의 퀴즈 정답 12월 24일, KB PRIME 체크카드 경품 아닌 것은?",
+      "event_name": "KB Pay 오늘의 퀴즈 정답 12월 24일, KB PRIME 체크카드 경품 아닌 것은?",
+      "url": "https://www.wikitree.co.kr/articles/1186036",
+      "source": "빙 뉴스(위키트리)",
+      "source_key": "bing_news",
+      "start_date": null,
+      "end_date": "2026-12-25",
+      "announce_date": null,
+      "prize": "포인트리",
+      "prize_name": "포인트리",
+      "category": "etc",
+      "tags": [
+        "퀴즈"
+      ],
+      "description": "12월 24일 KB Pay 오늘의 퀴즈에는 문제 1개가 나왔다. 일상 15개 영역의 할인 혜택을 담은 KB PRIME 체크카드의 출시 기념 이벤트가 주제다. KB PRIME 체크카드 출시 기념 이벤트의 '혜택 3' 경품이 아닌 것을 묻는 문제의 정답은 '포인트리'다.",
+      "content": "",
+      "merged_guids": [],
+      "merged_titles": [],
+      "search_tags": [
+        "포인트리",
+        "KB PRIME 체크카드",
+        "출시 기념 이벤트",
+        "KB Pay 오늘의 퀴즈"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "entry_method"
+      ],
+      "robots_blocked": false,
+      "updated_at": "2026-12-25",
+      "first_seen": "2026-12-25",
+      "last_seen": "2026-12-25",
+      "semantic_hash": "38b7bbbb0fa5174a",
+      "search_tags_hash": "38b7bbbb0fa5174a",
+      "event_judged_hash": "38b7bbbb0fa5174a",
+      "semantic_checked_at": "2026-12-25"
+    },
     {
       "guid": "danawa:pcdirecta_261224",
       "title": "GIGABYTE WRX90 AI TOP 피씨디렉트 상품의견 이벤트!",
@@ -38,13 +78,26 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 GIGABYTE WRX90 AI TOP 피씨디렉트 상품의견 이벤트! 찜하기 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "차량 조립 PC",
+        "PC 견적",
+        "PC 구매 상담",
+        "쇼핑 기획전",
+        "커뮤니티",
+        "체험단"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-25",
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-25"
+      "last_seen": "2026-12-25",
+      "semantic_hash": "636691416431274c",
+      "search_tags_hash": "636691416431274c",
+      "event_judged_hash": "636691416431274c",
+      "semantic_checked_at": "2026-12-25"
     },
     {
       "guid": "danawa:sandisk1_261224",
@@ -66,13 +119,24 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 Sandisk Optimus GX 7100 M.2 NVMe OX 퀴즈 이벤트! 찜하기 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "문화상품권",
+        "상품권",
+        "노트북",
+        "제품권"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-25",
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-25"
+      "last_seen": "2026-12-25",
+      "semantic_hash": "16ffe27b2ae6a6b1",
+      "search_tags_hash": "16ffe27b2ae6a6b1",
+      "event_judged_hash": "16ffe27b2ae6a6b1",
+      "semantic_checked_at": "2026-12-25"
     },
     {
       "guid": "danawa:darkFlasha_261224",
@@ -94,13 +158,26 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 darkFlash DK2000 MESH (블랙) 상품의견 이벤트! 찜하기 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "search_tags": [
+        "차량 조립 PC",
+        "PC 겻적",
+        "PC 구매 상담",
+        "쇼핑 기획전",
+        "커뮤니티",
+        "체험단"
+      ],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-25",
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-25"
+      "last_seen": "2026-12-25",
+      "semantic_hash": "1f5d9d0764500d5a",
+      "search_tags_hash": "1f5d9d0764500d5a",
+      "event_judged_hash": "1f5d9d0764500d5a",
+      "semantic_checked_at": "2026-12-25"
     },
     {
       "guid": "danawa:jcha_261224",
@@ -123,12 +200,18 @@
       "merged_guids": [],
       "merged_titles": [],
       "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-25",
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-25"
+      "last_seen": "2026-12-25",
+      "semantic_hash": "8d80f1a1c7139c7a",
+      "search_tags_hash": "8d80f1a1c7139c7a",
+      "event_judged_hash": "8d80f1a1c7139c7a",
+      "semantic_checked_at": "2026-12-25"
     },
     {
       "guid": "danawa:emtek_lotto_261225",
@@ -148,67 +231,25 @@
       "content": "동차 조립PC PC견적 PC구매상담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 페이지를 불러오는 중입니다. 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298 … 전화: 1688-2470 (유료) 팩스: 1688-2451 이메일: cs@cowave.kr 이메일수집거부 ARS문의안내 위로가기 아래로가기 다나와 체험단 내가 응모한 이벤트 0 건 내가 당첨된 이벤트 0 건 공지 12/31(목) 다나와 고객센터 단축 근무 안내 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 ( … 담 쇼핑기획전 커뮤니티 이벤트 / 체험단 더보기 이벤트 검색어 입력 최근 관심 로그인 920회차 다나와 로또 이벤트는 이엠텍와 함께합니다! 찜하기 내 정보 내가 응모한 이벤트 - 건 내가 당첨된 이벤트 - 건 전체 이벤트 전체 당첨자 발표 고객센터 고객센터 (새 창) 공지사항 FAQ (새 창) 신고문의 (새 창) 이벤트 가이드 업체용 가이드 회원용 가이드 당첨후기 엠블럼 설치 가이드 다나와 소개 이용약관 개인정보처리방침 청소년 보호정책 사이트맵 광고센터 협력사문의 주소 (우) 08510 서울특별시 금천구 벚꽃로 298",
       "merged_guids": [],
       "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
-      "robots_blocked": false,
-      "updated_at": "2026-12-25",
-      "first_seen": "2026-12-25",
-      "last_seen": "2026-12-25"
-    },
-    {
-      "guid": "bing_news:295d619cd7b8bba8",
-      "title": "KB Pay 오늘의 퀴즈 정답 12월 24일, KB PRIME 체크카드 경품 아닌 것은?",
-      "event_name": "KB Pay 오늘의 퀴즈 정답 12월 24일, KB PRIME 체크카드 경품 아닌 것은?",
-      "url": "https://www.wikitree.co.kr/articles/1186036",
-      "source": "빙 뉴스(위키트리)",
-      "source_key": "bing_news",
-      "start_date": null,
-      "end_date": null,
-      "announce_date": null,
-      "prize": "",
-      "prize_name": "",
-      "category": "etc",
-      "tags": [
-        "퀴즈"
+      "search_tags": [
+        "신세계백화점",
+        "핀번호",
+        "모바일 상품권",
+        "신제품",
+        "노트북"
       ],
-      "description": "12월 24일 KB Pay 오늘의 퀴즈에는 문제 1개가 나왔다. 일상 15개 영역의 할인 혜택을 담은 KB PRIME 체크카드의 출시 기념 이벤트가 주제다. KB PRIME 체크카드 출시 기념 이벤트의 '혜택 3' 경품이 아닌 것을 묻는 문제의 정답은 '포인트리'다.",
-      "content": "",
-      "merged_guids": [],
-      "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
+      "is_event": true,
+      "event_signals": [
+        "structured_source"
+      ],
       "robots_blocked": false,
       "updated_at": "2026-12-25",
       "first_seen": "2026-12-25",
-      "last_seen": "2026-12-25"
-    },
-    {
-      "guid": "ppomppu:108706",
-      "title": "[베이비브레짜x프랭클린] 브레짜 세트 / 공유 이벤트는 커피쿠폰 100개",
-      "event_name": "[베이비브레짜x프랭클린] 브레짜 세트 / 공유 이벤트는 커피쿠폰 100개",
-      "url": "http://www.ppomppu.co.kr/zboard/view.php?id=event2&no=108706",
-      "source": "뽐뿌 이벤트게시판",
-      "source_key": "ppomppu",
-      "start_date": null,
-      "end_date": null,
-      "announce_date": null,
-      "prize": "",
-      "prize_name": "",
-      "category": "life-food",
-      "tags": [],
-      "description": "응원메시지 버튼 한 번 누르면 끝나고 응모가 어렵진않네요 아직 참여자는 별로 없는 듯 싶습니다 Instagram에서 이 게시물 보기 &...",
-      "content": "응원메시지 버튼 한 번 누르면 끝나고 응모가 어렵진않네요 아직 참여자는 별로 없는 듯 싶습니다 Instagram에서 이 게시물 보기 &...",
-      "merged_guids": [],
-      "merged_titles": [],
-      "search_tags": [],
-      "is_event": null,
-      "event_signals": [],
-      "robots_blocked": false,
-      "updated_at": "2026-12-25",
-      "first_seen": "2026-12-25",
-      "last_seen": "2026-12-25"
+      "last_seen": "2026-12-25",
+      "semantic_hash": "c02ef31b4af76d4b",
+      "search_tags_hash": "c02ef31b4af76d4b",
+      "event_judged_hash": "c02ef31b4af76d4b",
+      "semantic_checked_at": "2026-12-25"
     },
     {
       "guid": "danawa:seagate1_261223",
@@ -750,13 +791,13 @@
         "entry_method"
       ],
       "robots_blocked": false,
-      "updated_at": "2026-12-24",
+      "updated_at": "2026-12-25",
       "first_seen": "2026-12-24",
       "last_seen": "2026-12-25",
-      "semantic_hash": "fd878b563cf494a9",
-      "search_tags_hash": "fd878b563cf494a9",
-      "event_judged_hash": "fd878b563cf494a9",
-      "semantic_checked_at": "2026-12-24"
+      "semantic_hash": "59c368950b04b796",
+      "search_tags_hash": "59c368950b04b796",
+      "event_judged_hash": "59c368950b04b796",
+      "semantic_checked_at": "2026-12-25"
     },
     {
       "guid": "ppomppu:108680",
