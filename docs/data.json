@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-26T08:28:02.362114+09:00",
+  "generated_at": "2026-12-26T09:40:50.113283+09:00",
   "count": 95,
   "removed_no_date_guids": [
     "bing_news:a7a2bbccaa9c53f2",
@@ -2025,13 +2025,10 @@
       ],
       "merged_titles": [],
       "search_tags": [
-        "렉스턴",
         "사은품",
         "KGM",
         "블로그",
-        "이웃",
-        "게시물",
-        "비밀 댓글"
+        "이웃추가"
       ],
       "is_event": true,
       "event_signals": [
@@ -2043,10 +2040,10 @@
       "updated_at": "2026-12-26",
       "first_seen": "2026-12-21",
       "last_seen": "2026-12-26",
-      "semantic_hash": "5627c40f02eba497",
-      "search_tags_hash": "5627c40f02eba497",
-      "event_judged_hash": "5627c40f02eba497",
-      "semantic_checked_at": "2026-12-22"
+      "semantic_hash": "5df12d06bb24527d",
+      "search_tags_hash": "5df12d06bb24527d",
+      "event_judged_hash": "5df12d06bb24527d",
+      "semantic_checked_at": "2026-12-26"
     },
     {
       "guid": "google_news:b428699d9e70d6ca",
